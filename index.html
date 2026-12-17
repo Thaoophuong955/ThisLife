@@ -458,6 +458,7 @@
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <div class="wrap">
@@ -840,7 +841,7 @@
 
   <div class="foot">
     <small>Mọi thứ được lưu tự động ngay trên thiết bị này.</small>
-    <div style="display:flex;gap:8px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="ghost-btn" id="export">⬇ Tải bản sao lưu</button>
       <button class="ghost-btn" id="import-btn">⬆ Khôi phục từ bản sao lưu</button>
       <button class="danger" id="wipe">Xóa toàn bộ hành trình</button>
@@ -936,9 +937,330 @@ if(!window.storage){
 
 </script>
 <script>
+window.SYNC_CONFIG={app:"thislife",mainKey:"this-life-journey-v1",localOnly:["tl-ai-cfg"],
+  lists:["daily","letters","experiments","weeks"],sortLists:true,objects:["monthNotes","reflect"],
+  mergeExtra(out,base,other,h){
+    const cm=new Map();
+    [...(h.otherOk?(other.chat||[]):[]),...(base.chat||[])].forEach(c=>{
+      if(c&&!(h.wiped&&c.at<h.wiped))cm.set(c.at+"|"+c.r,c);});
+    out.chat=[...cm.values()].sort((x,y)=>x.at-y.at).slice(-120);
+    const op=new Set((other.letters||[]).filter(l=>l.opened).map(l=>String(l.id)));
+    (out.letters||[]).forEach(l=>{if(op.has(String(l.id)))l.opened=true;});
+    if(out.weekly)out.weekly.count=Math.max(out.weekly.count||0,(out.weeks||[]).length);
+  }};
+</script>
+<script>
+/* ================= ĐỒNG BỘ ĐÁM MÂY (Supabase) =================
+   Dùng chung cho This Life và My World. Bọc lớp window.storage (IndexedDB):
+   mọi thay đổi vẫn lưu trên máy trước, rồi được đẩy lên mây; máy khác kéo về.
+   Trang chính được GỘP (không đè): trang/thư/thử nghiệm của cả hai máy đều giữ lại. */
+(function(){
+  "use strict";
+  // ---- Điền 2 dòng này nếu không muốn nhập trong app (Supabase → Project Settings → API) ----
+  const SB_URL_DEFAULT="https://ffylktbtjjntebxkpeet.supabase.co";
+  const SB_KEY_DEFAULT="sb_publishable_u9WUBSnnixgFqddF9jtibw_EAFNYxsc";
+
+  const C=window.SYNC_CONFIG; if(!C||!window.storage)return;
+  const APP=C.app, MAIN=C.mainKey;
+  const LOCAL_ONLY=k=>k.startsWith("__")||(C.localOnly||[]).includes(k);
+  const raw=window.storage;
+  const P="sync-"+APP+"-";
+  const LS={
+    get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},
+    set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},
+    del(k){try{localStorage.removeItem(k);}catch(e){}}
+  };
+  let meta=LS.get(P+"meta",{});            // key -> {t, dirty}
+  const saveMeta=()=>LS.set(P+"meta",meta);
+  let sb=null, uid=null, email="";
+
+  // ---------- bọc storage ----------
+  function touch(key){
+    if(LOCAL_ONLY(key))return;
+    meta[key]={t:Date.now(),dirty:true};saveMeta();schedulePush();
+  }
+  window.storage={
+    get:k=>raw.get(k),
+    list:p=>raw.list(p),
+    async set(key,value){
+      if(key===MAIN){try{const o=JSON.parse(value);o._mt=Date.now();value=JSON.stringify(o);}catch(e){}}
+      const r=await raw.set(key,value);touch(key);return r;
+    },
+    async delete(key){const r=await raw.delete(key);touch(key);return r;}
+  };
+
+  // ---------- gộp trang chính của hai máy ----------
+  function mergeState(a,b){
+    if(!a)return b; if(!b)return a;
+    const base=(a._mt||0)>=(b._mt||0)?a:b, other=base===a?b:a;
+    const out=JSON.parse(JSON.stringify(base));
+    const del=new Set([...(a._del||[]),...(b._del||[])].map(String));
+    const wiped=Math.max(a._wipedAt||0,b._wipedAt||0);
+    out._del=[...del]; if(wiped)out._wipedAt=wiped;
+    // máy kia chưa sửa gì kể từ lần "xóa toàn bộ" → bỏ qua dữ liệu cũ của nó
+    const otherOk=!(wiped&&(other._mt||0)<wiped);
+    const keep=x=>x&&x.id!=null&&!del.has(String(x.id))&&
+      !(wiped&&typeof x.id==="number"&&x.id<wiped);
+    const unionById=(bl,ol)=>{
+      const m=new Map();
+      if(otherOk)(ol||[]).forEach(x=>{if(keep(x))m.set(String(x.id),x);});
+      (bl||[]).forEach(x=>{if(keep(x))m.set(String(x.id),x);});
+      return [...m.values()];
+    };
+    (C.lists||[]).forEach(n=>{
+      const bl=base[n]||[], ol=other[n]||[];
+      const order=new Map();bl.forEach((x,i)=>order.set(String(x&&x.id),i));
+      const merged=unionById(bl,ol);
+      // giữ thứ tự của máy mới hơn, món mới của máy kia nối vào cuối
+      const bi=merged.filter(x=>order.has(String(x.id))).sort((x,y)=>order.get(String(x.id))-order.get(String(y.id)));
+      const extra=merged.filter(x=>!order.has(String(x.id)));
+      out[n]=C.sortLists?merged.sort((x,y)=>(+x.id)-(+y.id)):bi.concat(extra);
+    });
+    (C.objects||[]).forEach(n=>{
+      out[n]=Object.assign({},otherOk?(other[n]||{}):{},base[n]||{});
+    });
+    if(C.mergeExtra)C.mergeExtra(out,base,other,{unionById,otherOk,wiped,keep});
+    return out;
+  }
+
+  // ---------- kéo / đẩy ----------
+  async function pull(){
+    const ck=P+"cursor-"+uid;
+    let cursor=LS.get(ck,"1970-01-01T00:00:00Z"), changed=false;
+    for(;;){
+      const {data,error}=await sb.from("kv").select("key,value,deleted,updated_ms,server_at")
+        .eq("app",APP).gt("server_at",cursor).order("server_at",{ascending:true}).limit(15);
+      if(error)throw error;
+      if(!data||!data.length)break;
+      for(const row of data){if(await applyRemote(row))changed=true;cursor=row.server_at;}
+      LS.set(ck,cursor);
+      if(data.length<15)break;
+    }
+    return changed;
+  }
+  async function applyRemote(row){
+    const k=row.key; if(LOCAL_ONLY(k))return false;
+    if(k===MAIN){
+      if(row.deleted||!row.value)return false;
+      const cur=await raw.get(MAIN);
+      const local=cur&&cur.value?JSON.parse(cur.value):null;
+      const s=JSON.stringify(mergeState(local,JSON.parse(row.value)));
+      if(cur&&cur.value===s)return false;
+      await raw.set(MAIN,s);
+      if(local&&s!==row.value){meta[k]={t:Date.now(),dirty:true};saveMeta();}
+      return true;
+    }
+    const m=meta[k];
+    if(m&&m.dirty&&m.t>(row.updated_ms||0))return false;   // bản trên máy mới hơn → giữ, sẽ đẩy lên
+    if(row.deleted){try{await raw.delete(k);}catch(e){}}
+    else await raw.set(k,row.value);
+    meta[k]={t:row.updated_ms||0,dirty:false};saveMeta();
+    return true;
+  }
+  async function push(){
+    let reload=false;
+    for(const k of Object.keys(meta).filter(k=>meta[k].dirty)){
+      const t=meta[k].t;
+      let value;
+      if(k===MAIN){
+        const {data,error}=await sb.from("kv").select("value").eq("app",APP).eq("key",k).maybeSingle();
+        if(error)throw error;
+        const cur=await raw.get(k);              // đọc lại SAU khi gọi mạng để không mất chữ vừa gõ
+        value=cur?cur.value:null;
+        if(value&&data&&data.value){
+          const merged=JSON.stringify(mergeState(JSON.parse(value),JSON.parse(data.value)));
+          if(merged!==value){await raw.set(k,merged);value=merged;reload=true;}
+        }
+      }else{
+        const cur=await raw.get(k);value=cur?cur.value:null;
+      }
+      const {error}=await sb.from("kv").upsert(
+        {user_id:uid,app:APP,key:k,value,deleted:value==null,updated_ms:t},
+        {onConflict:"user_id,app,key"});
+      if(error)throw error;
+      if(meta[k]&&meta[k].t===t){meta[k].dirty=false;saveMeta();}
+    }
+    return reload;
+  }
+
+  let busy=false,again=false,pushTimer=null;
+  function schedulePush(){clearTimeout(pushTimer);pushTimer=setTimeout(sync,2500);}
+  async function sync(){
+    if(!sb||!uid)return;
+    if(busy){again=true;return;}
+    busy=true;setStatus("☁️ Đang đồng bộ…");
+    try{
+      if(!navigator.onLine)throw new Error("offline");
+      let reload=await pull();
+      reload=(await push())||reload;
+      if(reload)requestReload();
+      LS.set(P+"last",Date.now());setStatus();
+    }catch(e){
+      setStatus(e&&e.message==="offline"?"☁️ Đang offline — có mạng sẽ tự đồng bộ"
+        :"⚠️ Lỗi đồng bộ: "+((e&&e.message)||e));
+    }
+    busy=false;
+    if(again){again=false;setTimeout(sync,300);}
+  }
+  function requestReload(){
+    const go=()=>{if(window.__syncReload)window.__syncReload();};
+    const a=document.activeElement;
+    if(a&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&!/checkbox|radio|range|file/.test(a.type))))
+      a.addEventListener("blur",()=>setTimeout(go,60),{once:true});
+    else go();
+  }
+  // lần đầu đăng nhập trên máy này: đánh dấu mọi dữ liệu sẵn có để đẩy lên
+  async function firstInit(){
+    const fk=P+"init-"+uid;
+    if(LS.get(fk,false))return;
+    try{
+      const r=await raw.list();
+      for(const k of (r&&r.keys)||[]){
+        if(LOCAL_ONLY(k))continue;
+        if(!meta[k])meta[k]={t:k===MAIN?Date.now():0,dirty:true};
+        else meta[k].dirty=true;
+      }
+      saveMeta();
+    }catch(e){}
+    LS.set(fk,true);
+  }
+
+  // ---------- kết nối ----------
+  function cfg(){return Object.assign({url:SB_URL_DEFAULT,key:SB_KEY_DEFAULT},LS.get("sync-cfg",{}));}
+  function makeClient(){
+    const c=cfg();
+    if(!c.url||!c.key||!window.supabase)return null;
+    try{return window.supabase.createClient(c.url.trim(),c.key.trim(),
+      {auth:{persistSession:true,autoRefreshToken:true,storageKey:"sync-sb-auth"}});}
+    catch(e){return null;}
+  }
+  async function afterLogin(session){
+    uid=session?session.user.id:null;email=session?session.user.email:"";
+    if(uid){await firstInit();sync();}
+    setStatus();
+  }
+  async function boot(){
+    sb=makeClient();
+    if(!sb){setStatus();return;}
+    try{const {data}=await sb.auth.getSession();await afterLogin(data.session);}catch(e){setStatus();}
+  }
+
+  // ---------- giao diện ----------
+  const css=document.createElement("style");
+  css.textContent=`
+  .sync-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .sync-st{font-size:.78rem;color:var(--muted,#7a715c)}
+  #sync-modal input{width:100%;font-family:inherit;font-size:.95rem;padding:8px 11px;border-radius:10px;
+    border:1px solid #d8caab;background:#fffdf6;margin:3px 0 9px;color:inherit}
+  #sync-modal label{font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600;opacity:.75}
+  #sync-modal .s-msg{font-size:.85rem;margin:4px 0 0;min-height:1.2em}
+  #sync-modal .s-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}`;
+  document.head.appendChild(css);
+
+  const foot=document.querySelector(".foot");
+  const bar=document.createElement("div");bar.className="sync-bar";
+  bar.innerHTML='<button class="ghost-btn" id="sync-open" type="button">☁️ Đồng bộ</button><span class="sync-st" id="sync-st"></span>';
+  if(foot){
+    const sm=foot.querySelector("small");
+    if(sm)sm.textContent="Lưu tự động trên máy này"+" — bật ☁️ Đồng bộ để dùng chung giữa iPhone và iPad.";
+    foot.style.flexWrap="wrap";
+    foot.insertBefore(bar,foot.children[1]||null);
+  }
+
+  const modal=document.createElement("div");
+  modal.className="modal";modal.id="sync-modal";modal.hidden=true;
+  modal.innerHTML=`<div class="modal-box">
+    <h3>☁️ Đồng bộ giữa các máy</h3>
+    <div id="s-in" hidden>
+      <p class="sub">Đang đồng bộ với <b id="s-email"></b>. Viết ở máy nào, máy kia cũng thấy.</p>
+      <div class="s-acts">
+        <button class="ghost-btn" id="s-out" type="button" style="margin-right:auto">Đăng xuất</button>
+        <button class="ghost-btn" id="s-close1" type="button">Đóng</button>
+        <button class="btn" id="s-now" type="button">Đồng bộ ngay</button>
+      </div>
+    </div>
+    <div id="s-login">
+      <p class="sub">Đăng nhập cùng một tài khoản trên iPhone và iPad. Dùng chung tài khoản cho cả This Life và My World.</p>
+      <div id="s-proj">
+        <label>Project URL</label><input id="s-url" placeholder="https://xxxx.supabase.co" autocapitalize="off" autocorrect="off">
+        <label>Publishable key (hoặc anon key)</label><input id="s-key" placeholder="sb_publishable_… hoặc eyJ…" autocapitalize="off" autocorrect="off">
+      </div>
+      <label>Email</label><input id="s-email-in" type="email" autocapitalize="off" autocomplete="username">
+      <label>Mật khẩu</label><input id="s-pass" type="password" autocomplete="current-password">
+      <p class="s-msg" id="s-msg"></p>
+      <div class="s-acts">
+        <button class="ghost-btn" id="s-close2" type="button" style="margin-right:auto">Đóng</button>
+        <button class="ghost-btn" id="s-signup" type="button">Tạo tài khoản</button>
+        <button class="btn" id="s-signin" type="button">Đăng nhập</button>
+      </div>
+    </div>
+  </div>`;
+  document.body.appendChild(modal);
+  const $=s=>document.querySelector(s);
+
+  function setStatus(msg){
+    const st=$("#sync-st");if(!st)return;
+    if(msg){st.textContent=msg;return;}
+    if(uid){
+      const t=LS.get(P+"last",0);
+      st.textContent=t?"☁️ Đã đồng bộ lúc "+new Date(t).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}):"☁️ Đã bật đồng bộ";
+    }else st.textContent=window.supabase?"Chưa bật đồng bộ":"Chưa tải được phần đồng bộ (kiểm tra mạng)";
+  }
+  function paintModal(){
+    $("#s-in").hidden=!uid;$("#s-login").hidden=!!uid;
+    $("#s-email").textContent=email;
+    const c=cfg();
+    $("#s-proj").hidden=!!(SB_URL_DEFAULT&&SB_KEY_DEFAULT);
+    $("#s-url").value=c.url||"";$("#s-key").value=c.key||"";
+    $("#s-msg").textContent="";
+  }
+  const msg=(t,bad)=>{const m=$("#s-msg");m.textContent=t;m.style.color=bad?"#b0526a":"#4a7d5a";};
+  function close(){modal.hidden=true;}
+  $("#sync-open").addEventListener("click",()=>{paintModal();modal.hidden=false;});
+  modal.addEventListener("click",e=>{if(e.target===modal)close();});
+  $("#s-close1").addEventListener("click",close);$("#s-close2").addEventListener("click",close);
+  $("#s-now").addEventListener("click",()=>{close();sync();});
+  $("#s-out").addEventListener("click",async()=>{
+    if(!confirm("Đăng xuất đồng bộ? Dữ liệu trên máy này vẫn giữ nguyên."))return;
+    try{await sb.auth.signOut();}catch(e){}
+    uid=null;email="";close();setStatus();
+  });
+  async function auth(kind){
+    if(!window.supabase){msg("Chưa tải được thư viện Supabase — kiểm tra mạng rồi mở lại app.",true);return;}
+    if(!(SB_URL_DEFAULT&&SB_KEY_DEFAULT))LS.set("sync-cfg",{url:$("#s-url").value.trim(),key:$("#s-key").value.trim()});
+    sb=makeClient();
+    if(!sb){msg("Thiếu Project URL hoặc key.",true);return;}
+    const em=$("#s-email-in").value.trim(), pw=$("#s-pass").value;
+    if(!em||pw.length<6){msg("Nhập email và mật khẩu (ít nhất 6 ký tự).",true);return;}
+    msg("Đang kết nối…");
+    try{
+      const r=kind==="up"?await sb.auth.signUp({email:em,password:pw})
+                         :await sb.auth.signInWithPassword({email:em,password:pw});
+      if(r.error)throw r.error;
+      if(!r.data.session){msg("Đã tạo tài khoản. Mở email xác nhận, rồi quay lại bấm Đăng nhập.");return;}
+      $("#s-pass").value="";close();
+      await afterLogin(r.data.session);
+    }catch(e){
+      const t=(e&&e.message)||String(e);
+      msg(/Invalid login/i.test(t)?"Sai email hoặc mật khẩu.":/registered/i.test(t)?"Email này đã có tài khoản — bấm Đăng nhập.":"Lỗi: "+t,true);
+    }
+  }
+  $("#s-signin").addEventListener("click",()=>auth("in"));
+  $("#s-signup").addEventListener("click",()=>auth("up"));
+
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sync();});
+  window.addEventListener("online",sync);
+  setInterval(sync,60000);
+  window.__syncNow=sync;
+  setStatus();
+  boot();
+})();
+</script>
+<script>
 (function(){
   "use strict";
   const KEY="this-life-journey-v1";
+  const tomb=(...ids)=>{state._del=state._del||[];ids.forEach(i=>state._del.push(String(i)));};
   const $=(s,r=document)=>r.querySelector(s);
   const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 
@@ -1645,7 +1967,7 @@ if(!window.storage){
   $("#log-list").addEventListener("click",async e=>{
     const b=e.target.closest(".del"); if(!b)return;
     if(!confirm("Xóa trang nhật ký này?"))return;
-    const id=+b.dataset.id; state.daily=state.daily.filter(x=>x.id!==id);
+    const id=+b.dataset.id; state.daily=state.daily.filter(x=>x.id!==id); tomb(id);
     try{ await window.storage.delete("tl-photos:"+id); }catch(err){}
     renderArchive();renderMemory();renderPixels();renderWrap();meters();scheduleSave();
   });
@@ -1714,7 +2036,7 @@ if(!window.storage){
     const del=e.target.closest(".del");
     if(del){
       if(!confirm("Xóa lá thư này? Nếu đang niêm phong, nội dung sẽ mất luôn."))return;
-      state.letters=state.letters.filter(x=>x.id!==+del.dataset.lid);
+      state.letters=state.letters.filter(x=>x.id!==+del.dataset.lid); tomb(del.dataset.lid);
       renderLetters();scheduleSave();
     }
   });
@@ -2164,7 +2486,7 @@ if(!window.storage){
   $("#exp-list").addEventListener("click",e=>{
     const b=e.target.closest("[data-xid]");if(!b)return;
     if(!confirm("Xóa thử nghiệm này?"))return;
-    state.experiments=state.experiments.filter(x=>String(x.id)!==b.dataset.xid);
+    state.experiments=state.experiments.filter(x=>String(x.id)!==b.dataset.xid); tomb(b.dataset.xid);
     window.storage.delete("tl-xp:"+b.dataset.xid).catch(()=>{});
     renderExps();renderQuests();meters();scheduleSave();
   });
@@ -2843,13 +3165,13 @@ KHÔNG: không chẩn đoán tâm lý, không đóng vai nhà trị liệu. Nế
       const r=await window.storage.list();
       if(r&&r.keys){
         for(const k of r.keys){
-          if(/^(tl|wk|mo|qt)-photos:/.test(k)){
+          if(/^((tl|wk|mo|qt)-photos|tl-xp):/.test(k)){
             try{await window.storage.delete(k);}catch(e){}
           }
         }
       }
     }catch(e){}
-    state=seed();
+    state=seed(); state._wipedAt=Date.now();
     try{ await window.storage.set(KEY,JSON.stringify(state)); }catch(e){}
     renderAll();
   });
@@ -2861,6 +3183,7 @@ KHÔNG: không chẩn đoán tâm lý, không đóng vai nhà trị liệu. Nế
     renderWrap();renderTrophies();
   }
 
+  window.__syncReload=async()=>{ await load(); renderAll(); checkTrophies(); };
   (async()=>{ await load(); await loadAiCfg(); renderAll(); checkTrophies(); })();
 })();
 </script>

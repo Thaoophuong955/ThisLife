@@ -129,8 +129,8 @@ h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif}
 .sheet input,.sheet select,.sheet textarea{width:100%;margin-top:5px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
 .sheet textarea{min-height:90px;font-size:13px}
 .sheet .row{display:flex;gap:8px;flex-wrap:wrap}
-.sheet .btn{margin-top:10px}
-.sheet .btn.alt{background:var(--card)}
+.sheet .btn{margin-top:10px;background:var(--ink);color:var(--bg)}
+.sheet .btn.alt{background:var(--card);color:var(--ink)}
 .sheet .msg{font-size:13.5px;margin-top:8px;color:var(--ink)}
 .usage{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .usage div{background:var(--card);border-radius:12px;padding:8px 10px;font-size:12px;color:var(--mute)}
@@ -526,8 +526,10 @@ function openSet(){$('set').hidden=false;
  $('usage').innerHTML='<div><b>'+u.calls+'</b>lượt hỏi</div><div><b>'+Math.round((u.in+u.out)/1000)+'k</b>token</div><div><b>~$'+u.usd.toFixed(2)+'</b>ước tính</div>';
  paintSync();checkAuth()}
 $('openSet').onclick=openSet;
-$('setX').onclick=()=>{$('set').hidden=true;banners();paintAi()};
-$('set').addEventListener('click',e=>{if(e.target.id==='set'){$('set').hidden=true;banners();paintAi()}});
+function keepKey(){const v=$('kKey').value.trim();if(v&&v!==Life.getKey()){Life.setKey(v);$('kKey').value='';$('kKey').placeholder='Đã lưu key (••••'+v.slice(-4)+') — nhập key mới để thay';$('kMsg').textContent='Đã lưu key trên máy này ✓';paintAi()}}
+$('kKey').addEventListener('change',keepKey);$('kKey').addEventListener('blur',keepKey);
+$('setX').onclick=()=>{keepKey();$('set').hidden=true;banners();paintAi()};
+$('set').addEventListener('click',e=>{if(e.target.id==='set'){keepKey();$('set').hidden=true;banners();paintAi()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('set').hidden=true});
 $('kSave').onclick=()=>{const v=$('kKey').value.trim();if(v)Life.setKey(v);Life.setModel($('kModel').value);$('kMsg').textContent=v?'Đã lưu key trên máy này ✓':'Đã lưu model ✓';openSet()};
 $('kModel').onchange=()=>{Life.setModel($('kModel').value);paintAi()};

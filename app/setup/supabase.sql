@@ -33,6 +33,10 @@ create trigger docs_touch before insert or update on public.docs for each row ex
 drop trigger if exists kv_touch on public.kv;
 create trigger kv_touch before insert or update on public.kv for each row execute function public.life_touch();
 
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.docs to authenticated;
+grant select, insert, update, delete on public.kv to authenticated;
+
 alter table public.docs enable row level security;
 alter table public.kv enable row level security;
 

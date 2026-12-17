@@ -264,7 +264,7 @@ h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif}
 <!-- Đăng nhập -->
 <div id="login" hidden><div>
  <h1>Lịch của tôi</h1>
- <p>Đăng nhập để mọi thứ đồng bộ giữa iPhone và iPad.</p>
+ <p id="lSub">Đăng nhập để mọi thứ đồng bộ giữa iPhone và iPad.</p>
  <form id="loginF">
   <input id="lEmail" type="email" autocomplete="username" placeholder="Email" required aria-label="Email">
   <input id="lPass" type="password" autocomplete="current-password" placeholder="Mật khẩu" required aria-label="Mật khẩu">
@@ -498,15 +498,23 @@ function banners(){const b=[];
  $('banners').innerHTML=b.join('');
  const bl=$('bLogin');if(bl)bl.onclick=()=>{try{sessionStorage.removeItem('life-skip')}catch(e){}$('login').hidden=false};
  const bk=$('bKey');if(bk)bk.onclick=()=>{openSet();setTimeout(()=>$('kKey').focus(),100)}}
-$('loginF').addEventListener('submit',async e=>{e.preventDefault();$('lGo').disabled=true;$('loginMsg').textContent='Đang đăng nhập…';
+let signupMode=false;
+function setMode(on){signupMode=on;$('lGo').textContent=on?'Tạo tài khoản':'Đăng nhập';$('lSub').textContent=on?'Tạo tài khoản mới: nhập email của bạn và đặt mật khẩu (ít nhất 6 ký tự).':'Đăng nhập để mọi thứ đồng bộ giữa iPhone và iPad.';
+ $('lNew').textContent=on?'Đã có tài khoản? Đăng nhập':'Chưa có tài khoản? Tạo tài khoản';$('lPass').autocomplete=on?'new-password':'current-password';$('loginMsg').textContent='';$('lEmail').focus()}
+$('loginF').addEventListener('submit',async e=>{e.preventDefault();if(signupMode)return doSignup();$('lGo').disabled=true;$('loginMsg').textContent='Đang đăng nhập…';
  const{error}=await Life.sb.auth.signInWithPassword({email:$('lEmail').value.trim(),password:$('lPass').value});
  $('lGo').disabled=false;
  if(error){$('loginMsg').textContent=/Invalid login/i.test(error.message)?'Sai email hoặc mật khẩu.':/confirm/i.test(error.message)?'Email chưa xác nhận — mở hộp thư để bấm link xác nhận.':error.message;return}
  $('loginMsg').textContent='';await checkAuth();await Life.pull();await loadKv();render();toast('Đã đăng nhập ✨')});
-$('lNew').onclick=async()=>{const em=$('lEmail').value.trim(),pw=$('lPass').value;if(!em||pw.length<6){$('loginMsg').textContent='Nhập email và mật khẩu (ít nhất 6 ký tự) rồi bấm lại.';return}
- const{data,error}=await Life.sb.auth.signUp({email:em,password:pw});
- if(error){$('loginMsg').textContent=error.message;return}
- if(data.session){await checkAuth();toast('Đã tạo tài khoản ✨')}else $('loginMsg').textContent='Đã tạo tài khoản. Mở email để bấm link xác nhận, rồi quay lại đăng nhập.'};
+$('lNew').onclick=()=>setMode(!signupMode);
+async function doSignup(){const em=$('lEmail').value.trim(),pw=$('lPass').value;
+ if(pw.length<6){$('loginMsg').textContent='Mật khẩu cần ít nhất 6 ký tự.';return}
+ $('lGo').disabled=true;$('loginMsg').textContent='Đang tạo tài khoản…';
+ let r;try{r=await Life.sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname}})}catch(err){r={error:err}}
+ $('lGo').disabled=false;
+ if(r.error){const m=r.error.message||String(r.error);$('loginMsg').textContent=/already registered|already exists/i.test(m)?'Email này đã có tài khoản — bấm “Đã có tài khoản? Đăng nhập”.':/rate limit/i.test(m)?'Supabase đang giới hạn số mail gửi đi, thử lại sau ít phút nhé.':'Chưa tạo được: '+m;return}
+ if(r.data&&r.data.session){await checkAuth();await Life.pull();toast('Đã tạo tài khoản ✨');return}
+ setMode(false);$('loginMsg').textContent='✓ Đã tạo tài khoản! Mở hộp thư '+em+', bấm link xác nhận của Supabase, rồi quay lại đây đăng nhập.'}
 $('lSkip').onclick=()=>{try{sessionStorage.setItem('life-skip','1')}catch(e){}$('login').hidden=true;banners()};
 $('logout').onclick=async()=>{if(!confirm('Đăng xuất khỏi máy này? Dữ liệu vẫn an toàn trên đám mây.'))return;await Life.sb.auth.signOut();location.reload()};
 

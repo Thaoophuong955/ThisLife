@@ -1,0 +1,2807 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My World — Thế giới của mình</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#33253a; --ink-soft:#5f4a63; --muted:#8b7590;
+    --cream:#f6f0e9; --paper:#fffbf5; --edge:#ece0d6;
+    --plum:#6b3f6e; --plum-2:#8d5a8a; --terra:#c2705a; --rose:#b0526a;
+    --gold:#c1912f; --gold-2:#e0bb6a; --teal:#4a7d78;
+    --shadow:0 18px 40px -24px rgba(51,37,58,.55);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--cream);
+    background-image:radial-gradient(circle at 12% 0%,#fdf4ea 0,transparent 55%),
+                     radial-gradient(circle at 100% 96%,#eadced 0,transparent 52%);
+    color:var(--ink);font-family:'Be Vietnam Pro',system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px;margin:0 auto;padding:0 20px 72px}
+
+  .cover{position:relative;margin:26px 0 0;padding:32px 30px 28px;border-radius:22px;
+    background:linear-gradient(150deg,#8d5a8a 0%,#5d3663 45%,#3a2648 100%);color:#f8efe4;
+    box-shadow:var(--shadow);overflow:hidden}
+  .cover::before{content:"";position:absolute;inset:0;opacity:.2;pointer-events:none;
+    background-image:radial-gradient(circle at 84% 14%,#e8c47f 0,transparent 30%),
+                     radial-gradient(circle at 6% 88%,#c2705a 0,transparent 38%)}
+  .cover::after{content:"";position:absolute;inset:0;opacity:.09;pointer-events:none;
+    background-image:radial-gradient(circle,#fff 1px,transparent 1.4px);background-size:26px 26px}
+  .cover .eyebrow{font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:#e8c47f;font-weight:500;margin:0 0 6px;position:relative}
+  .cover h1{font-family:'Fraunces',serif;font-weight:500;font-optical-sizing:auto;
+    font-size:clamp(2rem,6.5vw,2.8rem);line-height:1.02;margin:0;letter-spacing:-.01em;position:relative}
+  .cover h1 em{font-style:italic;color:#e8c47f}
+  .cover .tag{margin:11px 0 0;max-width:48ch;color:#efdfd6;font-size:.95rem;position:relative}
+  .cover .meter{display:flex;gap:22px;flex-wrap:wrap;margin-top:18px;position:relative}
+  .cover .meter div{display:flex;flex-direction:column;gap:1px}
+  .cover .meter b{font-family:'Fraunces',serif;font-size:1.45rem;font-weight:500;line-height:1}
+  .cover .meter span{font-size:.7rem;letter-spacing:.06em;color:#d3bdcb;text-transform:uppercase}
+
+  .tabs{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;padding:12px 4px;margin:8px -4px 6px;
+    background:linear-gradient(var(--cream),var(--cream) 68%,transparent);scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;border:1px solid transparent;background:transparent;font-family:inherit;font-size:.92rem;
+    font-weight:500;color:var(--ink-soft);padding:8px 15px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:.18s}
+  .tab:hover{background:#efe4e9}
+  .tab[aria-selected="true"]{background:var(--plum);color:#f8efe4;box-shadow:var(--shadow)}
+
+  .panel{display:none;animation:rise .4s ease both}
+  .panel.on{display:block}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .lede{font-family:'Fraunces',serif;font-size:1.02rem;font-style:italic;color:var(--ink-soft);margin:6px 2px 18px;max-width:62ch}
+
+  .card{background:var(--paper);border:1px solid var(--edge);border-radius:16px;padding:20px;margin-bottom:16px;
+    box-shadow:0 10px 26px -22px rgba(51,37,58,.5)}
+  .card h3{margin:0 0 3px;font-family:'Fraunces',serif;font-weight:500;font-size:1.18rem}
+  .card .sub{margin:0 0 14px;color:var(--muted);font-size:.86rem}
+  .section-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 2px 12px}
+  .section-h h2{font-family:'Fraunces',serif;font-weight:500;font-size:1.3rem;margin:0}
+  .section-h .count{font-size:.8rem;color:var(--muted)}
+
+  /* ===== MAP ===== */
+  .mapbox{position:relative;border-radius:22px;overflow:hidden;margin-bottom:10px;box-shadow:var(--shadow);
+    background:linear-gradient(#bfe3f2,#dff0f3)}
+  .map-scroll{overflow:auto;max-height:76vh;-webkit-overflow-scrolling:touch}
+  .map-scroll svg{display:block;width:100%;height:auto}
+  .map-scroll.zoom{overflow:auto}
+  .map-scroll.zoom svg{width:1060px}
+  .map-tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 2px 10px}
+  .map-hint{text-align:center;font-size:.8rem;color:var(--muted);margin:0 2px 14px;font-style:italic}
+  .map-hud{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;
+    align-items:flex-start;gap:12px;pointer-events:none;flex-wrap:wrap}
+  .map-hud .hud-l{font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;color:#3f5d33;font-weight:600;
+    background:rgba(255,255,255,.72);padding:5px 12px;border-radius:999px;backdrop-filter:blur(3px)}
+  .map-hud .hud-r{font-size:.72rem;color:#4a6b3d;text-align:right;background:rgba(255,255,255,.72);
+    padding:4px 12px;border-radius:14px;backdrop-filter:blur(3px);line-height:1.25}
+  .map-hud .hud-r b{font-family:'Fraunces',serif;color:#2f7d4f;font-size:1.1rem;font-weight:600;display:block}
+  .map-legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:-4px 2px 18px;font-size:.78rem;color:var(--muted)}
+  .map-legend span{display:inline-flex;align-items:center;gap:6px}
+  .map-legend i{width:11px;height:11px;border-radius:50%;display:inline-block}
+  .node{cursor:pointer}
+  .node:hover .node-ring{stroke-width:3.4}
+  .node:hover .node-disc{filter:brightness(1.22)}
+  .node-label{font-family:'Be Vietnam Pro',sans-serif;font-size:13px;font-weight:600;fill:#3d3326;text-anchor:middle}
+  .node-count{font-family:'Be Vietnam Pro',sans-serif;font-size:11px;fill:#6b6152;text-anchor:middle}
+  .mob .node-label{font-size:21px}
+  .mob .node-count{font-size:17px}
+  .mob .core-name{font-size:30px}
+  .mob .core-sub{font-size:16px}
+  .core-name{font-family:'Fraunces',serif;font-size:19px;font-weight:600;fill:#4a2f18;text-anchor:middle}
+  .core-sub{font-family:'Be Vietnam Pro',sans-serif;font-size:10px;fill:#7a5a2e;text-anchor:middle;letter-spacing:1.5px}
+
+  label.fl{display:block;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--terra);font-weight:600;margin:14px 0 5px}
+  select,input[type=text],textarea{width:100%;font-family:inherit;font-size:1rem;color:var(--ink);
+    background:#fffdf9;border:1px solid var(--edge);border-radius:12px;padding:9px 12px}
+  textarea{background:repeating-linear-gradient(transparent,transparent 31px,#ece0d6 31px,#ece0d6 32px);
+    background-color:#fffdf9;line-height:32px;padding:8px 12px;resize:vertical;overflow:hidden}
+  select:focus,input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+  select{cursor:pointer}
+  .row-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .btn{background:var(--plum);color:#f8efe4;border:none;border-radius:999px;font-family:inherit;font-weight:500;
+    font-size:.92rem;padding:9px 20px;cursor:pointer;transition:.16s;box-shadow:var(--shadow)}
+  .btn:hover{background:#5b3560}
+  .btn:disabled{opacity:.45;cursor:default;box-shadow:none}
+  .ghost-btn{background:none;border:1px solid #ddccd4;border-radius:999px;color:var(--ink-soft);font-family:inherit;
+    font-size:.8rem;padding:5px 12px;cursor:pointer;transition:.15s}
+  .ghost-btn:hover{border-color:var(--plum);color:var(--plum)}
+
+  /* mode switch */
+  .modes{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .mode{flex:1 1 200px;background:var(--paper);border:1.5px solid var(--edge);border-radius:14px;padding:11px 14px;
+    cursor:pointer;font-family:inherit;text-align:left;transition:.15s}
+  .mode b{display:block;font-family:'Fraunces',serif;font-size:1rem;font-weight:600;color:var(--ink)}
+  .mode small{color:var(--muted);font-size:.77rem;display:block;line-height:1.4;margin-top:1px}
+  .mode.on{border-color:var(--plum);background:#f6eef5}
+
+  .qcard{background:linear-gradient(150deg,#7a4a78,#4c2f57);color:#f8efe4;border-radius:18px;padding:22px 24px;
+    margin-bottom:16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .qcard::before{content:"";position:absolute;inset:0;opacity:.16;pointer-events:none;
+    background-image:radial-gradient(circle at 88% 10%,#e8c47f 0,transparent 34%)}
+  .qcard .q-from{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:#e8c47f;position:relative}
+  .qcard .q-text{font-family:'Fraunces',serif;font-size:1.28rem;line-height:1.45;margin:8px 0 0;position:relative}
+  .qcard .q-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;position:relative}
+  .qcard .ghost-btn{border-color:rgba(248,239,228,.4);color:#f0e2d6}
+  .qcard .ghost-btn:hover{border-color:#e8c47f;color:#e8c47f}
+
+  .photo-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .thumbs{display:flex;gap:8px;flex-wrap:wrap}
+  .pthumb{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;border:2px solid var(--edge)}
+  .pthumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .pthumb button{position:absolute;top:2px;right:2px;width:18px;height:18px;border:none;border-radius:50%;
+    background:rgba(51,37,58,.75);color:#fff;font-size:.65rem;line-height:1;cursor:pointer;display:grid;place-items:center}
+  .gallery{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .gallery img{width:92px;height:92px;object-fit:cover;border-radius:9px;border:2px solid var(--edge);cursor:pointer;transition:.15s}
+  .gallery img:hover{transform:scale(1.03)}
+  .gallery img.big{width:100%;height:auto;max-height:70vh;object-fit:contain;background:#241a29;border-color:#241a29}
+
+  .laws{background:linear-gradient(150deg,#3a2648,#5d3663);color:#f8efe4;border-radius:18px;padding:22px 24px;
+    margin-bottom:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .laws::before{content:"";position:absolute;inset:0;opacity:.14;pointer-events:none;
+    background-image:radial-gradient(circle at 90% 90%,#e8c47f 0,transparent 34%)}
+  .laws h3{font-family:'Fraunces',serif;font-weight:500;font-size:1.2rem;margin:0 0 3px;position:relative}
+  .laws .lw-sub{font-size:.83rem;color:#cbb4c4;margin:0 0 12px;position:relative}
+  .laws ul{list-style:none;margin:0;padding:0;position:relative}
+  .laws li{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(232,196,127,.25)}
+  .laws li:last-child{border-bottom:none}
+  .laws li .dot{color:#e8c47f;font-size:1rem;line-height:1.5}
+  .laws li p{margin:0;flex:1;font-family:'Fraunces',serif;font-size:1.02rem;line-height:1.5}
+  .laws li button{background:none;border:none;color:#a58fa2;cursor:pointer;font-size:.9rem;padding:2px 5px;border-radius:6px}
+  .laws li button:hover{color:#e8c47f}
+  .laws .lw-add{display:flex;gap:8px;margin-top:12px;position:relative;flex-wrap:wrap}
+  .laws .lw-add input{flex:1 1 220px;background:rgba(255,255,255,.08);border:1px solid rgba(232,196,127,.35);
+    color:#f8efe4;border-radius:999px;padding:8px 14px;font-size:.92rem}
+  .laws .lw-add input::placeholder{color:#a58fa2}
+  .laws .lw-add button{background:#e8c47f;color:#3a2648;border:none;border-radius:999px;font-family:inherit;
+    font-weight:600;font-size:.86rem;padding:8px 18px;cursor:pointer}
+
+  .entry{position:relative;background:var(--paper);border:1px solid var(--edge);border-left:3px solid var(--gold);
+    border-radius:12px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:.15s}
+  .entry:hover{border-color:var(--plum-2);border-left-color:var(--gold)}
+  .entry[data-kind="like"]{border-left-color:var(--terra)}
+  .entry .e-q{font-size:.8rem;color:var(--terra);font-weight:600;line-height:1.4}
+  .entry .e-n{font-size:.72rem;color:var(--muted);font-weight:600}
+  .entry .e-text{font-family:'Fraunces',serif;font-size:1.05rem;line-height:1.55;margin:4px 0 0;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .entry.open .e-text{-webkit-line-clamp:unset;display:block;white-space:pre-wrap}
+  .entry .e-meta{font-size:.74rem;color:var(--muted);margin-top:6px;display:flex;gap:9px;flex-wrap:wrap}
+  .entry .e-body{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--edge)}
+  .entry.open .e-body{display:block}
+  .entry .e-feel{background:#f6eef4;border-left:2px solid var(--plum-2);border-radius:0 10px 10px 0;padding:10px 13px;
+    font-size:.95rem;color:var(--ink-soft);white-space:pre-wrap}
+  .entry .e-feel b{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--plum);margin-bottom:3px}
+  .entry .e-tools{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+
+  label.fl.hidden{display:none}
+  .stagerow{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .stagebtn{flex:1 1 150px;text-align:left;background:#fffdf9;border:1.5px solid var(--edge);border-radius:12px;
+    padding:9px 12px;cursor:pointer;font-family:inherit;transition:.15s}
+  .stagebtn b{display:block;font-family:'Fraunces',serif;font-size:.95rem;font-weight:600;color:var(--ink)}
+  .stagebtn small{color:var(--muted);font-size:.74rem;display:block;line-height:1.35}
+  .stagebtn.on[data-stage="want"]{border-color:#7fa86b;background:#f0f5ec}
+  .stagebtn.on[data-stage="building"]{border-color:#c99b3f;background:#fbf3e2}
+  .stagebtn.on[data-stage="lived"]{border-color:var(--plum-2);background:#f6eef6}
+  .stage-pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 9px;font-size:.72rem;font-weight:600}
+  .stage-pill.want{background:#eef4ea;color:#4e6b45}
+  .stage-pill.building{background:#fbf2df;color:#8a6a1f}
+  .stage-pill.lived{background:#f4ecf5;color:#7a5a9e}
+
+  .deep-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed var(--edge)}
+  .deep-row .dlabel{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--plum);
+    font-weight:700;width:100%;margin-bottom:2px}
+  .deep-btn{background:#f6eef6;border:1px solid #e2d3e6;color:var(--plum);border-radius:999px;font-family:inherit;
+    font-size:.78rem;padding:4px 11px;cursor:pointer;transition:.15s}
+  .deep-btn:hover{background:var(--plum);color:#fff;border-color:var(--plum)}
+  .deep-btn.has{background:var(--plum);color:#fff;border-color:var(--plum)}
+  .chain{margin:10px 0 0 0;padding-left:14px;border-left:2px solid #e2d3e6}
+  .chain-item{margin-bottom:9px}
+  .chain-item .ci-q{font-size:.78rem;color:var(--plum);font-weight:600}
+  .chain-item .ci-t{font-family:'Fraunces',serif;font-size:.98rem;line-height:1.5;margin:2px 0 0;white-space:pre-wrap}
+  .chain-item .ci-del{background:none;border:none;color:#d6c5cd;cursor:pointer;font-size:.8rem;padding:0 4px}
+  .chain-item .ci-del:hover{color:var(--rose)}
+  .thread{font-size:.8rem;color:var(--muted);margin-top:8px;font-style:italic}
+  .sec-head{font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--terra);font-weight:700;
+    margin:16px 2px 7px;display:flex;align-items:center;gap:8px}
+  .sec-head span{flex:1;height:1px;background:var(--edge)}
+  .oq{background:#faf3ec;border:1px dashed #dcc9b6;border-radius:12px;padding:12px 15px;margin-bottom:9px;
+    cursor:pointer;transition:.15s;display:flex;gap:11px;align-items:flex-start}
+  .oq:hover{border-color:var(--terra);background:#fbeee2}
+  .oq .oq-i{color:var(--terra);font-size:1rem;line-height:1.5}
+  .oq p{margin:0;font-family:'Fraunces',serif;font-size:1rem;line-height:1.5;color:var(--ink-soft)}
+
+  .wcard{background:linear-gradient(160deg,#8d5a8a 0%,#5b3560 55%,#39264a 100%);color:#f8efe4;border-radius:20px;
+    padding:26px 24px;box-shadow:var(--shadow);margin-bottom:14px;position:relative;overflow:hidden}
+  .wcard::before{content:"";position:absolute;inset:0;opacity:.18;pointer-events:none;
+    background-image:radial-gradient(circle at 86% 8%,#e8c47f 0,transparent 32%)}
+  .wcard .w-from{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:#e8c47f;position:relative}
+  .wcard .w-q{font-size:.9rem;color:#d9c2d3;margin:6px 0 0;position:relative;font-style:italic}
+  .wcard .w-text{font-family:'Fraunces',serif;font-size:1.22rem;line-height:1.5;margin:8px 0 0;position:relative;white-space:pre-wrap}
+  .wcard .w-feel{margin:12px 0 0;color:#eed9e6;font-size:.95rem;white-space:pre-wrap;position:relative;
+    border-left:2px solid rgba(232,196,127,.5);padding-left:12px}
+  .wcard .gallery img{border-color:rgba(255,255,255,.3)}
+
+  .letter{position:relative;background:var(--paper);border:1px solid var(--edge);border-radius:14px;padding:18px 20px;
+    margin-bottom:12px;box-shadow:0 8px 22px -22px rgba(51,37,58,.5)}
+  .letter .l-kind{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--terra);font-weight:600}
+  .letter h4{font-family:'Fraunces',serif;font-weight:500;font-size:1.2rem;margin:3px 0 2px}
+  .letter .l-date{font-size:.76rem;color:var(--muted)}
+  .letter .l-body{margin:10px 0 0;white-space:pre-wrap;font-family:'Fraunces',serif;font-size:1.02rem;line-height:1.75;
+    display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+  .letter.open .l-body{-webkit-line-clamp:unset;display:block}
+  .letter .l-more{background:none;border:none;color:var(--plum);font-family:inherit;font-size:.84rem;cursor:pointer;padding:6px 0 0;font-weight:500}
+  .letter .del{position:absolute;top:12px;right:12px;background:none;border:none;color:#d6c5cd;cursor:pointer;
+    font-size:1rem;padding:2px 5px;border-radius:6px}
+  .letter .del:hover{color:var(--rose);background:#f7e7ec}
+
+  .empty{color:var(--muted);font-style:italic;font-family:'Fraunces',serif;text-align:center;padding:24px 12px}
+  .note{background:#f4ecf3;border-left:3px solid var(--plum-2);border-radius:0 12px 12px 0;padding:16px 18px;
+    margin:0 2px 18px;font-size:.92rem;color:var(--ink-soft)}
+  .note b{color:var(--ink);font-family:'Fraunces',serif;font-weight:600}
+
+  .foot{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:28px;flex-wrap:wrap}
+  .foot small{color:var(--muted);font-size:.78rem}
+  .danger{background:none;border:1px solid #ddb6c2;color:var(--rose);border-radius:999px;font-family:inherit;
+    font-size:.78rem;padding:6px 14px;cursor:pointer}
+  .danger:hover{background:var(--rose);color:#fff;border-color:var(--rose)}
+  .save-flag{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(30px);background:var(--ink);
+    color:#f8efe4;padding:8px 18px;border-radius:999px;font-size:.82rem;box-shadow:var(--shadow);opacity:0;
+    transition:.3s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
+  .save-flag.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .modal{position:fixed;inset:0;z-index:60;background:rgba(51,37,58,.45);display:grid;place-items:center;padding:18px}
+  .modal[hidden]{display:none}
+  .modal-box{background:var(--paper);border-radius:16px;padding:20px;max-width:560px;width:100%;box-shadow:var(--shadow);
+    max-height:88vh;overflow:auto}
+  .modal-box h3{margin:0 0 4px;font-family:'Fraunces',serif;font-weight:500;font-size:1.15rem}
+  .modal-box .sub{color:var(--muted);font-size:.85rem;margin:0 0 10px}
+  .modal-box textarea#backup-text{font-size:.78rem;line-height:1.5;max-height:180px;overflow:auto}
+  .hidden{display:none!important}
+  .qlist{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+  .qlist button{text-align:left;background:#faf3ec;border:1px solid var(--edge);border-radius:10px;padding:9px 13px;
+    font-family:'Fraunces',serif;font-size:.96rem;color:var(--ink-soft);cursor:pointer;line-height:1.45}
+  .qlist button:hover{border-color:var(--terra);background:#fbeee2;color:var(--ink)}
+
+  /* ===== VISION BOARD GHÉP TỪ CÂU HỎI ===== */
+  .vb-nav{display:flex;gap:6px;margin:0 2px 16px;flex-wrap:wrap}
+  .vb-nav button{flex:0 0 auto;background:var(--paper);border:1.5px solid var(--edge);border-radius:999px;
+    color:var(--ink-soft);font-family:inherit;font-size:.88rem;font-weight:500;padding:7px 16px;cursor:pointer;transition:.15s}
+  .vb-nav button:hover{border-color:var(--plum-2)}
+  .vb-nav button.on{background:var(--plum);border-color:var(--plum);color:#f8efe4}
+
+  .vb-stat{display:flex;align-items:center;gap:16px;background:linear-gradient(150deg,#fdf6ee,#f7ecdf);
+    border:1px solid #ecd9c4;border-radius:16px;padding:16px 20px;margin-bottom:16px;flex-wrap:wrap}
+  .vb-stat .vs-n{font-family:'Fraunces',serif;font-size:2rem;font-weight:600;color:var(--terra);line-height:1}
+  .vb-stat .vs-t{flex:1;min-width:170px}
+  .vb-stat .vs-t h3{margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:1.05rem}
+  .vb-stat .vs-t p{margin:2px 0 0;color:var(--muted);font-size:.85rem}
+  .vb-stat .vs-bar{flex:1 1 100%;height:6px;background:#eedfcd;border-radius:99px;overflow:hidden}
+  .vb-stat .vs-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#e0bb6a,#c2705a)}
+
+  .vb-chips{display:flex;gap:7px;flex-wrap:wrap;margin:0 2px 14px}
+  .vb-chips button{background:none;border:1px solid var(--edge);border-radius:999px;color:var(--ink-soft);
+    font-family:inherit;font-size:.78rem;padding:4px 12px;cursor:pointer;transition:.15s}
+  .vb-chips button:hover{border-color:var(--terra);color:var(--terra)}
+  .vb-chips button.on{background:var(--terra);border-color:var(--terra);color:#fff}
+
+  .vb-mosaic{column-count:3;column-gap:12px}
+  @media (max-width:880px){.vb-mosaic{column-count:2}}
+  .vb-tile{break-inside:avoid;margin:0 0 12px;border-radius:16px;overflow:hidden;cursor:pointer;
+    position:relative;transition:.2s;box-shadow:0 10px 26px -20px rgba(51,37,58,.55);display:block;width:100%}
+  .vb-tile:hover{transform:translateY(-4px);box-shadow:0 18px 34px -20px rgba(51,37,58,.6)}
+  .vb-tile img{display:block;width:100%;height:auto}
+  .vb-tile .vt-shade{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 12px;
+    background:linear-gradient(transparent,rgba(32,20,38,.88));color:#f8efe4}
+  .vb-tile .vt-q{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:#e8c47f;margin-bottom:3px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vb-tile .vt-txt{font-family:'Fraunces',serif;font-size:.97rem;line-height:1.45;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .vb-tile .vt-more{position:absolute;top:10px;right:10px;background:rgba(32,20,38,.72);color:#f8efe4;
+    border-radius:999px;font-size:.7rem;padding:2px 9px;backdrop-filter:blur(3px)}
+  .vb-tile.quote{padding:20px 18px;color:#fff}
+  .vb-tile.quote .vt-q{color:rgba(255,255,255,.72)}
+  .vb-tile.quote .vt-txt{-webkit-line-clamp:7;font-size:1.04rem;line-height:1.55}
+  .vb-tile.quote .vt-feel{margin-top:9px;font-size:.84rem;color:rgba(255,255,255,.78);font-style:italic;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .vb-empty{text-align:center;padding:40px 20px;color:var(--muted)}
+  .vb-empty .ve-i{font-size:2.6rem;display:block;margin-bottom:10px}
+  .vb-empty p{font-family:'Fraunces',serif;font-style:italic;margin:0 0 16px}
+
+  .vb-sec{margin:22px 2px 10px;display:flex;align-items:center;gap:10px}
+  .vb-sec .vs-ic{font-size:1.2rem}
+  .vb-sec h3{margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:1.06rem;flex:1}
+  .vb-sec .vs-c{font-size:.78rem;color:var(--muted)}
+  .vb-q{display:flex;gap:12px;align-items:flex-start;background:var(--paper);border:1px solid var(--edge);
+    border-radius:13px;padding:13px 15px;margin-bottom:8px;cursor:pointer;transition:.15s}
+  .vb-q:hover{border-color:var(--terra);background:#fdf7ef}
+  .vb-q.done{background:#f6f1ea;border-color:#e3d6c2}
+  .vb-q .vq-i{flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:1.5px solid #d9c9b4;
+    display:grid;place-items:center;font-size:.7rem;color:#b9a68c;margin-top:2px}
+  .vb-q.done .vq-i{background:var(--terra);border-color:var(--terra);color:#fff}
+  .vb-q .vq-t{flex:1}
+  .vb-q .vq-q{font-family:'Fraunces',serif;font-size:1rem;line-height:1.5;color:var(--ink)}
+  .vb-q.done .vq-q{color:var(--ink-soft)}
+  .vb-q .vq-a{font-size:.86rem;color:var(--muted);margin-top:4px;font-style:italic;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .vb-q .vq-ph{font-size:.74rem;color:var(--terra);margin-top:4px;font-weight:600}
+
+  .yearbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 2px 16px}
+  .yearbar select{width:auto;min-width:120px}
+  .board{position:relative;border-radius:20px;overflow:hidden;margin-bottom:8px;
+    background:linear-gradient(150deg,#4a3168,#2c1f45);box-shadow:var(--shadow)}
+  .board img{display:block;width:100%;height:auto}
+  .board .b-empty{padding:46px 24px;text-align:center;color:#cbb4c4}
+  .board .b-empty .bi{font-size:2.4rem;display:block;margin-bottom:8px}
+  .board .b-empty p{font-family:'Fraunces',serif;font-style:italic;margin:0 0 16px;color:#e2d3e6}
+  .board .b-tools{position:absolute;top:12px;right:12px;display:flex;gap:6px}
+  .board .b-tools button{background:rgba(44,31,69,.78);border:1px solid rgba(232,196,127,.45);color:#f3ecdf;
+    border-radius:999px;font-family:inherit;font-size:.76rem;padding:5px 12px;cursor:pointer;backdrop-filter:blur(4px)}
+  .board .b-tools button:hover{border-color:#e8c47f;color:#e8c47f}
+  .board-cap{text-align:center;font-size:.8rem;color:var(--muted);font-style:italic;margin:0 0 22px}
+  .btn-gold{background:#e8c47f;color:#2c1f45;border:none;border-radius:999px;font-family:inherit;font-weight:700;
+    font-size:.95rem;padding:11px 26px;cursor:pointer}
+  .btn-gold:hover{background:#f0d494}
+
+  .real-head{background:linear-gradient(150deg,#fdf6e8,#f7edda);border:1px solid #e8d9b8;border-radius:16px;
+    padding:18px 20px;margin-bottom:16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .real-head .rh-num{font-family:'Fraunces',serif;font-size:2.2rem;font-weight:600;color:var(--terra);line-height:1}
+  .real-head .rh-t{flex:1;min-width:180px}
+  .real-head h3{margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:1.1rem}
+  .real-head p{margin:2px 0 0;color:var(--muted);font-size:.86rem}
+  .real-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+  .real-card{background:var(--paper);border:1px solid var(--edge);border-radius:16px;overflow:hidden;
+    box-shadow:0 8px 22px -22px rgba(51,37,58,.5);cursor:pointer;transition:.16s;position:relative}
+  .real-card:hover{transform:translateY(-3px);border-color:var(--terra)}
+  .real-card .rc-img{width:100%;height:150px;object-fit:cover;display:block;background:#f2e7dc}
+  .real-card .rc-noimg{height:150px;display:grid;place-items:center;font-size:2rem;background:#f6ece2;color:#c9ae94}
+  .real-card .rc-body{padding:13px 15px}
+  .real-card .rc-title{font-family:'Fraunces',serif;font-weight:600;font-size:1rem;line-height:1.35}
+  .real-card .rc-meta{font-size:.76rem;color:var(--muted);margin-top:4px}
+  .real-card .rc-note{font-size:.86rem;color:var(--ink-soft);margin-top:6px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .real-card .rc-badge{position:absolute;top:10px;left:10px;background:rgba(255,251,245,.94);border-radius:999px;
+    padding:3px 10px;font-size:.72rem;font-weight:600;color:var(--terra)}
+  .real-card.add{border-style:dashed;display:grid;place-items:center;text-align:center;color:var(--muted);min-height:200px}
+  .real-card.add span{font-size:1.8rem;display:block}
+  .lightbox{position:fixed;inset:0;z-index:70;background:rgba(30,20,38,.92);display:grid;place-items:center;padding:16px}
+  .lightbox[hidden]{display:none}
+  .lightbox img{max-width:100%;max-height:88vh;border-radius:12px}
+  .lightbox button{position:absolute;top:18px;right:18px;background:rgba(255,255,255,.15);border:none;color:#fff;
+    width:38px;height:38px;border-radius:50%;font-size:1.1rem;cursor:pointer}
+  .loves-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  .love-card{background:linear-gradient(150deg,#fff6ee,#fdefe4);border:1px solid #f0d9c4;border-radius:16px;
+    padding:16px 18px;cursor:pointer;transition:.16s;position:relative;overflow:hidden;
+    box-shadow:0 8px 22px -22px rgba(51,37,58,.5)}
+  .love-card:hover{transform:translateY(-3px);border-color:var(--terra)}
+  .love-card::before{content:"";position:absolute;top:-14px;right:-14px;width:56px;height:56px;border-radius:50%;
+    background:radial-gradient(circle,#fbcfa4 0,transparent 70%);opacity:.7}
+  .love-card .lc-icon{font-size:1.7rem;position:relative}
+  .love-card .lc-name{font-family:'Fraunces',serif;font-weight:600;font-size:1rem;margin:6px 0 3px;color:var(--ink);position:relative}
+  .love-card .lc-num{font-size:.82rem;color:var(--terra);font-weight:600;position:relative}
+  .love-card .lc-bar{height:6px;background:#f2ded0;border-radius:99px;margin-top:8px;overflow:hidden;position:relative}
+  .love-card .lc-bar i{display:block;height:100%;background:linear-gradient(90deg,#e0bb6a,#c2705a);border-radius:99px}
+  .love-card .lc-last{font-size:.85rem;color:var(--ink-soft);font-style:italic;font-family:'Fraunces',serif;
+    margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;position:relative}
+  .love-quick{background:linear-gradient(150deg,#fff6ee,#fdefe4);border:1px solid #f0d9c4;border-radius:16px;
+    padding:16px 18px;margin-bottom:14px}
+  .love-quick textarea{background-color:#fffdf9;background-image:none}
+
+  @media (max-width:560px){
+    .loves-grid{grid-template-columns:1fr}
+    .cover{padding:26px 20px 24px}
+    .card{padding:16px}
+    .node-label{font-size:14px}
+    .node-count{font-size:12px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="cover">
+    <p class="eyebrow">Bản đồ thế giới nội tâm</p>
+    <h1>My&nbsp;<em>World</em></h1>
+    <p class="tag">Đây là cuộc đời mình — mình là nhân vật chính. Mình quyết định ai ở lại, ai rời đi, và thế giới này sẽ có những trải nghiệm gì.</p>
+    <div class="meter">
+      <div><b id="m-entries">0</b><span>Điều đã viết</span></div>
+      <div><b id="m-likes">0</b><span>Điều mình thích 💛</span></div>
+      <div><b id="m-deep">0</b><span>Tầng đã đào 🌀</span></div>
+      <div><b id="m-pct">0%</b><span>Thế giới đã vẽ</span></div>
+      <div><b id="m-letters">0</b><span>Lá thư</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true"  data-tab="map">Bản đồ 🗺️</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="today">Viết hôm nay</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="loves">Yêu thích 💛</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="vision">Vision 🖼️</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="wander">Dạo chơi ✨</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="letters">Thư ✉️</button>
+  </nav>
+
+  <main>
+    <!-- MAP -->
+    <section class="panel on" id="map" role="tabpanel">
+      <div id="map-view">
+        <div class="mapbox">
+          <div class="map-hud">
+            <div class="hud-l">Thế giới của mình</div>
+            <div class="hud-r"><b id="hud-pct">0%</b><br><span id="hud-sub">đã vẽ</span></div>
+          </div>
+          <div class="map-scroll" id="map-svg"></div>
+        </div>
+        <div class="map-tools">
+          <button class="ghost-btn" id="map-zoom">🔍 Phóng to để nhìn rõ</button>
+        </div>
+        <p class="map-hint" id="map-hint">Chạm vào một nơi để bước vào</p>
+        <div class="map-legend">
+          <span><i style="background:#c98a3d"></i>Nhà đã dựng — mình đã viết</span>
+          <span><i style="background:#cbb994"></i>Đất trống — đang chờ mình xây</span>
+        </div>
+
+        <div class="laws">
+          <h3>Luật của thế giới này</h3>
+          <p class="lw-sub">Những nguyên tắc mình tự đặt ra. Không ai được sửa ngoài mình.</p>
+          <ul id="law-list"></ul>
+          <div class="lw-add">
+            <input type="text" id="law-input" placeholder="Thêm một luật của riêng mình…">
+            <button id="law-add">Khắc vào</button>
+          </div>
+        </div>
+
+        <div class="row-actions" style="justify-content:center">
+          <button class="ghost-btn" id="realm-new">＋ Tạo vùng đất mới</button>
+        </div>
+      </div>
+
+      <div id="realm-detail" class="hidden">
+        <button class="ghost-btn" id="realm-back" style="margin-bottom:14px">← Về bản đồ</button>
+        <div class="card" id="realm-head"></div>
+        <div class="section-h"><h2>Câu trả lời sâu</h2><span class="count" id="ans-count"></span></div>
+        <div id="ans-list"></div>
+        <div class="section-h"><h2 id="likes-title">100 điều mình thích</h2><span class="count" id="like-count"></span></div>
+        <div id="like-list"></div>
+        <div class="section-h"><h2>Câu hỏi đang chờ mình</h2><span class="count" id="oq-count"></span></div>
+        <div id="oq-list"></div>
+      </div>
+    </section>
+
+    <!-- TODAY -->
+    <section class="panel" id="today" role="tabpanel">
+      <div class="modes">
+        <button class="mode on" data-mode="answer" type="button">
+          <b>🧱 Trả lời một câu hỏi</b><small>Đi sâu — dựng nền cho một vùng đất</small></button>
+        <button class="mode" data-mode="like" type="button">
+          <b>💛 Một điều mình thích</b><small>Viết nhanh — góp vào 100 điều (như This Love)</small></button>
+      </div>
+
+      <div class="qcard" id="qcard">
+        <div class="q-from" id="q-from">Câu hỏi hôm nay</div>
+        <p class="q-text" id="q-text">…</p>
+        <div class="q-tools">
+          <button class="ghost-btn" id="q-next">Câu khác ↺</button>
+          <button class="ghost-btn" id="q-pick">Chọn từ danh sách</button>
+          <button class="ghost-btn" id="q-own">Tự đặt câu hỏi</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <label class="fl" for="e-realm">Thuộc vùng đất</label>
+        <select id="e-realm"></select>
+
+        <label class="fl" for="e-text" id="e-text-label">Câu trả lời của mình</label>
+        <textarea id="e-text" rows="4" placeholder="Viết thoải mái, càng cụ thể càng tốt. Đừng viết cái mình 'nên' muốn — viết cái mình thật sự muốn."></textarea>
+
+        <label class="fl core-f" for="e-why">Vì sao mình muốn điều này?
+          <span style="text-transform:none;letter-spacing:0;font-weight:400;color:var(--muted)">— để trống cũng được, nhưng đây là chỗ bắt đầu đi xuống</span></label>
+        <textarea id="e-why" rows="2" placeholder="Vì nó cho mình…"></textarea>
+
+        <label class="fl" for="e-feel">Khi điều này là thật, mình cảm thấy thế nào?
+          <span style="text-transform:none;letter-spacing:0;font-weight:400;color:var(--muted)">— tả bằng giác quan: mình thấy gì, nghe gì, trong người ra sao</span></label>
+        <textarea id="e-feel" rows="2" placeholder="Ví dụ: một cảm giác nhẹ ở lồng ngực, như vừa đặt được túi xuống sau chuyến đi dài…"></textarea>
+
+        <label class="fl core-f" for="e-learn">Điều này dạy mình gì về bản thân?
+          <span style="text-transform:none;letter-spacing:0;font-weight:400;color:var(--muted)">— thường là câu khó nhất, và đáng nhất</span></label>
+        <textarea id="e-learn" rows="2" placeholder="Có lẽ mình là kiểu người…"></textarea>
+
+        <label class="fl" id="stage-label">Điều này đang ở đâu trong đời mình?</label>
+        <div class="stagerow" id="e-stages">
+          <button class="stagebtn on" data-stage="want" type="button"><b>🌱 Mình muốn</b><small>Điều mình mong có</small></button>
+          <button class="stagebtn" data-stage="building" type="button"><b>🌿 Đang xây</b><small>Đang đưa vào cuộc sống</small></button>
+          <button class="stagebtn" data-stage="lived" type="button"><b>✨ Đã sống</b><small>Mình đã trải nghiệm rồi</small></button>
+        </div>
+
+        <div class="photo-row" id="e-photos"></div>
+        <div class="row-actions">
+          <button class="btn" id="e-save" disabled>Đặt xuống thế giới của mình</button>
+        </div>
+      </div>
+
+      <div class="note">
+        <b>Bốn câu hỏi chạy xuyên suốt.</b> Ba ô bên trên chính là ba câu đầu: <i>mình muốn gì · vì sao · nó có cảm giác thế nào</i>,
+        cộng thêm câu cuối <i>nó dạy mình gì về bản thân</i>. Viết được câu nào hay câu đó, để trống cũng không sao.
+        Muốn đi sâu hơn nữa thì sau khi lưu, bấm các nút <b>Đào sâu</b> dưới câu trả lời:
+        <i>dựng một cảnh · có thật là của mình · nếu ngược lại · mình sợ gì · làm sao thành thật</i>.
+      </div>
+      <div class="note">
+        <b>Không có câu trả lời đúng.</b> Có ngày mình viết ba dòng, có ngày ba trang, có ngày chỉ đọc lại thôi
+        cũng được. Câu hỏi nào chưa trả lời được thì cứ để đó — nó sẽ chờ. Điều duy nhất nên tránh là viết điều
+        mình nghĩ mình <i>nên</i> muốn thay vì điều mình <i>thật sự</i> muốn.
+      </div>
+    </section>
+
+    <!-- LOVES: 100 điều mình thích, gộp từ This Love -->
+    <section class="panel" id="loves" role="tabpanel">
+      <p class="lede">Đây là phần của thế giới mình dành cho những điều mình yêu — mỗi vùng đất một danh sách 100 điều. Viết nhanh, không cần đủ ngay, mỗi ngày một chút.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 16px">
+        <button class="btn" id="loves-quick">💛 Thêm nhanh một điều</button>
+        <select id="loves-realm-quick" style="width:auto;min-width:200px"></select>
+      </div>
+      <div class="loves-grid" id="loves-grid"></div>
+      <div id="loves-detail" class="hidden">
+        <button class="ghost-btn" id="loves-back" style="margin-bottom:14px">← Tất cả danh sách</button>
+        <div class="card" id="loves-head"></div>
+        <div id="loves-list"></div>
+      </div>
+    </section>
+
+    <!-- VISION BOARD -->
+    <section class="panel" id="vision" role="tabpanel">
+      <p class="lede">Trả lời từng câu hỏi, gắn vài tấm ảnh — và tấm bảng tầm nhìn của mình tự ghép lại từ chính những câu trả lời đó.</p>
+
+      <div class="vb-nav">
+        <button data-vv="board" class="on">🧵 Bảng ghép</button>
+        <button data-vv="ask">✍️ Trả lời câu hỏi</button>
+        <button data-vv="year">🖼️ Năm của mình</button>
+      </div>
+
+      <div id="vv-board">
+        <div class="vb-stat">
+          <div class="vs-n" id="vb-n">0</div>
+          <div class="vs-t"><h3>mảnh đã ghép vào bảng</h3>
+            <p id="vb-sub">Mỗi câu trả lời là một mảnh. Có ảnh thì thành ảnh, không ảnh thì thành một câu trích.</p></div>
+          <div class="vs-bar"><i id="vb-bar" style="width:0%"></i></div>
+        </div>
+        <div class="vb-chips" id="vb-chips"></div>
+        <div class="vb-mosaic" id="vb-mosaic"></div>
+      </div>
+
+      <div id="vv-ask" class="hidden">
+        <div class="vb-stat">
+          <div class="vs-n" id="vb-n2">0</div>
+          <div class="vs-t"><h3>câu đã trả lời</h3>
+            <p>Không cần trả lời hết, cũng không cần theo thứ tự. Câu nào chạm được vào mình thì viết câu đó.</p></div>
+          <div class="vs-bar"><i id="vb-bar2" style="width:0%"></i></div>
+        </div>
+        <div class="row-actions" style="display:flex;justify-content:flex-end;gap:10px;margin:0 2px 10px">
+          <button class="ghost-btn" id="vb-rand">🎲 Một câu ngẫu nhiên</button>
+          <button class="ghost-btn" id="vb-own">＋ Câu hỏi của riêng mình</button>
+        </div>
+        <div id="vb-qlist"></div>
+      </div>
+
+      <div id="vv-year" class="hidden">
+      <div class="yearbar">
+        <select id="v-year"></select>
+        <button class="ghost-btn" id="v-addyear">＋ Thêm năm</button>
+      </div>
+
+      <div class="section-h"><h2>Bảng tầm nhìn <span id="v-y1"></span></h2></div>
+      <div class="board" id="v-board"></div>
+      <p class="board-cap" id="v-cap"></p>
+
+      <div class="real-head">
+        <div class="rh-num" id="v-count">0</div>
+        <div class="rh-t">
+          <h3>Đã thành thật <span id="v-y2"></span></h3>
+          <p id="v-sub">Mỗi điều mình thật sự đạt được, kèm ảnh để ghi nhận.</p>
+        </div>
+        <button class="btn" id="v-add">＋ Ghi nhận một điều</button>
+      </div>
+      <div class="real-grid" id="v-grid"></div>
+      </div>
+    </section>
+
+    <!-- WANDER -->
+    <section class="panel" id="wander" role="tabpanel">
+      <p class="lede">Dạo một vòng trong thế giới mình đã dựng. Đọc lại chính mình của những ngày trước — đây là phần mà thời gian trả công cho việc viết.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 16px">
+        <button class="btn" id="wander-go">✨ Dạo một vòng</button>
+        <select id="wander-realm" style="width:auto;min-width:200px"></select>
+      </div>
+      <div id="wander-cards"></div>
+    </section>
+
+    <!-- LETTERS -->
+    <section class="panel" id="letters" role="tabpanel">
+      <p class="lede">Những trang dài hơn: thư cảm ơn chính mình, kể lại một chuyến đi, một lá thư gửi người mình chưa gặp.</p>
+      <div class="card">
+        <label class="fl" for="l-kind">Đây là</label>
+        <select id="l-kind">
+          <option value="Thư cảm ơn chính mình">💌 Thư cảm ơn chính mình</option>
+          <option value="Thư gửi người mình chưa gặp">💗 Thư gửi người mình chưa gặp</option>
+          <option value="Thư gửi mình của 5 năm nữa">🔮 Thư gửi mình của 5 năm nữa</option>
+          <option value="Kể lại một chuyến đi">🧳 Kể lại một chuyến đi</option>
+          <option value="Kể lại một trải nghiệm">🌤️ Kể lại một trải nghiệm</option>
+          <option value="Một ngày trong đời mình">📅 Một ngày trong đời mình</option>
+          <option value="Trang tự do">📝 Trang tự do</option>
+        </select>
+        <label class="fl" for="l-title">Tiêu đề</label>
+        <input type="text" id="l-title" placeholder="Ví dụ: Một ngày thứ Ba rất bình thường của mình, năm 2030">
+        <label class="fl" for="l-body">Nội dung</label>
+        <textarea id="l-body" rows="6" placeholder="Viết thoải mái, dài bao nhiêu cũng được…"></textarea>
+        <div class="photo-row" id="l-photos"></div>
+        <div class="row-actions">
+          <button class="btn" id="l-save" disabled>Lưu lá thư</button>
+        </div>
+      </div>
+      <div class="section-h"><h2>Những trang đã viết</h2><span class="count" id="l-count"></span></div>
+      <div id="letter-list"></div>
+    </section>
+  </main>
+
+  <div class="foot">
+    <small>Mọi thứ được lưu tự động ngay trên thiết bị này.</small>
+    <div style="display:flex;gap:8px">
+      <button class="ghost-btn" id="export">⬇ Tải bản sao lưu</button>
+      <button class="danger" id="wipe">Xóa toàn bộ</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="love-modal" hidden>
+  <div class="modal-box">
+    <h3 id="lvm-title">💛 Một điều mình thích</h3>
+    <p class="sub" id="lvm-sub">Viết nhanh, không cần dài. Một cụm từ, một câu — đủ.</p>
+    <label class="fl" for="lvm-realm">Về</label>
+    <select id="lvm-realm"></select>
+    <label class="fl" for="lvm-text">Điều mình thích</label>
+    <textarea id="lvm-text" rows="2" placeholder="Ví dụ: cách người ấy pha cà phê sáng cho mình…"></textarea>
+    <label class="fl" for="lvm-feel">Kèm câu chuyện <span style="text-transform:none;letter-spacing:0;font-weight:400;color:var(--muted)">— không bắt buộc</span></label>
+    <textarea id="lvm-feel" rows="2" placeholder="Kể một khoảnh khắc cụ thể, hoặc bỏ trống nếu chưa muốn viết dài."></textarea>
+    <div class="photo-row" id="lvm-photos"></div>
+    <div class="row-actions">
+      <button class="ghost-btn" id="lvm-cancel">Đóng</button>
+      <button class="btn" id="lvm-save" disabled>Thêm vào danh sách</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="vb-modal" hidden>
+  <div class="modal-box">
+    <p class="sub" id="vbm-sec" style="margin:0 0 4px;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--terra);font-weight:700"></p>
+    <h3 id="vbm-q" style="font-size:1.18rem;line-height:1.45"></h3>
+    <label class="fl" for="vbm-text">Câu trả lời của mình</label>
+    <textarea id="vbm-text" rows="3" placeholder="Viết cụ thể — càng chi tiết thì sau này đọc lại càng sống."></textarea>
+    <label class="fl" for="vbm-feel" id="vbm-flabel">Và mình cảm thấy thế nào?</label>
+    <textarea id="vbm-feel" rows="2"></textarea>
+    <div class="photo-row" id="vbm-photos"></div>
+    <p class="sub" style="margin:8px 0 0;font-size:.8rem">Ảnh không bắt buộc. Có ảnh thì mảnh này lên bảng thành một tấm hình; không có thì thành một câu trích.</p>
+    <div class="row-actions">
+      <button class="ghost-btn" id="vbm-del" style="margin-right:auto;display:none">🗑️ Xóa mảnh này</button>
+      <button class="ghost-btn" id="vbm-skip">Câu khác ↺</button>
+      <button class="ghost-btn" id="vbm-cancel">Đóng</button>
+      <button class="btn" id="vbm-save" disabled>Ghép vào bảng</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="real-modal" hidden>
+  <div class="modal-box">
+    <h3 id="rm-title">✨ Một điều đã thành thật</h3>
+    <p class="sub">Điều gì đó mình đã thật sự làm được, đi được, trở thành được trong năm nay.</p>
+    <label class="fl" for="rm-name">Điều đó là gì</label>
+    <input type="text" id="rm-name" placeholder="Ví dụ: Đi Đà Lạt một mình lần đầu tiên">
+    <label class="fl" for="rm-date">Ngày nó xảy ra</label>
+    <input type="text" id="rm-date" placeholder="YYYY-MM-DD" inputmode="numeric" style="width:170px">
+    <label class="fl" for="rm-realm">Thuộc vùng đất nào</label>
+    <select id="rm-realm"></select>
+    <label class="fl" for="rm-note">Cảm giác khi nó thành thật</label>
+    <textarea id="rm-note" rows="3" placeholder="Nó có giống như mình tưởng tượng không? Điều gì làm mình bất ngờ?"></textarea>
+    <div class="photo-row" id="rm-photos"></div>
+    <div class="row-actions">
+      <button class="ghost-btn" id="rm-del" style="margin-right:auto;display:none">🗑️ Xóa</button>
+      <button class="ghost-btn" id="rm-cancel">Đóng</button>
+      <button class="btn" id="rm-save" disabled>Lưu</button>
+    </div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden><button id="lb-close">✕</button><img id="lb-img" alt="Ảnh"></div>
+
+<div class="modal" id="deep-modal" hidden>
+  <div class="modal-box">
+    <h3 id="dm-title">Đào sâu thêm</h3>
+    <p class="sub" id="dm-origin"></p>
+    <label class="fl" id="dm-q">…</label>
+    <textarea id="dm-text" rows="3" placeholder="Viết thoải mái. Không cần hay, chỉ cần thật."></textarea>
+    <div class="row-actions">
+      <button class="ghost-btn" id="dm-cancel">Đóng</button>
+      <button class="btn" id="dm-save" disabled>Lưu</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="q-modal" hidden>
+  <div class="modal-box">
+    <h3>Chọn một câu hỏi</h3>
+    <p class="sub">Câu nào chạm được vào mình lúc này thì chọn câu đó.</p>
+    <select id="qm-realm"></select>
+    <div class="qlist" id="qm-list"></div>
+    <div class="row-actions"><button class="ghost-btn" id="qm-close">Đóng</button></div>
+  </div>
+</div>
+
+<div class="modal" id="realm-modal" hidden>
+  <div class="modal-box">
+    <h3>Vùng đất mới</h3>
+    <p class="sub">Một khía cạnh nữa của thế giới mình muốn vẽ ra.</p>
+    <label class="fl" for="nr-name">Tên vùng đất</label>
+    <input type="text" id="nr-name" placeholder="Ví dụ: Ngôi nhà của mình">
+    <label class="fl" for="nr-icon">Biểu tượng</label>
+    <input type="text" id="nr-icon" maxlength="4" placeholder="🏡" style="width:90px">
+    <div class="row-actions">
+      <button class="ghost-btn" id="nr-cancel">Hủy</button>
+      <button class="btn" id="nr-save">Tạo vùng đất</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="backup-modal" hidden>
+  <div class="modal-box">
+    <h3>Bản sao lưu My World</h3>
+    <p class="sub">Bấm "Sao chép", rồi dán vào Ghi chú hoặc email cho chính mình để cất giữ.</p>
+    <label class="sub" style="display:flex;gap:7px;align-items:center;cursor:pointer">
+      <input type="checkbox" id="backup-photos"> Kèm cả ảnh (bản sao sẽ nặng hơn nhiều)
+    </label>
+    <textarea id="backup-text" rows="6" readonly></textarea>
+    <div class="row-actions">
+      <button class="ghost-btn" id="backup-close">Đóng</button>
+      <button class="btn" id="backup-copy">Sao chép</button>
+    </div>
+  </div>
+</div>
+
+<div class="save-flag" id="saveflag">Đã lưu ✓</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../core/config.js"></script>
+<script src="../core/life.js"></script>
+<script src="../core/embed.js"></script>
+<script>window.storage=Life.kvStore("mw",{db:"my-world-db",mainKey:"my-world-v2"});</script>
+<script>
+if(!window.storage){
+  (function(){
+    const DB="my-world-db";
+    function openDB(){return new Promise((res,rej)=>{const q=indexedDB.open(DB,1);
+      q.onupgradeneeded=()=>{q.result.createObjectStore("kv");};
+      q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});}
+    function req(r){return new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+    async function store(m){const db=await openDB();return db.transaction("kv",m).objectStore("kv");}
+    window.storage={
+      async get(k){const v=await req((await store("readonly")).get(k));return v===undefined?null:{key:k,value:v};},
+      async set(k,v){await req((await store("readwrite")).put(v,k));return {key:k,value:v};},
+      async delete(k){await req((await store("readwrite")).delete(k));return {key:k,deleted:true};},
+      async list(p){const ks=await req((await store("readonly")).getAllKeys());
+        return {keys:(ks||[]).map(String).filter(k=>!p||k.startsWith(p))};}
+    };
+  })();
+}
+</script>
+<script>
+(function(){
+  "use strict";
+  const KEY="my-world-v2", OLD_MW="my-world-v1", OLD_TL="this-love-v1";
+  const $=(s,r=document)=>r.querySelector(s);
+  const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+  // mỗi vùng đất gồm nhiều "khu" — mỗi khu một chùm câu hỏi
+  const REALMS=[
+    {id:"self",icon:"🫀",name:"Mình — trung tâm của thế giới này",short:"Chính mình",
+     likeLabel:"100 điểm tốt của mình",sections:[
+      ["Mình là ai",[
+        "Mình là ai khi không có ai nhìn?",
+        "Phần nào ở mình mà mình thích nhất?",
+        "Lúc nào mình thấy giống mình nhất?",
+        "Mình mâu thuẫn ở chỗ nào — hai điều trái ngược cùng đúng với mình?",
+        "Ba giá trị mình sẽ không đánh đổi là gì?"]],
+      ["Mình đang trở thành ai",[
+        "Phần nào ở mình đang bị nén lại để vừa với cuộc sống hiện tại?",
+        "Điều gì mình đã lớn hơn nó rồi mà vẫn chưa buông?",
+        "Phiên bản mình của 5 năm nữa khác mình bây giờ ở điểm nào?",
+        "Điều gì mình muốn giữ gìn ở bản thân, không để đời mài mòn?"]],
+      ["Điều làm mình thấy sống",[
+        "Điều gì làm mình thấy SỐNG, chứ không chỉ thấy dễ chịu?",
+        "Điều gì rút cạn năng lượng của mình?",
+        "Dạo này mình đang thèm điều gì?",
+        "Kiểu môi trường nào kéo ra phiên bản tốt nhất của mình?",
+        "Điều gì mình thầm muốn mà ngại nói ra?"]],
+      ["Ranh giới & nỗi sợ",[
+        "Ranh giới nào của mình mà người khác hay bước qua?",
+        "Mình sợ điều gì nhất về cuộc đời mình?",
+        "Mình ghen tị với điều gì ở cuộc sống người khác — và sự ghen tị đó tiết lộ điều gì?"]]
+     ]},
+    {id:"inner",icon:"🌌",name:"Thế giới bên trong",short:"Bên trong",
+     likeLabel:"100 điều mình hay nghĩ tới",sections:[
+      ["Những gì đang chạy trong đầu",[
+        "Suy nghĩ nào cứ quay lại với mình dạo này?",
+        "Câu hỏi nào mình không ngừng nghĩ tới?",
+        "Điều gì mình cảm thấy mà chưa gọi tên được?",
+        "Cảm xúc nào lặp lại nhiều nhất trong tháng vừa rồi?"]],
+      ["Khao khát & nỗi sợ",[
+        "Mình đang khao khát điều gì mà chưa dám thừa nhận?",
+        "Nỗi sợ nào đang âm thầm quyết định lựa chọn của mình?",
+        "Nếu không ai đánh giá, mình sẽ sống khác đi ở chỗ nào?"]],
+      ["Ký ức & giấc mơ",[
+        "Ký ức nào cứ trở lại với mình mà mình không hiểu vì sao?",
+        "Giấc mơ nào mình nhớ rất lâu?",
+        "Khoảnh khắc nào mình muốn sống lại một lần nữa?"]]
+     ]},
+    {id:"partner",icon:"💍",name:"Người bạn đời của mình",short:"Bạn đời",
+     likeLabel:"100 điều mình yêu ở người ấy",sections:[
+      ["Anh ấy là người thế nào",[
+        "Anh ấy là người thế nào khi không ai nhìn?",
+        "Anh ấy đối xử ra sao với người không cho anh ấy được gì?",
+        "Quan hệ của anh ấy với tiền như thế nào?",
+        "Quan hệ của anh ấy với công việc như thế nào?",
+        "Anh ấy tham vọng đến đâu — và mức nào thì hợp với mình?",
+        "Anh ấy bộc lộ cảm xúc hay trầm lặng?",
+        "Kiểu thông minh nào hấp dẫn mình?",
+        "Chính trực, với mình, trông như thế nào?",
+        "Đặc điểm nào hấp dẫn mình nhưng thật ra không lành cho mình?",
+        "Điều gì là tuyệt đối không thỏa hiệp?"]],
+      ["Mình cảm thấy gì bên anh ấy",[
+        "Mình muốn hệ thần kinh của mình ở trạng thái nào khi ở cạnh anh ấy?",
+        "Mình muốn tình yêu có vị gì: bình yên, say đắm, tinh nghịch, mãnh liệt, vững chãi — hay pha trộn thế nào?",
+        "Hai đứa im lặng cùng nhau có dễ chịu không?",
+        "'Được thấu hiểu' cụ thể trông như thế nào?",
+        "Điều gì làm mình thấy mình được chọn?",
+        "Điều gì làm mình thấy an toàn về mặt cảm xúc?",
+        "Điều gì làm mình thấy mình được khao khát?"]],
+      ["Đời sống thường ngày",[
+        "Tối thứ Ba, cả hai đều mệt. Quan hệ của hai đứa trông thế nào?",
+        "Cuối tuần của hai đứa diễn ra ra sao?",
+        "Bao lâu thì mỗi người có thời gian riêng?",
+        "Bữa tối hai đứa nói chuyện gì?",
+        "Hai đứa có hay đi chơi xa không?",
+        "Có hay mời bạn bè đến nhà không?",
+        "Hai đứa có nấu ăn cùng nhau không?",
+        "Khi một người cần khoảng lặng thì chuyện gì xảy ra?"]],
+      ["Khi bất đồng",[
+        "Mình muốn bất đồng được xử lý như thế nào?",
+        "Hành vi nào là không chấp nhận được kể cả lúc giận?",
+        "Sau xung đột, mình cần bao lâu để được làm lành?",
+        "Một lời xin lỗi tử tế, với mình, trông như thế nào?",
+        "Mình cần người nói ngay hay người cần thời gian trước?"]],
+      ["Tiền bạc & gia đình chung",[
+        "Tài chính chung hay tách riêng một phần?",
+        "Hai đứa muốn sống ở mức sống nào?",
+        "An toàn tài chính quan trọng đến đâu với mình?",
+        "Có con hay không có con?",
+        "Việc nhà chia thế nào?",
+        "Quan hệ với gia đình hai bên ra sao?",
+        "'Là một đội' nghĩa là gì với mình?"]],
+      ["Câu hỏi lọc cuối cùng",[
+        "Nếu không ai trên đời biết mình có người đàn ông này, mình có còn muốn anh ấy không?"]]
+     ]},
+    {id:"family",icon:"🏮",name:"Gia đình",short:"Gia đình",
+     likeLabel:"100 điều mình trân trọng ở gia đình",sections:[
+      ["Gia đình mình muốn có",[
+        "Một bữa cơm gia đình mà mình muốn có, cụ thể là gì?",
+        "Mình muốn bố mẹ già đi như thế nào, và mình ở đâu trong bức tranh đó?",
+        "Điều gì trong gia đình mình muốn giữ, điều gì mình muốn dừng lại ở đời mình?",
+        "Một truyền thống nhỏ mình muốn tự tạo ra?",
+        "Ngày Tết trong thế giới của mình diễn ra thế nào?"]],
+      ["Những điều chưa nói",[
+        "Điều gì mình chưa từng nói với bố mẹ mà mình muốn nói?",
+        "Mình muốn được nhớ đến như thế nào trong gia đình?",
+        "Mình muốn chăm sóc người thân theo cách nào — và được chăm sóc ra sao?"]]
+     ]},
+    {id:"friends",icon:"🤝",name:"Bạn bè",short:"Bạn bè",
+     likeLabel:"100 điều mình quý ở bạn bè mình",sections:[
+      ["Tình bạn mình muốn",[
+        "Mình muốn tình bạn ở tuổi 30 trông như thế nào?",
+        "Mình muốn gặp bạn bè bao lâu một lần?",
+        "Nhiều bạn hay một nhóm nhỏ thân thiết?",
+        "Mình muốn nói những chuyện gì với bạn?",
+        "Hành vi nào của một người bạn làm mình thấy được thương?"]],
+      ["Mình là kiểu bạn nào",[
+        "Mình muốn trở thành kiểu bạn nào?",
+        "Ai có thể gọi cho mình lúc 2 giờ sáng?",
+        "Mình muốn ai ở cạnh trong ngày thường, chứ không chỉ lúc ăn mừng?",
+        "Tình bạn nào hiện tại đang một chiều?"]],
+      ["Những người mình muốn gặp",[
+        "Kiểu người nào tiếp năng lượng cho mình?",
+        "Mình muốn gặp thêm kiểu người nào trong đời?",
+        "Một người bạn tự nhiên nhắn 'cuối tuần này đi đâu đó đi' — mình muốn có người như thế không?"]]
+     ]},
+    {id:"people",icon:"👥",name:"Những người quanh mình",short:"Người quanh",
+     likeLabel:"100 điều mình quý ở người khác",sections:[
+      ["Mình muốn cảm thấy gì khi ở cạnh người khác",[
+        "Mình muốn thấy an toàn theo nghĩa nào?",
+        "Mình muốn được kích thích về mặt trí tuệ ở mức nào?",
+        "Mình muốn được chấp nhận, được tôn trọng, được thách thức — cái nào quan trọng nhất?",
+        "Với ai thì mình thấy tự do là chính mình?"]],
+      ["Ai được bước vào",[
+        "Ai là những người mình muốn giữ lại trong đời? Vì sao là họ?",
+        "Kiểu người nào mình quyết định không để bước vào thế giới của mình nữa?",
+        "Ai đang có quyền tiếp cận mình mà lẽ ra không nên?",
+        "Mình muốn có một cộng đồng như thế nào quanh mình?"]]
+     ]},
+    {id:"travel",icon:"✈️",name:"Du lịch & những vùng đất",short:"Du lịch",
+     likeLabel:"100 nơi & trải nghiệm mình sẽ đến",sections:[
+      ["Vì sao mình muốn đi",[
+        "Nơi nào mình muốn đến — và vì sao lại là nơi đó?",
+        "Mình tưởng tượng mình là phiên bản nào của chính mình khi ở đó?",
+        "Ngoài đồ vật, mình mang gì về từ mỗi chuyến đi?",
+        "Chuyến đi nào mình muốn đi một mình?"]],
+      ["Dựng một cảnh",[
+        "Nhắm mắt lại. 7 giờ 12 phút sáng ngày thứ hai của chuyến đi — mình đang ở đâu?",
+        "Mình nghe thấy gì?",
+        "Mình đang mặc gì, trên tay cầm gì?",
+        "Mình có một mình không?",
+        "Hôm qua đã xảy ra chuyện gì?",
+        "Hôm nay mình đang mong đợi điều gì?"]],
+      ["Cảm giác mình muốn có",[
+        "Mình muốn chuyến đi cho mình cảm giác gì: kinh ngạc, tự do, vô danh, tò mò, bình yên?",
+        "Kiểu chuyến đi nào hợp mình — chậm rãi hay dày đặc?",
+        "Nơi nào mình muốn quay lại nhiều lần trong đời?",
+        "Mình muốn sống thử ở thành phố nào trong vài tháng?"]]
+     ]},
+    {id:"experiences",icon:"🎇",name:"Trải nghiệm mình muốn có trước khi chết",short:"Trải nghiệm",
+     likeLabel:"100 trải nghiệm mình muốn có",sections:[
+      ["Những điều nhỏ",[
+        "Trải nghiệm nhỏ nào mình có thể có ngay tháng này?",
+        "Điều gì mình muốn thử trong năm nay?"]],
+      ["Một lần trong đời",[
+        "Trải nghiệm nào mình nhất định phải có một lần trong đời?",
+        "Điều gì hơi đáng sợ mà mình vẫn muốn làm?",
+        "Trải nghiệm nào mình muốn có một mình?",
+        "Trải nghiệm nào mình muốn có cùng người thương?",
+        "Trải nghiệm nào mình muốn có cùng bạn bè?"]],
+      ["Câu hỏi nền",[
+        "Trải nghiệm nào sẽ khiến mình kể lại suốt đời?",
+        "Điều gì mình muốn cảm thấy ít nhất một lần trước khi chết?"]]
+     ]},
+    {id:"work",icon:"💼",name:"Công việc & sự nghiệp",short:"Công việc",
+     likeLabel:"100 điều mình thích về công việc của mình",sections:[
+      ["Thời gian — thứ quý nhất",[
+        "Mình sẵn sàng bán bao nhiêu giờ đời mình cho công việc?",
+        "Mình muốn công việc kết thúc lúc mấy giờ?",
+        "Một tuần mình muốn làm mấy ngày?",
+        "Công việc được phép chiếm bao nhiêu chỗ trong đầu mình sau khi rời bàn làm việc?",
+        "Mình muốn nghỉ phép bao nhiêu?"]],
+      ["Bản thân công việc",[
+        "Mình thích giải loại vấn đề nào?",
+        "Mình có thích quản lý người không?",
+        "Mình cần sáng tạo, tự chủ, được ghi nhận, ổn định hay thử thách — cái nào nhất?",
+        "Kỹ năng nào mình muốn giỏi đến mức người khác tìm đến mình?",
+        "Nếu không cần tiền, mình vẫn sẽ làm phần nào của công việc này?"]],
+      ["Một ngày làm việc thường",[
+        "Thứ Tư trong cuộc sống làm việc lý tưởng của mình — kể lại cả ngày.",
+        "Không gian làm việc của mình trông thế nào?",
+        "Công việc của mình tạo ra thay đổi gì, cho ai?"]]
+     ]},
+    {id:"money",icon:"🪙",name:"Tiền bạc & tự do",short:"Tiền",
+     likeLabel:"100 điều tiền sẽ mua cho cuộc đời mình",sections:[
+      ["Đủ là bao nhiêu",[
+        "'Giàu' với mình nghĩa là gì, nếu không được dùng con số?",
+        "Con số thu nhập nào khiến mình thấy đủ và xứng đáng?",
+        "Vì sao lại là con số đó?",
+        "Số tiền đó cho phép mình làm được gì?",
+        "Đến mức nào thì mình sẽ chọn thời gian thay vì thêm tiền?"]],
+      ["Tiền dùng để làm gì",[
+        "Mình sẽ tiêu tiền vào gì nếu không ai nhìn thấy?",
+        "Thứ đắt tiền nào mình thật ra chẳng quan tâm?",
+        "Thứ gì đáng trả nhiều tiền hơn?",
+        "Điều gì mình không bao giờ muốn vì thiếu tiền mà không làm được?",
+        "Bao nhiêu tiền thì mua lại được cho mình một ngày trong tuần?"]],
+      ["Cho đi",[
+        "Mình muốn cho đi như thế nào?",
+        "Mình muốn dạy con cháu điều gì về tiền?"]]
+     ]},
+    {id:"home",icon:"🏡",name:"Ngôi nhà của mình",short:"Ngôi nhà",
+     likeLabel:"100 chi tiết trong ngôi nhà của mình",sections:[
+      ["Cảm giác của ngôi nhà",[
+        "Mở cửa bước vào, ngôi nhà cho mình cảm giác gì?",
+        "Yên tĩnh hay rộn ràng?",
+        "Tối giản hay đầy đồ đạc mình yêu?",
+        "Trong nhà có mùi gì? Có âm thanh gì?",
+        "Sáng Chủ nhật ở đó diễn ra thế nào?"]],
+      ["Ai ở trong đó",[
+        "Mình sống một mình, với người thương, hay có thú cưng?",
+        "Có ai hay ghé qua không, và họ làm gì ở đó?",
+        "Thành phố nào, khu nào — vì sao là nơi đó?"]],
+      ["Từng góc",[
+        "Góc nào là của riêng mình?",
+        "Cửa sổ phòng mình nhìn ra cái gì?",
+        "Căn bếp trông thế nào?",
+        "Có cây, có tranh, có sách ở đâu?"]]
+     ]},
+    {id:"ordinary",icon:"📅",name:"Một ngày rất bình thường",short:"Ngày thường",
+     likeLabel:"100 khoảnh khắc đời thường mình yêu",sections:[
+      ["Nhịp một ngày",[
+        "Mình thức dậy lúc mấy giờ? Có vội không?",
+        "Buổi sáng của mình diễn ra thế nào?",
+        "Bao nhiêu thời gian trong ngày là của riêng mình?",
+        "Khi nào mình vận động cơ thể?",
+        "Buổi tối có cảm giác gì?",
+        "Trước khi ngủ, ý nghĩ cuối cùng của mình là gì?"]],
+      ["Những ngày cụ thể",[
+        "Thứ Hai lý tưởng của mình?",
+        "Tối thứ Sáu lý tưởng của mình?",
+        "Thứ Bảy lý tưởng của mình?",
+        "Sáng Chủ nhật lý tưởng của mình?"]],
+      ["Điều giữ mình lại",[
+        "Phần nào của cuộc sống này làm mình háo hức thức dậy?",
+        "Trong tuần có bao nhiêu chỗ cho sự bất chợt?",
+        "Điều nhỏ nào lặp lại mỗi ngày khiến mình thấy dễ chịu?"]]
+     ]},
+    {id:"body",icon:"🧘",name:"Cơ thể & năng lượng",short:"Cơ thể",
+     likeLabel:"100 điều mình biết ơn cơ thể mình",sections:[
+      ["Mình muốn cảm thấy gì trong cơ thể",[
+        "Mình muốn thấy khỏe, có sức, được nghỉ ngơi, dễ chịu — cái nào nhất?",
+        "Một cơ thể khỏe mạnh, với mình, cảm giác như thế nào?",
+        "Mình muốn ngủ dậy với cảm giác gì?"]],
+      ["Chăm sóc không trừng phạt",[
+        "Chăm sóc bản thân mà không mang tính trừng phạt thì trông như thế nào?",
+        "Mình thích vận động theo cách nào — cái gì làm mình vui chứ không phải phải cố?",
+        "Mình đối xử với cơ thể mình bằng giọng điệu nào?",
+        "Mình muốn ăn mặc thế nào, mang dáng vẻ thế nào?"]]
+     ]},
+    {id:"create",icon:"🎨",name:"Sáng tạo & tò mò",short:"Sáng tạo",
+     likeLabel:"100 điều làm mình tò mò",sections:[
+      ["Điều mình muốn học & làm",[
+        "Mình muốn học gì?",
+        "Mình muốn tạo ra cái gì trong đời này?",
+        "Kỹ năng nào mình muốn có chỉ vì thấy nó đẹp?"]],
+      ["Sự tò mò",[
+        "Mình đang tò mò về điều gì?",
+        "Câu hỏi nào mình không ngừng nghĩ tới?",
+        "Hồi bé mình mê cái gì trước khi bắt đầu quan tâm mình có giỏi nó không?"]]
+     ]}
+  ];
+  // các nút "đào sâu" xuất hiện sau mỗi câu trả lời
+  const DEEPER=[
+    {k:"why",label:"Vì sao?",q:"Vì sao mình muốn điều này?"},
+    {k:"feel",label:"Tả cảm giác",q:"Khi điều này là thật, trong người mình thế nào?"},
+    {k:"scene",label:"Dựng một cảnh",q:"Dựng một cảnh cụ thể: mấy giờ, ở đâu, có ai, mình đang làm gì?"},
+    {k:"mean",label:"Nói gì về mình?",q:"Điều này nói lên điều gì về con người mình?"},
+    {k:"mine",label:"Có thật là của mình?",q:"Đây thật sự là điều mình muốn, hay là điều mình học được cách muốn?"},
+    {k:"opp",label:"Nếu ngược lại?",q:"Nếu điều ngược lại xảy ra thì sao — mình mất gì?"},
+    {k:"fear",label:"Mình sợ gì?",q:"Điều gì làm mình sợ khi nghĩ đến chuyện này?"},
+    {k:"how",label:"Làm sao thành thật?",q:"Điều gì cần có để chuyện này thành có thể?"}
+  ];
+  const deeperMeta=k=>DEEPER.find(x=>x.k===k);
+  const STAGES=[
+    {k:"want",icon:"🌱",label:"Mình muốn",hint:"Điều mình mong có"},
+    {k:"building",icon:"🌿",label:"Đang xây",hint:"Đang đưa vào cuộc sống"},
+    {k:"lived",icon:"✨",label:"Đã sống",hint:"Mình đã trải nghiệm rồi"}
+  ];
+  const stageMeta=k=>STAGES.find(x=>x.k===k);
+  const LIVED_Q=[
+    "Nó có giống như mình từng tưởng tượng không?",
+    "Điều gì làm mình bất ngờ?",
+    "Mình học được gì về chính mình?",
+    "Mình có muốn thêm nhiều điều như thế này trong thế giới của mình không?"
+  ];
+  const CORE_Q=["Mình muốn gì?","Vì sao mình muốn nó?","Mình muốn nó có cảm giác thế nào?","Điều này dạy mình gì về bản thân?"];
+
+  const LIKE_PROMPTS=["Một điều nhỏ hôm nay khiến mình thấy ấm.","Một điều mình biết ơn nhưng chưa từng viết ra.",
+    "Một chi tiết mình yêu mà ít người để ý.","Một điều khiến mình mỉm cười khi nghĩ tới."];
+  const DEFAULT_LAWS=[
+    "Đây là cuộc đời mình. Mình là nhân vật chính.",
+    "Mình quyết định ai ở lại và ai rời đi.",
+    "Mình không cần xin phép ai để muốn điều mình muốn."
+  ];
+  const LIKE_TARGET=100;
+
+  const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const fmtShort=iso=>{const d=new Date(iso+"T00:00:00");return `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;};
+  const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  function escHtml(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function escAttr(s){return (s||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");}
+
+  function seed(){
+    return {createdAt:todayKey(),
+      realms:REALMS.map(r=>({id:r.id,icon:r.icon,name:r.name,short:r.short,custom:false,extraQ:[]})),
+      entries:[], letters:[], laws:DEFAULT_LAWS.slice(), vision:{}, vbCards:[], vbCustom:[]};
+  }
+  const meta=rid=>REALMS.find(x=>x.id===rid)||{};
+  function baseQuestions(rid){
+    const m=meta(rid);
+    if(m.sections){const o=[];m.sections.forEach(sec=>sec[1].forEach(q=>o.push(q)));return o;}
+    return m.questions||[];
+  }
+  function sectionsOf(rid){
+    const m=meta(rid);
+    if(m.sections)return m.sections;
+    return [["Câu hỏi",m.questions||[]]];
+  }
+  function allQuestions(rid){
+    const r=state.realms.find(x=>x.id===rid);
+    return baseQuestions(rid).concat((r&&r.extraQ)||[]);
+  }
+  function answeredSet(rid){
+    return new Set(state.entries.filter(e=>e.realmId===rid&&!e.parentId&&e.question).map(e=>e.question));
+  }
+  function openQuestions(rid){const d=answeredSet(rid);return allQuestions(rid).filter(q=>!d.has(q));}
+  function entriesOf(rid,kind){return state.entries.filter(e=>e.realmId===rid&&!e.parentId&&(!kind||e.kind===kind));}
+  function likeLabel(rid){
+    const m=meta(rid);
+    if(m.likeLabel)return m.likeLabel;
+    const r=state.realms.find(x=>x.id===rid);
+    return "100 điều mình thích về "+(r?r.name.toLowerCase():"vùng này");
+  }
+  // độ "sáng" của một vùng: kết hợp câu hỏi đã trả lời và số điều mình thích
+  function realmProgress(rid){
+    const tq=allQuestions(rid).length;
+    const aq=tq-openQuestions(rid).length;
+    const likes=entriesOf(rid,"like").length;
+    const qPart=tq?aq/tq:(entriesOf(rid,"answer").length?1:0);
+    const lPart=Math.min(1,likes/LIKE_TARGET);
+    const deepN=state.entries.filter(e=>e.realmId===rid&&e.parentId).length;
+    const dPart=Math.min(1,deepN/24);
+    return Math.max(0,Math.min(1,qPart*0.5+lPart*0.25+dPart*0.25));
+  }
+  function worldPct(){
+    if(!state.realms.length)return 0;
+    return Math.round(state.realms.reduce((n,r)=>n+realmProgress(r.id),0)/state.realms.length*100);
+  }
+
+  let state=seed();
+  let curRealm=null, curQ="", curQRealm="", promptPool=[], mode="answer", curLoveRealm=null;
+  const eDraft={photos:[],stage:"want"}, lDraft={photos:[]}, lvDraft={photos:[]};
+  let repaintLovePhotos=null;
+
+  async function load(){
+    let fresh=true;
+    try{const r=await window.storage.get(KEY);if(r&&r.value){state=Object.assign(seed(),JSON.parse(r.value));fresh=false;}}catch(e){}
+    if(!fresh)return;
+    let imported=0;
+    // nhập từ My World v1 (bricks)
+    try{
+      const o1=await window.storage.get(OLD_MW);
+      if(o1&&o1.value){
+        const o=JSON.parse(o1.value);
+        (o.realms||[]).forEach(r=>{if(!state.realms.some(x=>x.id===r.id))
+          state.realms.push({id:r.id,icon:r.icon||"💫",name:r.name,short:(r.short||r.name.split(" ").slice(0,2).join(" ")),custom:true,extraQ:r.extraQ||[]});
+          else{const t=state.realms.find(x=>x.id===r.id);if(r.extraQ&&r.extraQ.length)t.extraQ=r.extraQ;}});
+        (o.bricks||[]).forEach(b=>{state.entries.push({id:b.id,realmId:b.realmId,kind:"answer",question:b.question||"",
+          text:b.text||"",feel:b.feel||"",date:b.date||todayKey(),photoCount:b.photoCount||0});imported++;});
+        (o.letters||[]).forEach(l=>{if(!state.letters.some(x=>x.id===l.id))state.letters.push(l);});
+        if(o.laws&&o.laws.length)state.laws=o.laws.slice();
+      }
+    }catch(e){}
+    // nhập từ This Love (gems -> điều mình thích)
+    try{
+      const o2=await window.storage.get(OLD_TL);
+      if(o2&&o2.value){
+        const o=JSON.parse(o2.value);
+        const map={work:"work",self:"self",love:"partner",life:"ordinary"};
+        (o.cols||[]).forEach(c=>{if(!map[c.id]&&!state.realms.some(r=>r.id===c.id))
+          state.realms.push({id:c.id,icon:c.icon||"💫",name:c.name,short:c.name.split(" ").slice(0,2).join(" "),custom:true,extraQ:[]});});
+        (o.gems||[]).forEach(g=>{
+          if(state.entries.some(e=>e.id===g.id))return;
+          state.entries.push({id:g.id,realmId:map[g.colId]||g.colId,kind:"like",question:"",
+            text:g.text||"",feel:g.story||"",date:g.date||todayKey(),photoCount:g.photoCount||0});imported++;});
+        (o.letters||[]).forEach(l=>{if(!state.letters.some(x=>x.id===l.id))state.letters.push(l);});
+      }
+    }catch(e){}
+    if(imported)state.importedCount=imported;
+  }
+  let saveTimer=null;
+  function scheduleSave(){
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(async()=>{
+      try{await window.storage.set(KEY,JSON.stringify(state));flag("Đã lưu ✓");}catch(e){console.error(e);}
+    },420);
+  }
+  let flagTimer=null;
+  function flag(msg){const f=$("#saveflag");f.textContent=msg;f.classList.add("show");
+    clearTimeout(flagTimer);flagTimer=setTimeout(()=>f.classList.remove("show"),1900);}
+
+  // ---------- photos ----------
+  function compressImage(file){
+    return new Promise((res,rej)=>{
+      const reader=new FileReader();
+      reader.onerror=()=>rej(new Error("read"));
+      reader.onload=()=>{
+        const img=new Image();
+        img.onload=()=>{try{
+          const max=900;let w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+          if(!w||!h)return rej(new Error("decode"));
+          if(w>=h&&w>max){h=Math.round(h*max/w);w=max}else if(h>w&&h>max){w=Math.round(w*max/h);h=max}
+          const c=document.createElement("canvas");c.width=w;c.height=h;
+          c.getContext("2d").drawImage(img,0,0,w,h);
+          res(c.toDataURL("image/jpeg",0.72));
+        }catch(err){rej(err);}};
+        img.onerror=()=>rej(new Error("decode"));
+        img.src=reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  async function getPhotos(k){try{const r=await window.storage.get(k);return r&&r.value?JSON.parse(r.value):[];}catch(e){return[];}}
+  async function setPhotos(k,a){try{if(a.length)await window.storage.set(k,JSON.stringify(a));else await window.storage.delete(k);}catch(e){}}
+  function mountDraftPhotos(container,draft,max,label,onMax,compressor){
+    container.innerHTML="";
+    const limit={max,label};
+    const squeeze=compressor||compressImage;
+    const btn=document.createElement("button");btn.className="ghost-btn";btn.type="button";btn.textContent="📷 "+label;
+    const input=document.createElement("input");input.type="file";input.accept="image/*";input.multiple=true;input.hidden=true;
+    const thumbs=document.createElement("div");thumbs.className="thumbs";
+    container.append(btn,input,thumbs);
+    function paint(){
+      thumbs.innerHTML="";
+      draft.photos.forEach((src,i)=>{
+        const d=document.createElement("div");d.className="pthumb";
+        const im=document.createElement("img");im.src=src;d.appendChild(im);
+        const b=document.createElement("button");b.textContent="✕";b.type="button";
+        b.addEventListener("click",()=>{draft.photos.splice(i,1);paint();});
+        d.appendChild(b);thumbs.appendChild(d);
+      });
+      btn.textContent="📷 "+limit.label;
+      btn.disabled=draft.photos.length>=limit.max;btn.style.opacity=draft.photos.length>=limit.max?".45":"";
+    }
+    btn.addEventListener("click",()=>input.click());
+    input.addEventListener("change",async e=>{
+      const files=[...e.target.files].slice(0,limit.max-draft.photos.length);
+      let failed=0;
+      for(const f of files){try{draft.photos.push(await squeeze(f));}catch(err){failed++;}}
+      e.target.value="";
+      if(failed)alert("Có "+failed+" ảnh không đọc được định dạng. Thử ảnh khác nhé.");
+      paint();
+    });
+    paint();
+    paint.setLimit=(m,l)=>{limit.max=m;limit.label=l;paint();};
+    return paint;
+  }
+  async function paintGallery(container,key){
+    const arr=await getPhotos(key);
+    arr.forEach(src=>{
+      const im=document.createElement("img");im.src=src;im.loading="lazy";im.alt="Ảnh kèm theo";
+      im.addEventListener("click",e=>{e.stopPropagation();im.classList.toggle("big");});
+      container.appendChild(im);
+    });
+  }
+  function attachMorePhotos(key,max,onDone){
+    const input=document.createElement("input");input.type="file";input.accept="image/*";input.multiple=true;
+    input.addEventListener("change",async e=>{
+      const cur=await getPhotos(key);
+      const files=[...e.target.files].slice(0,max-cur.length);
+      for(const f of files){try{cur.push(await compressImage(f));}catch(err){}}
+      await setPhotos(key,cur);onDone(cur.length);
+    });
+    input.click();
+  }
+
+  function meters(){
+    $("#m-entries").textContent=state.entries.length;
+    $("#m-likes").textContent=state.entries.filter(e=>e.kind==="like").length;
+    const words=state.entries.reduce((n,e)=>n+((e.text||"")+" "+(e.feel||"")).trim().split(/\s+/).filter(Boolean).length,0)
+      +state.letters.reduce((n,l)=>n+((l.body||"").trim().split(/\s+/).filter(Boolean).length),0);
+    $("#m-deep").textContent=state.entries.filter(e=>e.parentId).length;
+    $("#m-pct").textContent=worldPct()+"%";
+    $("#m-letters").textContent=state.letters.length;
+  }
+
+  // ================= MAP 2.5D =================
+  function rngMaker(seed){let r=seed;return()=>{r=(r*9301+49297)%233280;return r/233280;};}
+  const ROOFS=[["#e07a63","#b8523f"],["#e3a94f","#bb7f2c"],["#6fae87","#4b8461"],["#6f9ccb","#4a72a1"],
+    ["#a879b8","#7d5090"],["#d98a6a","#ab5f43"],["#5fa9a3","#3d7e79"],["#c96a63","#9c443e"],
+    ["#8f88c4","#645d9c"],["#cfa03f","#a1761f"],["#84ae56","#5d8536"],["#c07a9c","#94517a"]];
+  const PLOTS=[[0.47,0.28],[0.19,0.37],[0.76,0.33],[0.90,0.53],[0.09,0.58],[0.31,0.73],
+    [0.67,0.71],[0.50,0.87],[0.86,0.81],[0.13,0.84],[0.74,0.47],[0.25,0.49],
+    [0.94,0.68],[0.05,0.72],[0.40,0.95],[0.81,0.19]];
+  // điện thoại: bản đồ dọc, các vùng so le hai bên con đường
+  const PLOTS_M=[[0.30,0.055],[0.71,0.125],[0.26,0.205],[0.72,0.275],[0.30,0.355],[0.70,0.425],
+    [0.28,0.605],[0.72,0.672],[0.29,0.742],[0.71,0.810],[0.28,0.880],[0.70,0.948],
+    [0.50,0.035],[0.50,0.985],[0.16,0.470],[0.84,0.560]];
+  const isMobile=()=>window.innerWidth<640;
+
+  function tree(x,y,sc){
+    const h=44*sc,w=30*sc;
+    return `<g transform="translate(${x.toFixed(0)},${y.toFixed(0)})">
+      <ellipse cx="2" cy="2" rx="${(w*0.5).toFixed(1)}" ry="${(w*0.17).toFixed(1)}" fill="#3b6b2c" opacity=".26"/>
+      <rect x="${(-2.6*sc).toFixed(1)}" y="${(-h*0.34).toFixed(1)}" width="${(5.2*sc).toFixed(1)}" height="${(h*0.34).toFixed(1)}" rx="2" fill="#7a5638"/>
+      <ellipse cx="0" cy="${(-h*0.52).toFixed(1)}" rx="${(w*0.5).toFixed(1)}" ry="${(w*0.44).toFixed(1)}" fill="#3f7f3c"/>
+      <ellipse cx="${(-w*0.2).toFixed(1)}" cy="${(-h*0.62).toFixed(1)}" rx="${(w*0.36).toFixed(1)}" ry="${(w*0.32).toFixed(1)}" fill="#559a4b"/>
+      <ellipse cx="${(w*0.16).toFixed(1)}" cy="${(-h*0.7).toFixed(1)}" rx="${(w*0.3).toFixed(1)}" ry="${(w*0.26).toFixed(1)}" fill="#6bb35c"/>
+    </g>`;
+  }
+  function bush(x,y,sc){return `<g transform="translate(${x.toFixed(0)},${y.toFixed(0)})">
+    <ellipse cx="0" cy="1" rx="${(15*sc).toFixed(1)}" ry="${(5*sc).toFixed(1)}" fill="#3b6b2c" opacity=".22"/>
+    <ellipse cx="0" cy="${(-6*sc).toFixed(1)}" rx="${(13*sc).toFixed(1)}" ry="${(9*sc).toFixed(1)}" fill="#4c8f43"/>
+    <ellipse cx="${(-5*sc).toFixed(1)}" cy="${(-9*sc).toFixed(1)}" rx="${(8*sc).toFixed(1)}" ry="${(6*sc).toFixed(1)}" fill="#63a855"/></g>`;}
+  function rock(x,y,sc){return `<g transform="translate(${x.toFixed(0)},${y.toFixed(0)})">
+    <ellipse cx="0" cy="1" rx="${(16*sc).toFixed(1)}" ry="${(5*sc).toFixed(1)}" fill="#3b6b2c" opacity=".2"/>
+    <path d="M ${(-14*sc).toFixed(1)} 0 L ${(-8*sc).toFixed(1)} ${(-13*sc).toFixed(1)} L ${(4*sc).toFixed(1)} ${(-16*sc).toFixed(1)} L ${(14*sc).toFixed(1)} 0 Z" fill="#9c9689"/>
+    <path d="M ${(-8*sc).toFixed(1)} ${(-13*sc).toFixed(1)} L ${(4*sc).toFixed(1)} ${(-16*sc).toFixed(1)} L ${(14*sc).toFixed(1)} 0 L ${(2*sc).toFixed(1)} 0 Z" fill="#b5afa1"/></g>`;}
+
+  // ---- ngôi nhà 2.5D ----
+  function building(nd,i){
+    const {x,y,p,cnt,r,sc}=nd;
+    const [rl,rd]=ROOFS[i%ROOFS.length];
+    const empty=cnt===0;
+    const s=sc*(empty?0.92:(0.9+Math.min(0.34,p*0.34)+Math.min(0.1,cnt*0.005)));
+    const w=86*s, h=56*s, dx=26*s, dy=15*s, rh=38*s;
+    const L=-w/2, Rt=w/2;
+    const icon=escHtml(r.icon), nm=escHtml(r.short||r.name);
+    let g=`<g class="node" data-rid="${r.id}" transform="translate(${x.toFixed(0)},${y.toFixed(0)})">`;
+    g+=`<ellipse cx="${(dx*0.5).toFixed(1)}" cy="${(-dy*0.4).toFixed(1)}" rx="${(w*0.66).toFixed(1)}" ry="${(w*0.2).toFixed(1)}" fill="#3b6b2c" opacity=".24"/>`;
+    if(empty){
+      g+=`<path d="M ${(L-6).toFixed(1)} 0 L ${(Rt+6).toFixed(1)} 0 L ${(Rt+6+dx).toFixed(1)} ${(-dy).toFixed(1)} L ${(L-6+dx).toFixed(1)} ${(-dy).toFixed(1)} Z" fill="#c9b78d"/>`;
+      g+=`<path d="M ${(L-6).toFixed(1)} 0 L ${(Rt+6).toFixed(1)} 0 L ${(Rt+6+dx).toFixed(1)} ${(-dy).toFixed(1)} L ${(L-6+dx).toFixed(1)} ${(-dy).toFixed(1)} Z" fill="none" stroke="#a08d64" stroke-width="2" stroke-dasharray="8 7"/>`;
+      for(let k=0;k<4;k++){const px=L+2+k*(w/3);
+        g+=`<rect x="${px.toFixed(1)}" y="${(-13*s).toFixed(1)}" width="${(3.4*s).toFixed(1)}" height="${(13*s).toFixed(1)}" rx="1.6" fill="#a8875c"/>`;}
+      g+=`<g transform="translate(${(dx*0.4).toFixed(1)},${(-dy*0.4-26*s).toFixed(1)})">
+        <rect x="${(-3*s).toFixed(1)}" y="0" width="${(6*s).toFixed(1)}" height="${(28*s).toFixed(1)}" rx="2" fill="#a8875c"/>
+        <rect x="${(-30*s).toFixed(1)}" y="${(-30*s).toFixed(1)}" width="${(60*s).toFixed(1)}" height="${(34*s).toFixed(1)}" rx="7" fill="#f6ecd6" stroke="#c3ac82" stroke-width="2"/>
+        <text x="0" y="${(-6*s).toFixed(1)}" text-anchor="middle" font-size="${(21*s).toFixed(0)}" opacity=".42">${icon}</text></g>`;
+      g+=`<g transform="translate(${(Rt+dx*0.5).toFixed(1)},${(-dy-52*s).toFixed(1)})">
+        <circle cx="0" cy="0" r="${(15*s).toFixed(1)}" fill="#fff"/><circle cx="0" cy="0" r="${(15*s).toFixed(1)}" fill="none" stroke="#c2705a" stroke-width="2"/>
+        <text x="0" y="${(6*s).toFixed(1)}" text-anchor="middle" font-size="${(19*s).toFixed(0)}" fill="#c2705a" font-weight="700">＋</text></g>`;
+    }else{
+      // thân nhà: mặt trước + mặt bên + mái nổi khối
+      g+=`<path d="M ${Rt.toFixed(1)} 0 L ${(Rt+dx).toFixed(1)} ${(-dy).toFixed(1)} L ${(Rt+dx).toFixed(1)} ${(-dy-h).toFixed(1)} L ${Rt.toFixed(1)} ${(-h).toFixed(1)} Z" fill="#ddc9a8"/>`;
+      g+=`<rect x="${L.toFixed(1)}" y="${(-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="#fff6e4"/>`;
+      g+=`<rect x="${L.toFixed(1)}" y="${(-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="none" stroke="#e0cba6" stroke-width="1.2"/>`;
+      // mái
+      g+=`<path d="M ${(L-7).toFixed(1)} ${(-h).toFixed(1)} L 0 ${(-h-rh).toFixed(1)} L ${(Rt+7).toFixed(1)} ${(-h).toFixed(1)} Z" fill="${rl}"/>`;
+      g+=`<path d="M 0 ${(-h-rh).toFixed(1)} L ${dx.toFixed(1)} ${(-h-rh-dy).toFixed(1)} L ${(Rt+7+dx).toFixed(1)} ${(-h-dy).toFixed(1)} L ${(Rt+7).toFixed(1)} ${(-h).toFixed(1)} Z" fill="${rd}"/>`;
+      g+=`<path d="M ${(L-7).toFixed(1)} ${(-h).toFixed(1)} L ${(Rt+7).toFixed(1)} ${(-h).toFixed(1)} L ${(Rt+7+dx*0.16).toFixed(1)} ${(-h-dy*0.16).toFixed(1)} L ${(L-7+dx*0.16).toFixed(1)} ${(-h-dy*0.16).toFixed(1)} Z" fill="#000" opacity=".12"/>`;
+      // mái hiên kẻ sọc
+      if(i%2===0){
+        g+=`<path d="M ${L.toFixed(1)} ${(-h*0.52).toFixed(1)} L ${Rt.toFixed(1)} ${(-h*0.52).toFixed(1)} L ${(Rt+4).toFixed(1)} ${(-h*0.32).toFixed(1)} L ${(L-4).toFixed(1)} ${(-h*0.32).toFixed(1)} Z" fill="${rl}"/>`;
+        for(let k=0;k<4;k++)g+=`<path d="M ${(L+k*w/4+w/8).toFixed(1)} ${(-h*0.52).toFixed(1)} L ${(L+k*w/4+w/8+w/8).toFixed(1)} ${(-h*0.52).toFixed(1)} L ${(L+k*w/4+w/8+w/8).toFixed(1)} ${(-h*0.32).toFixed(1)} L ${(L+k*w/4+w/8).toFixed(1)} ${(-h*0.32).toFixed(1)} Z" fill="#fff" opacity=".6"/>`;
+      }
+      // cửa + cửa sổ
+      g+=`<path d="M ${(-w*0.13).toFixed(1)} 0 L ${(w*0.13).toFixed(1)} 0 L ${(w*0.13).toFixed(1)} ${(-h*0.44).toFixed(1)} Q 0 ${(-h*0.56).toFixed(1)} ${(-w*0.13).toFixed(1)} ${(-h*0.44).toFixed(1)} Z" fill="${rd}"/>`;
+      g+=`<rect x="${(-w*0.42).toFixed(1)}" y="${(-h*0.42).toFixed(1)}" width="${(w*0.2).toFixed(1)}" height="${(h*0.24).toFixed(1)}" rx="2" fill="#9fd7ea" stroke="#e0cba6"/>`;
+      g+=`<rect x="${(w*0.22).toFixed(1)}" y="${(-h*0.42).toFixed(1)}" width="${(w*0.2).toFixed(1)}" height="${(h*0.24).toFixed(1)}" rx="2" fill="#9fd7ea" stroke="#e0cba6"/>`;
+      g+=`<rect x="${(Rt+dx*0.3).toFixed(1)}" y="${(-dy*0.3-h*0.44).toFixed(1)}" width="${(w*0.14).toFixed(1)}" height="${(h*0.22).toFixed(1)}" rx="2" fill="#8cc6d9" opacity=".9"/>`;
+      // biển hiệu treo
+      g+=`<g transform="translate(0,${(-h-rh-10*s).toFixed(1)})">
+        <rect x="${(-32*s).toFixed(1)}" y="${(-34*s).toFixed(1)}" width="${(64*s).toFixed(1)}" height="${(36*s).toFixed(1)}" rx="9" fill="#fffdf6" stroke="${rd}" stroke-width="2.6"/>
+        <text x="0" y="${(-8*s).toFixed(1)}" text-anchor="middle" font-size="${(24*s).toFixed(0)}">${icon}</text></g>`;
+      // huy hiệu %
+      const pc=Math.round(p*100);
+      g+=`<g transform="translate(${(Rt+dx+6).toFixed(1)},${(-dy-h*0.9).toFixed(1)})">
+        <rect x="-21" y="-11" width="42" height="22" rx="11" fill="#2f7d4f"/>
+        <rect x="-21" y="-11" width="42" height="22" rx="11" fill="none" stroke="#fff" stroke-opacity=".65"/>
+        <text x="0" y="5" text-anchor="middle" font-size="11.5" fill="#fff" font-weight="700">${pc}%</text></g>`;
+      if(p>=1)g+=`<text x="${(L-14).toFixed(1)}" y="${(-h-rh*0.5).toFixed(1)}" font-size="${(20*s).toFixed(0)}">⭐</text>`;
+    }
+    // trái tim 💛 nếu có "điều mình thích"
+    if(!empty){
+      const likes=entriesOf(r.id,"like").length;
+      if(likes>0){
+        const heartN=Math.min(4,1+Math.floor(likes/8));
+        for(let k=0;k<heartN;k++){
+          const hx=(-w*0.35)+k*(w*0.25)+(k%2?-4:6);
+          const hy=-h-rh-40*s-(k%2?8:0);
+          const hs=0.7+Math.min(0.6,likes*0.015);
+          g+=`<g transform="translate(${hx.toFixed(1)},${hy.toFixed(1)}) scale(${hs.toFixed(2)})">
+            <path d="M 0 4 C -8 -4 -14 -2 -14 -7 C -14 -12 -8 -14 -4 -10 C -2 -8 0 -6 0 -6 C 0 -6 2 -8 4 -10 C 8 -14 14 -12 14 -7 C 14 -2 8 -4 0 4 Z" fill="#e07a63" stroke="#a8443f" stroke-width="1"/>
+          </g>`;
+        }
+        // banner hoa treo trên biển hiệu nếu >=30 điều
+        if(likes>=30){
+          g+=`<path d="M ${(-40*s).toFixed(1)} ${(-h-rh-6*s).toFixed(1)} Q 0 ${(-h-rh-14*s).toFixed(1)} ${(40*s).toFixed(1)} ${(-h-rh-6*s).toFixed(1)}" stroke="#c2705a" stroke-width="1.5" fill="none"/>`;
+          for(let k=0;k<5;k++){const fx=(-32+k*16)*s, fy=-h-rh-4*s+Math.abs(k-2)*1.5*s;
+            g+=`<circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="${(2.8*s).toFixed(1)}" fill="${k%2?'#e8c47f':'#e07a63'}"/>`;}
+        }
+      }
+      // biển tên hiện thêm số điều mình thích
+      g+=`<g transform="translate(${(dx*0.4).toFixed(1)},${(24*s).toFixed(1)})">
+        <rect x="-68" y="-13" width="136" height="52" rx="10" fill="#fffdf6" opacity=".95" stroke="#dbcaa8"/>
+        <text class="node-label" x="0" y="3">${nm}</text>
+        <text class="node-count" x="0" y="19">${cnt} điều · 💛 ${likes}/100</text>
+        <rect x="-52" y="26" width="104" height="5" rx="2.5" fill="#f2ded0"/>
+        <rect x="-52" y="26" width="${Math.min(104,likes*1.04).toFixed(1)}" height="5" rx="2.5" fill="url(#loveBar)"/>
+      </g></g>`;
+    }else{
+      g+=`<g transform="translate(${(dx*0.4).toFixed(1)},${(24*s).toFixed(1)})">
+        <rect x="-62" y="-13" width="124" height="24" rx="10" fill="#fffdf6" opacity=".95" stroke="#dbcaa8"/>
+        <text class="node-label" x="0" y="3">${nm}</text>
+      </g></g>`;
+    }
+    return g;
+  }
+
+  // ---- lâu đài của mình ----
+  function castle(x,y,pct,cnt,s){
+    const st1="#efe8da", st2="#d6cdb9", st3="#bdb29b", roofA="#a8443f", roofB="#7e2f2f";
+    function tower(tx,tw,th){
+      let t=`<path d="M ${tx.toFixed(1)} 0 L ${(tx+tw).toFixed(1)} 0 L ${(tx+tw).toFixed(1)} ${(-th).toFixed(1)} L ${tx.toFixed(1)} ${(-th).toFixed(1)} Z" fill="${st1}"/>`;
+      t+=`<path d="M ${(tx+tw).toFixed(1)} 0 L ${(tx+tw+12).toFixed(1)} -7 L ${(tx+tw+12).toFixed(1)} ${(-th-7).toFixed(1)} L ${(tx+tw).toFixed(1)} ${(-th).toFixed(1)} Z" fill="${st2}"/>`;
+      for(let k=0;k<3;k++)t+=`<rect x="${(tx+3).toFixed(1)}" y="${(-th+16+k*20).toFixed(1)}" width="${(tw-6).toFixed(1)}" height="3" fill="${st3}" opacity=".55"/>`;
+      t+=`<rect x="${(tx+tw*0.3).toFixed(1)}" y="${(-th+22).toFixed(1)}" width="${(tw*0.4).toFixed(1)}" height="${(tw*0.55).toFixed(1)}" rx="${(tw*0.2).toFixed(1)}" fill="#5c4a6b"/>`;
+      t+=`<path d="M ${(tx-8).toFixed(1)} ${(-th).toFixed(1)} L ${(tx+tw/2).toFixed(1)} ${(-th-46).toFixed(1)} L ${(tx+tw+8).toFixed(1)} ${(-th).toFixed(1)} Z" fill="${roofA}"/>`;
+      t+=`<path d="M ${(tx+tw/2).toFixed(1)} ${(-th-46).toFixed(1)} L ${(tx+tw+8+6).toFixed(1)} ${(-th-6).toFixed(1)} L ${(tx+tw+8).toFixed(1)} ${(-th).toFixed(1)} Z" fill="${roofB}"/>`;
+      t+=`<rect x="${(tx+tw/2-1.5).toFixed(1)}" y="${(-th-84).toFixed(1)}" width="3" height="40" fill="#8a7457"/>`;
+      t+=`<path d="M ${(tx+tw/2+1.5).toFixed(1)} ${(-th-82).toFixed(1)} L ${(tx+tw/2+34).toFixed(1)} ${(-th-72).toFixed(1)} L ${(tx+tw/2+1.5).toFixed(1)} ${(-th-62).toFixed(1)} Z" fill="#e8c47f"/>`;
+      return t;
+    }
+    let g=`<g class="castle" transform="translate(${x.toFixed(0)},${y.toFixed(0)}) scale(${s})">`;
+    g+=`<ellipse cx="14" cy="-6" rx="150" ry="42" fill="#3b6b2c" opacity=".26"/>`;
+    g+=`<circle cx="0" cy="-90" r="175" fill="url(#homeGlow)"/>`;
+    // nền đá
+    g+=`<path d="M -132 0 L 132 0 L 150 -12 L -114 -12 Z" fill="#c9c0ab"/>`;
+    // tường thành hai bên
+    g+=`<path d="M -120 -12 L -46 -12 L -46 -74 L -120 -74 Z" fill="${st1}"/>
+      <path d="M 46 -12 L 120 -12 L 120 -74 L 46 -74 Z" fill="${st1}"/>
+      <path d="M 120 -12 L 132 -19 L 132 -81 L 120 -74 Z" fill="${st2}"/>`;
+    for(let k=0;k<5;k++){g+=`<rect x="${(-118+k*15).toFixed(0)}" y="-86" width="10" height="13" fill="${st1}"/>`;
+      g+=`<rect x="${(48+k*15).toFixed(0)}" y="-86" width="10" height="13" fill="${st1}"/>`;}
+    g+=`<rect x="-120" y="-76" width="74" height="4" fill="${st3}" opacity=".6"/><rect x="46" y="-76" width="74" height="4" fill="${st3}" opacity=".6"/>`;
+    // tháp trái/phải
+    g+=tower(-122,42,120);
+    g+=tower(80,42,120);
+    // thân chính
+    g+=`<path d="M -60 0 L 60 0 L 60 -128 L -60 -128 Z" fill="${st1}"/>`;
+    g+=`<path d="M 60 0 L 78 -10 L 78 -138 L 60 -128 Z" fill="${st2}"/>`;
+    for(let k=0;k<4;k++)g+=`<rect x="-56" y="${(-118+k*28).toFixed(0)}" width="112" height="3.4" fill="${st3}" opacity=".45"/>`;
+    for(let k=0;k<6;k++)g+=`<rect x="${(-58+k*20).toFixed(0)}" y="-142" width="14" height="16" fill="${st1}"/>`;
+    g+=`<rect x="-60" y="-130" width="120" height="5" fill="${st3}" opacity=".55"/>`;
+    // mái chóp giữa
+    g+=`<path d="M -70 -142 L 0 -206 L 70 -142 Z" fill="${roofA}"/>`;
+    g+=`<path d="M 0 -206 L 84 -152 L 70 -142 Z" fill="${roofB}"/>`;
+    g+=`<rect x="-2" y="-262" width="4" height="58" fill="#8a7457"/>`;
+    g+=`<path d="M 2 -258 L 52 -244 L 2 -230 Z" fill="#e8c47f"/>`;
+    // cổng vòm
+    g+=`<path d="M -26 0 L 26 0 L 26 -52 Q 0 -76 -26 -52 Z" fill="#6b4a35"/>`;
+    g+=`<path d="M -20 0 L 20 0 L 20 -50 Q 0 -68 -20 -50 Z" fill="#3f2b1e"/>`;
+    for(let k=0;k<4;k++)g+=`<rect x="${(-18+k*10).toFixed(0)}" y="-48" width="2.4" height="48" fill="#8a7457" opacity=".75"/>`;
+    // cửa sổ vòm
+    [[-34,-96],[0,-96],[34,-96],[-20,-62],[20,-62]].forEach(w=>{
+      g+=`<path d="M ${(w[0]-8).toFixed(0)} ${w[1]} L ${(w[0]+8).toFixed(0)} ${w[1]} L ${(w[0]+8).toFixed(0)} ${(w[1]-18).toFixed(0)} Q ${w[0]} ${(w[1]-30).toFixed(0)} ${(w[0]-8).toFixed(0)} ${(w[1]-18).toFixed(0)} Z" fill="#5c4a6b"/>`;});
+    // biển tên
+    g+=`<g transform="translate(0,-176)">
+      <rect x="-62" y="-20" width="124" height="34" rx="12" fill="#fffdf6" stroke="${roofA}" stroke-width="3"/>
+      <text class="core-name" x="0" y="4">MÌNH</text></g>`;
+    g+=`<g transform="translate(0,34)">
+      <rect x="-72" y="-14" width="144" height="26" rx="12" fill="#fffdf6" opacity=".95" stroke="#dbcaa8"/>
+      <text class="core-sub" x="0" y="4">${cnt} ĐIỀU · ${pct}% THẾ GIỚI</text></g>`;
+    return g+`</g>`;
+  }
+
+  function renderMap(){
+    const R=state.realms, n=R.length;
+    const MOB=isMobile();
+    const W=MOB?580:1060, H=MOB?1560:1080;
+    const cx=W*0.5, cy=H*(MOB?0.505:0.585);
+    const plots=MOB?PLOTS_M:PLOTS;
+    const horizon=H*(MOB?0.20:0.32);
+    const rnd=rngMaker(131);
+    const f=(v)=>(v).toFixed(0);
+    let bg=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bản đồ thế giới của mình">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#8fd0ea"/><stop offset="60%" stop-color="#c6e8f2"/><stop offset="100%" stop-color="#e9f4ea"/></linearGradient>
+        <linearGradient id="gNear" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#8cc466"/><stop offset="100%" stop-color="#63a047"/></linearGradient>
+        <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#8fd8ea"/><stop offset="100%" stop-color="#3f9dbd"/></linearGradient>
+        <radialGradient id="homeGlow"><stop offset="0%" stop-color="#ffe9ae" stop-opacity=".75"/><stop offset="100%" stop-color="#ffe9ae" stop-opacity="0"/></radialGradient>
+        <radialGradient id="sun"><stop offset="0%" stop-color="#fff6d0"/><stop offset="100%" stop-color="#fff6d0" stop-opacity="0"/></radialGradient>
+        <linearGradient id="loveBar" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#e0bb6a"/><stop offset="100%" stop-color="#c2705a"/></linearGradient>
+      </defs>
+      <rect width="${W}" height="${H}" fill="url(#sky)"/>
+      <circle cx="${f(W*0.78)}" cy="${f(horizon*0.28)}" r="${f(W*0.12)}" fill="url(#sun)"/>
+      <circle cx="${f(W*0.78)}" cy="${f(horizon*0.28)}" r="${f(W*0.033)}" fill="#fff8dc"/>`;
+    // núi xa -> gần
+    const mtn=(yBase,amp,fill,op)=>{
+      let d=`M 0 ${f(yBase)}`;
+      const pts=[[0.14,-1],[0.24,.15],[0.34,-.75],[0.44,.2],[0.57,-.95],[0.68,.1],[0.80,-.8],[1,.2]];
+      pts.forEach(pt=>{d+=` L ${f(W*pt[0])} ${f(yBase+amp*pt[1])}`;});
+      d+=` L ${W} ${f(yBase+amp*0.9)} L 0 ${f(yBase+amp*0.9)} Z`;
+      return `<path d="${d}" fill="${fill}" opacity="${op}"/>`;
+    };
+    bg+=mtn(horizon*0.78,horizon*0.42,"#b9b6cf",".75");
+    bg+=mtn(horizon*0.95,horizon*0.34,"#9a97b8",".85");
+    bg+=`<rect x="0" y="${f(horizon*0.72)}" width="${W}" height="${f(horizon*0.42)}" fill="#fff" opacity=".28"/>`;
+    // đồi
+    bg+=`<path d="M 0 ${f(horizon*1.02)} Q ${f(W*0.2)} ${f(horizon*0.9)} ${f(W*0.42)} ${f(horizon*1.01)}
+      Q ${f(W*0.66)} ${f(horizon*1.12)} ${W} ${f(horizon*0.98)} L ${W} ${f(horizon*1.5)} L 0 ${f(horizon*1.5)} Z" fill="#a3cd84"/>
+      <path d="M 0 ${f(horizon*1.24)} Q ${f(W*0.26)} ${f(horizon*1.1)} ${f(W*0.52)} ${f(horizon*1.24)}
+      Q ${f(W*0.78)} ${f(horizon*1.38)} ${W} ${f(horizon*1.22)} L ${W} ${H} L 0 ${H} Z" fill="url(#gNear)"/>`;
+    const bands=MOB?14:9;
+    for(let k=0;k<bands;k++){const yy=horizon*1.34+k*((H-horizon*1.34)/bands);
+      bg+=`<path d="M -20 ${f(yy)} Q ${f(W*0.5)} ${f(yy-W*0.025)} ${W+20} ${f(yy)}" stroke="#57923f" stroke-opacity=".2" stroke-width="${f(W*0.021)}" fill="none"/>`;}
+    // sông
+    const river=MOB
+      ? `M ${f(W*-0.06)} ${f(horizon*1.06)} C ${f(W*0.3)} ${f(H*0.22)}, ${f(W*0.02)} ${f(H*0.36)}, ${f(W*0.16)} ${f(H*0.5)} S ${f(W*0.0)} ${f(H*0.74)}, ${f(W*0.14)} ${f(H+40)}`
+      : `M -40 ${f(horizon*1.1)} C ${f(W*0.2)} ${f(H*0.37)}, ${f(W*0.085)} ${f(H*0.48)}, ${f(W*0.236)} ${f(H*0.555)} S ${f(W*0.123)} ${f(H*0.72)}, ${f(W*0.283)} ${f(H+40)}`;
+    const rw=MOB?W*0.075:44;
+    bg+=`<path d="${river}" stroke="#cdeecf" stroke-width="${f(rw*1.4)}" fill="none" opacity=".55"/>
+      <path d="${river}" stroke="url(#water)" stroke-width="${f(rw)}" fill="none"/>
+      <path d="${river}" stroke="#fff" stroke-opacity=".35" stroke-width="${f(rw*0.14)}" fill="none" stroke-dasharray="26 40"/>`;
+    // cầu gỗ
+    const bx=MOB?W*0.17:W*0.22, by=MOB?H*0.47:H*0.568, bs=MOB?W/580*0.9:1;
+    bg+=`<g transform="translate(${f(bx)},${f(by)}) rotate(-24) scale(${bs.toFixed(2)})">
+      <rect x="-52" y="-12" width="104" height="20" rx="5" fill="#a87c4e"/>
+      <rect x="-52" y="-16" width="104" height="7" rx="3" fill="#c99a63"/>
+      <rect x="-46" y="-30" width="5" height="18" fill="#8a6338"/><rect x="41" y="-30" width="5" height="18" fill="#8a6338"/></g>`;
+    // hồ + thuyền
+    const lx=W*(MOB?0.80:0.86), ly=H*(MOB?0.235:0.815), lrx=W*(MOB?0.20:0.134), lry=H*(MOB?0.038:0.08);
+    bg+=`<ellipse cx="${f(lx)}" cy="${f(ly)}" rx="${f(lrx*1.11)}" ry="${f(lry*1.19)}" fill="#cdeecf" opacity=".6"/>
+      <ellipse cx="${f(lx)}" cy="${f(ly)}" rx="${f(lrx)}" ry="${f(lry)}" fill="url(#water)"/>
+      <path d="M ${f(lx-lrx*0.5)} ${f(ly-lry*0.2)} q ${f(lrx*0.16)} ${f(-lry*0.14)} ${f(lrx*0.32)} 0" stroke="#fff" stroke-opacity=".45" stroke-width="4" fill="none"/>
+      <g transform="translate(${f(lx+lrx*0.15)},${f(ly-lry*0.25)}) scale(${(MOB?0.8:1)})">
+        <path d="M -22 0 Q 0 12 22 0 L 16 -7 L -16 -7 Z" fill="#c96a4e"/>
+        <rect x="-1.6" y="-40" width="3.2" height="34" fill="#8a7457"/>
+        <path d="M 2 -38 L 24 -14 L 2 -14 Z" fill="#fffdf6"/></g>`;
+
+    // vị trí vùng đất
+    const top=horizon*1.28, span=H-top-(MOB?60:70);
+    const nodes=R.map((r,i)=>{
+      const pl=plots[i%plots.length];
+      const extra=Math.floor(i/plots.length);
+      const x=pl[0]*W+(extra?((rnd()-0.5)*W*0.1):0);
+      const y=top+pl[1]*span+(extra?((rnd()-0.5)*60):0);
+      const depth=(y-top)/span;
+      return {r,x,y,sc:(MOB?0.82:0.66)+depth*(MOB?0.36:0.62),p:realmProgress(r.id),cnt:entriesOf(r.id).length};
+    });
+    // đường mòn ngoằn ngoèo
+    let roads="";
+    nodes.forEach((nd,i)=>{
+      const vx=nd.x-cx, vy=nd.y-cy, len=Math.hypot(vx,vy)||1;
+      const px=-vy/len, py=vx/len;
+      const b1=(rnd()-0.5)*0.9+(i%2?0.34:-0.34), b2=(rnd()-0.5)*1.1+(i%3?-0.3:0.42);
+      const c1x=cx+vx*0.3+px*len*b1*0.5, c1y=cy+vy*0.3+py*len*b1*0.5;
+      const c2x=cx+vx*0.72+px*len*b2*0.42, c2y=cy+vy*0.72+py*len*b2*0.42;
+      const sx=cx+vx*0.10, sy=cy+vy*0.10+16;
+      const d=`M ${f(sx)} ${f(sy)} C ${f(c1x)} ${f(c1y)}, ${f(c2x)} ${f(c2y)}, ${f(nd.x)} ${f(nd.y+4)}`;
+      const wdt=(MOB?13:15)+nd.sc*(MOB?7:10);
+      roads+=`<path d="${d}" stroke="#b89b6a" stroke-width="${(wdt+6).toFixed(1)}" fill="none" stroke-linecap="round" opacity=".55"/>`;
+      roads+=`<path d="${d}" stroke="#e5d2a6" stroke-width="${wdt.toFixed(1)}" fill="none" stroke-linecap="round"/>`;
+      roads+=`<path d="${d}" stroke="#fffaf0" stroke-opacity=".8" stroke-width="2.6" stroke-dasharray="10 15" fill="none"/>`;
+    });
+    // cảnh vật
+    const scenery=[];
+    let placed=0,guard=0;
+    const want=MOB?26:34;
+    while(placed<want&&guard<900){
+      guard++;
+      const tx=W*0.05+rnd()*(W*0.9), ty=top-20+rnd()*(span+40);
+      if(Math.hypot(tx-cx,(ty-cy)*(MOB?0.7:1.25))<(MOB?150:215))continue;
+      if(nodes.some(nd=>Math.hypot(tx-nd.x,(ty-nd.y)*(MOB?0.9:1.3))<(MOB?96:118)))continue;
+      if(Math.hypot(tx-lx,(ty-ly)*1.7)<(MOB?150:200))continue;
+      const depth=(ty-top)/span, sc=(MOB?0.7:0.55)+depth*(MOB?0.6:0.85);
+      const kind=rnd();
+      scenery.push({y:ty,svg:kind<0.66?tree(tx,ty,sc):(kind<0.86?bush(tx,ty,sc):rock(tx,ty,sc))});
+      placed++;
+    }
+    // vẽ theo chiều sâu
+    const layer=[];
+    nodes.forEach((nd,i)=>layer.push({y:nd.y,svg:building(nd,i)}));
+    scenery.forEach(sc=>layer.push(sc));
+    layer.push({y:cy,svg:castle(cx,cy,worldPct(),state.entries.length,MOB?0.92:1)});
+    layer.sort((a,b)=>a.y-b.y);
+
+    const box=$("#map-svg");
+    box.classList.toggle("mob",MOB);
+    box.innerHTML=bg+roads+layer.map(l=>l.svg).join("")+`</svg>`;
+    $("#hud-pct").textContent=worldPct()+"%";
+    $("#hud-sub").textContent="thế giới đã dựng";
+    $("#map-hint").textContent=MOB
+      ? "Vuốt dọc để đi quanh thế giới · chạm vào một nơi để bước vào"
+      : "Chạm vào một nơi để bước vào";
+    $$("#map-svg .node").forEach(g=>{
+      g.style.cursor="pointer";
+      g.addEventListener("click",()=>{curRealm=g.dataset.rid;showRealm();});
+    });
+  }
+  // phóng to / vừa màn hình
+  $("#map-zoom").addEventListener("click",()=>{
+    const box=$("#map-svg"), on=box.classList.toggle("zoom");
+    $("#map-zoom").textContent=on?"↔ Vừa màn hình":"🔍 Phóng to để nhìn rõ";
+  });
+  // đổi bố cục khi xoay ngang / đổi kích thước
+  let wasMobile=isMobile(), rsTimer=null;
+  window.addEventListener("resize",()=>{
+    clearTimeout(rsTimer);
+    rsTimer=setTimeout(()=>{
+      if(isMobile()!==wasMobile){wasMobile=isMobile();if(!curRealm)renderMap();}
+    },250);
+  });
+
+  // ================= LAWS =================
+  function renderLaws(){
+    const ul=$("#law-list");ul.innerHTML="";
+    if(!state.laws.length)ul.innerHTML='<li><p style="color:#a58fa2;font-style:italic">Chưa có luật nào. Viết luật đầu tiên của mình bên dưới.</p></li>';
+    state.laws.forEach((t,i)=>{
+      const li=document.createElement("li");
+      li.innerHTML=`<span class="dot">◆</span><p></p><button data-law="${i}" title="Xóa">✕</button>`;
+      li.querySelector("p").textContent=t;ul.appendChild(li);
+    });
+  }
+  $("#law-list").addEventListener("click",e=>{
+    const b=e.target.closest("[data-law]");if(!b)return;
+    state.laws.splice(+b.dataset.law,1);renderLaws();scheduleSave();
+  });
+  function addLaw(){const v=$("#law-input").value.trim();if(!v)return;
+    state.laws.push(v);$("#law-input").value="";renderLaws();scheduleSave();}
+  $("#law-add").addEventListener("click",addLaw);
+  $("#law-input").addEventListener("keydown",e=>{if(e.key==="Enter")addLaw();});
+
+  // ================= REALM DETAIL =================
+  function showRealm(){
+    $("#map-view").classList.add("hidden");$("#realm-detail").classList.remove("hidden");
+    renderRealm();window.scrollTo({top:0,behavior:"smooth"});
+  }
+  $("#realm-back").addEventListener("click",()=>{
+    curRealm=null;$("#realm-detail").classList.add("hidden");$("#map-view").classList.remove("hidden");renderMap();
+  });
+  function childrenOf(pid){return state.entries.filter(x=>x.parentId===pid);}
+  function entryNode(e,idx){
+    const el=document.createElement("div");el.className="entry";el.dataset.eid=e.id;el.dataset.kind=e.kind;
+    const st=stageMeta(e.stage);
+    const kids=childrenOf(e.id);
+    const chain=kids.map(c=>{
+      const dm=deeperMeta(c.deep)||{};
+      return `<div class="chain-item">
+        <div class="ci-q">${escHtml(dm.q||c.question||"Đào sâu")}
+          <button class="ci-del" data-act="delkid" data-eid="${c.id}" title="Xóa">✕</button></div>
+        <p class="ci-t">${escHtml(c.text)}</p></div>`;
+    }).join("");
+    el.innerHTML=`${e.kind==="like"?`<div class="e-n">#${idx}</div>`:(e.question?`<div class="e-q">${escHtml(e.question)}</div>`:"")}
+      <p class="e-text">${escHtml(e.text)}</p>
+      <div class="e-meta">
+        ${st?`<span class="stage-pill ${e.stage}">${st.icon} ${st.label}</span>`:""}
+        <span>${fmtShort(e.date)}</span>${e.feel?"<span>💗 có cảm giác</span>":""}${e.photoCount?"<span>📷 "+e.photoCount+"</span>":""}
+        ${kids.length?"<span>🌀 "+kids.length+" tầng sâu</span>":""}
+      </div>
+      <div class="e-body">
+        ${e.feel?`<div class="e-feel"><b>${e.kind==="like"?"Câu chuyện / cảm giác":"Cảm giác khi điều này là thật"}</b>${escHtml(e.feel)}</div>`:""}
+        ${chain?`<div class="chain">${chain}</div>`:""}
+        <div class="gallery" data-gal="${e.id}"></div>
+        ${e.kind==="answer"?`<div class="deep-row">
+          <div class="dlabel">Đào sâu thêm một tầng</div>
+          ${DEEPER.map(d=>`<button class="deep-btn${kids.some(k=>k.deep===d.k)?" has":""}" data-act="deep" data-eid="${e.id}" data-deep="${d.k}">${d.label}</button>`).join("")}
+        </div>`:""}
+        <div class="e-tools">
+          ${e.kind==="answer"?`<button class="ghost-btn" data-act="stage" data-eid="${e.id}">${st?st.icon:"🌱"} Đổi trạng thái</button>`:""}
+          <button class="ghost-btn" data-act="edit" data-eid="${e.id}">✍️ Sửa</button>
+          <button class="ghost-btn" data-act="feel" data-eid="${e.id}">💗 Sửa cảm giác</button>
+          <button class="ghost-btn" data-act="photo" data-eid="${e.id}">📷 Thêm ảnh</button>
+          <button class="ghost-btn" data-act="del" data-eid="${e.id}">🗑️ Xóa</button>
+        </div>
+      </div>`;
+    return el;
+  }
+  function renderRealm(){
+    if(!curRealm)return;
+    const r=state.realms.find(x=>x.id===curRealm);
+    if(!r){curRealm=null;return;}
+    const ans=entriesOf(curRealm,"answer"), likes=entriesOf(curRealm,"like");
+    const tq=allQuestions(curRealm).length, oq=openQuestions(curRealm);
+    const p=Math.round(realmProgress(curRealm)*100);
+    $("#realm-head").innerHTML=`<div style="display:flex;align-items:center;gap:14px">
+      <div style="flex:0 0 auto;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+        background:conic-gradient(var(--gold) ${p}%,#ece0d6 0)">
+        <span style="width:46px;height:46px;border-radius:50%;background:var(--paper);display:grid;place-items:center;font-size:1.35rem">${escHtml(r.icon)}</span></div>
+      <div><h3 style="margin:0">${escHtml(r.name)}</h3>
+      <p class="sub" style="margin:2px 0 0">${p}% đã vẽ · ${ans.length} câu trả lời${tq?" / "+tq+" câu":""} · ${likes.length} điều mình thích</p>
+      <p class="sub" style="margin:4px 0 0">${STAGES.map(sg=>sg.icon+" "+ans.filter(x=>(x.stage||"want")===sg.k).length+" "+sg.label.toLowerCase()).join(" · ")}</p></div></div>
+      <div class="row-actions">
+        <button class="ghost-btn" id="rd-like">💛 Thêm một điều mình thích</button>
+        <button class="ghost-btn" id="rd-addq">＋ Thêm câu hỏi</button>
+      </div>`;
+    $("#rd-addq").addEventListener("click",()=>{
+      const v=prompt("Câu hỏi mới cho “"+r.name+"”:","");
+      if(v&&v.trim()){r.extraQ=r.extraQ||[];r.extraQ.push(v.trim());renderRealm();meters();scheduleSave();}
+    });
+    $("#rd-like").addEventListener("click",()=>{
+      setMode("like");$("#e-realm").value=curRealm;gotoTab("today");setTimeout(()=>$("#e-text").focus(),300);
+    });
+
+    const al=$("#ans-list");al.innerHTML="";
+    $("#ans-count").textContent=ans.length?ans.length+" câu":"";
+    if(!ans.length)al.innerHTML='<p class="empty">Chưa có câu trả lời nào. Chọn một câu hỏi bên dưới để bắt đầu 🧱</p>';
+    ans.slice().reverse().forEach(e=>al.appendChild(entryNode(e)));
+
+    $("#likes-title").textContent=likeLabel(curRealm);
+    const ll=$("#like-list");ll.innerHTML="";
+    $("#like-count").textContent=likes.length+" / "+LIKE_TARGET;
+    if(!likes.length)ll.innerHTML='<p class="empty">Danh sách đang trống. Bấm “💛 Thêm một điều mình thích” ở trên nhé.</p>';
+    likes.slice().reverse().forEach(e=>ll.appendChild(entryNode(e,likes.indexOf(e)+1)));
+
+    const ol=$("#oq-list");ol.innerHTML="";
+    $("#oq-count").textContent=oq.length?oq.length+" câu":"";
+    if(!oq.length){ol.innerHTML='<p class="empty">Mình đã trả lời hết câu hỏi ở vùng đất này rồi ✨</p>';}
+    else{
+      const done=answeredSet(curRealm);
+      sectionsOf(curRealm).forEach(sec=>{
+        const left=sec[1].filter(q=>!done.has(q));
+        if(!left.length)return;
+        const h=document.createElement("div");h.className="sec-head";
+        h.innerHTML=`${escHtml(sec[0])} · ${left.length}/${sec[1].length} còn lại <span></span>`;
+        ol.appendChild(h);
+        left.forEach(q=>{
+          const d=document.createElement("div");d.className="oq";d.dataset.q=q;
+          d.innerHTML=`<span class="oq-i">◇</span><p></p>`;
+          d.querySelector("p").textContent=q;ol.appendChild(d);
+        });
+      });
+      const extra=(state.realms.find(x=>x.id===curRealm)||{}).extraQ||[];
+      const leftX=extra.filter(q=>!done.has(q));
+      if(leftX.length){
+        const h=document.createElement("div");h.className="sec-head";
+        h.innerHTML=`Câu hỏi mình tự đặt <span></span>`;ol.appendChild(h);
+        leftX.forEach(q=>{
+          const d=document.createElement("div");d.className="oq";d.dataset.q=q;
+          d.innerHTML=`<span class="oq-i">◇</span><p></p>`;
+          d.querySelector("p").textContent=q;ol.appendChild(d);
+        });
+      }
+    }
+  }
+  async function entryToolClick(e){
+    const tool=e.target.closest("[data-act]");
+    if(tool){
+      e.stopPropagation();
+      const en=state.entries.find(x=>x.id===tool.dataset.eid);if(!en)return;
+      const act=tool.dataset.act;
+      if(act==="deep"){openDeep(en.id,tool.dataset.deep);return;}
+      if(act==="delkid"){
+        if(!confirm("Xóa tầng này?"))return;
+        state.entries=state.entries.filter(x=>x.id!==en.id);
+        renderRealm();meters();scheduleSave();return;
+      }
+      if(act==="stage"){cycleStage(en);return;}
+      if(act==="del"){
+        if(!confirm("Xóa điều này?"+(childrenOf(en.id).length?" Các tầng đào sâu bên trong cũng sẽ mất.":"")))return;
+        state.entries=state.entries.filter(x=>x.id!==en.id&&x.parentId!==en.id);
+        try{await window.storage.delete("lv-photos:"+en.id);}catch(err){}
+        renderRealm();meters();scheduleSave();
+      }else if(act==="edit"){
+        const v=prompt("Nội dung:",en.text);
+        if(v!==null&&v.trim()){en.text=v.trim();renderRealm();meters();scheduleSave();}
+      }else if(act==="feel"){
+        const v=prompt("Cảm giác / câu chuyện kèm theo:",en.feel||"");
+        if(v!==null){en.feel=v.trim();renderRealm();meters();scheduleSave();}
+      }else if(act==="photo"){
+        attachMorePhotos("lv-photos:"+en.id,en.kind==="like"?3:5,n=>{en.photoCount=n;renderRealm();renderLoves();scheduleSave();});
+      }
+      return;
+    }
+    const box=e.target.closest(".entry");
+    if(box&&!e.target.closest(".gallery")){
+      const was=box.classList.contains("open");
+      box.classList.toggle("open");
+      if(!was){const g=box.querySelector("[data-gal]");
+        if(g&&!g.dataset.loaded){g.dataset.loaded="1";paintGallery(g,"lv-photos:"+g.dataset.gal);}}
+    }
+  }
+  $("#ans-list").addEventListener("click",entryToolClick);
+  $("#like-list").addEventListener("click",entryToolClick);
+  $("#oq-list").addEventListener("click",e=>{
+    const d=e.target.closest(".oq");if(!d)return;
+    setMode("answer");setQuestion(curRealm,d.dataset.q);gotoTab("today");
+    setTimeout(()=>$("#e-text").focus(),300);
+  });
+
+  // new realm
+  $("#realm-new").addEventListener("click",()=>{$("#nr-name").value="";$("#nr-icon").value="";$("#realm-modal").hidden=false;$("#nr-name").focus();});
+  $("#nr-cancel").addEventListener("click",()=>{$("#realm-modal").hidden=true;});
+  $("#realm-modal").addEventListener("click",e=>{if(e.target.id==="realm-modal")$("#realm-modal").hidden=true;});
+  $("#nr-save").addEventListener("click",()=>{
+    const name=$("#nr-name").value.trim();if(!name){$("#nr-name").focus();return;}
+    state.realms.push({id:uid(),icon:$("#nr-icon").value.trim()||"💫",name,
+      short:name.split(" ").slice(0,2).join(" "),custom:true,extraQ:[]});
+    $("#realm-modal").hidden=true;renderMap();realmOptions();meters();scheduleSave();
+  });
+
+  // ================= TODAY =================
+  function gotoTab(id){
+    $$(".tab").forEach(x=>x.setAttribute("aria-selected",x.dataset.tab===id?"true":"false"));
+    $$(".panel").forEach(p=>p.classList.toggle("on",p.id===id));
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  function setPhotoLimit(n){
+    if(repaintEntryPhotos&&repaintEntryPhotos.setLimit)
+      repaintEntryPhotos.setLimit(n,"Thêm ảnh (tối đa "+n+")");
+  }
+  function setMode(m){
+    mode=m;
+    $$(".mode").forEach(b=>b.classList.toggle("on",b.dataset.mode===m));
+    $("#qcard").classList.toggle("hidden",m==="like");
+    if(m==="like"){
+      const rid=$("#e-realm").value;
+      $("#e-text-label").textContent=likeLabel(rid)+" — điều thứ "+(entriesOf(rid,"like").length+1);
+      if(eDraft.photos.length>3){eDraft.photos.length=3;repaintEntryPhotos&&repaintEntryPhotos();}
+      setPhotoLimit(3);
+      $("#e-text").placeholder=LIKE_PROMPTS[Math.floor(Math.random()*LIKE_PROMPTS.length)];
+      $("#e-feel").previousElementSibling;
+      $("#e-save").textContent="Thêm vào danh sách";
+      $("#stage-label").classList.add("hidden");$("#e-stages").classList.add("hidden");
+      $$(".core-f").forEach(x=>x.classList.add("hidden"));
+      $("#e-why").classList.add("hidden");$("#e-learn").classList.add("hidden");
+    }else{
+      $("#e-text-label").textContent="Câu trả lời của mình";
+      $("#e-text").placeholder="Viết thoải mái, càng cụ thể càng tốt. Đừng viết cái mình 'nên' muốn — viết cái mình thật sự muốn.";
+      $("#e-save").textContent="Đặt xuống thế giới của mình";
+      $("#stage-label").classList.remove("hidden");$("#e-stages").classList.remove("hidden");
+      $$(".core-f").forEach(x=>x.classList.remove("hidden"));
+      $("#e-why").classList.remove("hidden");$("#e-learn").classList.remove("hidden");
+      setPhotoLimit(5);
+    }
+  }
+  $$(".mode").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+
+  function buildPool(){
+    promptPool=[];
+    state.realms.forEach(r=>openQuestions(r.id).forEach(q=>promptPool.push({rid:r.id,q})));
+    for(let i=promptPool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[promptPool[i],promptPool[j]]=[promptPool[j],promptPool[i]];}
+  }
+  function setQuestion(rid,q){
+    curQRealm=rid;curQ=q;
+    const r=state.realms.find(x=>x.id===rid);
+    $("#q-from").textContent=r?(r.icon+" "+r.name):"Câu hỏi của mình";
+    $("#q-text").textContent=q||"Hôm nay mình muốn viết về điều gì?";
+    if(rid)$("#e-realm").value=rid;
+  }
+  function nextQuestion(){
+    if(!promptPool.length)buildPool();
+    if(!promptPool.length){setQuestion(state.realms[0]?state.realms[0].id:"","Mình còn muốn thêm điều gì vào thế giới này?");return;}
+    const p=promptPool.pop();setQuestion(p.rid,p.q);
+  }
+  $("#q-next").addEventListener("click",nextQuestion);
+  $("#q-own").addEventListener("click",()=>{
+    const v=prompt("Câu hỏi mình muốn tự đặt ra:","");
+    if(v&&v.trim()){
+      const rid=$("#e-realm").value, r=state.realms.find(x=>x.id===rid);
+      if(r){r.extraQ=r.extraQ||[];if(!r.extraQ.includes(v.trim()))r.extraQ.push(v.trim());}
+      setQuestion(rid,v.trim());meters();scheduleSave();
+    }
+  });
+  $("#q-pick").addEventListener("click",()=>{$("#qm-realm").value=$("#e-realm").value;renderQModal();$("#q-modal").hidden=false;});
+  $("#qm-close").addEventListener("click",()=>{$("#q-modal").hidden=true;});
+  $("#q-modal").addEventListener("click",e=>{if(e.target.id==="q-modal")$("#q-modal").hidden=true;});
+  $("#qm-realm").addEventListener("change",renderQModal);
+  function renderQModal(){
+    const rid=$("#qm-realm").value, done=answeredSet(rid), list=$("#qm-list");
+    list.innerHTML="";
+    const qs=allQuestions(rid);
+    if(!qs.length){list.innerHTML='<p class="empty">Vùng đất này chưa có câu hỏi nào — dùng "Tự đặt câu hỏi" nhé.</p>';return;}
+    const mkBtn=q=>{
+      const b=document.createElement("button");b.type="button";
+      b.textContent=(done.has(q)?"✓ ":"")+q;
+      if(done.has(q))b.style.opacity=".55";
+      b.addEventListener("click",()=>{setMode("answer");setQuestion(rid,q);$("#q-modal").hidden=true;$("#e-text").focus();});
+      return b;
+    };
+    sectionsOf(rid).forEach(sec=>{
+      if(!sec[1].length)return;
+      const h=document.createElement("div");h.className="sec-head";
+      h.innerHTML=`${escHtml(sec[0])} <span></span>`;list.appendChild(h);
+      sec[1].forEach(q=>list.appendChild(mkBtn(q)));
+    });
+    const extra=(state.realms.find(x=>x.id===rid)||{}).extraQ||[];
+    if(extra.length){
+      const h=document.createElement("div");h.className="sec-head";
+      h.innerHTML=`Câu hỏi mình tự đặt <span></span>`;list.appendChild(h);
+      extra.forEach(q=>list.appendChild(mkBtn(q)));
+    }
+  }
+  function realmOptions(){
+    const html=state.realms.map(r=>`<option value="${r.id}">${escHtml(r.icon+" "+r.name)}</option>`).join("");
+    const b=$("#e-realm"),q=$("#qm-realm"),w=$("#wander-realm");
+    const pb=b.value,pq=q.value,pw=w.value;
+    b.innerHTML=html;q.innerHTML=html;w.innerHTML='<option value="all">Cả thế giới</option>'+html;
+    if(pb&&state.realms.some(r=>r.id===pb))b.value=pb;
+    if(pq&&state.realms.some(r=>r.id===pq))q.value=pq;
+    if(pw)w.value=pw;
+  }
+  $("#e-realm").addEventListener("change",()=>{
+    const rid=$("#e-realm").value;
+    if(mode==="like")setMode("like");
+    else if(curQRealm!==rid){const oq=openQuestions(rid);setQuestion(rid,oq.length?oq[0]:"");}
+  });
+  $("#e-stages").addEventListener("click",e=>{
+    const b=e.target.closest(".stagebtn");if(!b)return;
+    eDraft.stage=b.dataset.stage;
+    $$("#e-stages .stagebtn").forEach(x=>x.classList.toggle("on",x===b));
+  });
+  function refreshBtn(){$("#e-save").disabled=!$("#e-text").value.trim();}
+  $("#e-text").addEventListener("input",refreshBtn);
+
+  let repaintEntryPhotos=null,repaintLetterPhotos=null;
+  $("#e-save").addEventListener("click",async()=>{
+    const text=$("#e-text").value.trim();if(!text)return;
+    const id=uid(),rid=$("#e-realm").value;
+    state.entries.push({id,realmId:rid,kind:mode,
+      question:(mode==="answer"&&curQRealm===rid)?curQ:"",
+      stage:mode==="answer"?eDraft.stage:"",
+      text,feel:$("#e-feel").value.trim(),date:todayKey(),photoCount:eDraft.photos.length});
+    if(eDraft.photos.length)await setPhotos("lv-photos:"+id,eDraft.photos);
+    if(mode==="answer"){
+      const why=$("#e-why").value.trim(), learn=$("#e-learn").value.trim();
+      if(why)state.entries.push({id:uid(),realmId:rid,kind:"answer",parentId:id,deep:"why",
+        question:(deeperMeta("why")||{}).q||"",text:why,feel:"",stage:"",date:todayKey(),photoCount:0});
+      if(learn)state.entries.push({id:uid(),realmId:rid,kind:"answer",parentId:id,deep:"mean",
+        question:(deeperMeta("mean")||{}).q||"",text:learn,feel:"",stage:"",date:todayKey(),photoCount:0});
+    }
+    const r=state.realms.find(x=>x.id===rid);
+    $("#e-text").value="";$("#e-feel").value="";$("#e-why").value="";$("#e-learn").value="";
+    ["#e-text","#e-feel","#e-why","#e-learn"].forEach(k=>{$(k).style.height="auto";});
+    eDraft.photos=[];repaintEntryPhotos&&repaintEntryPhotos();refreshBtn();
+    if(mode==="answer"){buildPool();nextQuestion();
+      flag("🧱 "+(r?r.icon+" "+r.short:"Thế giới")+" vừa sáng lên thêm một chút");
+    }else{
+      const n=entriesOf(rid,"like").length;
+      setMode("like");
+      flag("💛 Điều thứ "+n+"/"+LIKE_TARGET+" của "+(r?r.short:"danh sách"));
+    }
+    renderMap();renderRealm();meters();scheduleSave();
+  });
+
+  // ---------- đào sâu & trạng thái ----------
+  let deepFor=null, deepKind=null;
+  function openDeep(eid,k){
+    const en=state.entries.find(x=>x.id===eid);const dm=deeperMeta(k);
+    if(!en||!dm)return;
+    deepFor=eid;deepKind=k;
+    const old=state.entries.find(x=>x.parentId===eid&&x.deep===k);
+    $("#dm-title").textContent="🌀 "+dm.label;
+    $("#dm-origin").textContent="Từ: "+(en.text.length>90?en.text.slice(0,90)+"…":en.text);
+    $("#dm-q").textContent=dm.q;
+    $("#dm-text").value=old?old.text:"";
+    $("#dm-text").style.height="auto";
+    $("#dm-save").disabled=!(old&&old.text);
+    $("#deep-modal").hidden=false;
+    setTimeout(()=>$("#dm-text").focus(),60);
+  }
+  $("#dm-cancel").addEventListener("click",()=>{$("#deep-modal").hidden=true;});
+  $("#deep-modal").addEventListener("click",e=>{if(e.target.id==="deep-modal")$("#deep-modal").hidden=true;});
+  $("#dm-text").addEventListener("input",()=>{$("#dm-save").disabled=!$("#dm-text").value.trim();});
+  $("#dm-save").addEventListener("click",()=>{
+    const t=$("#dm-text").value.trim();if(!t||!deepFor)return;
+    const parent=state.entries.find(x=>x.id===deepFor);if(!parent)return;
+    const old=state.entries.find(x=>x.parentId===deepFor&&x.deep===deepKind);
+    if(old){old.text=t;}
+    else state.entries.push({id:uid(),realmId:parent.realmId,kind:"answer",parentId:deepFor,deep:deepKind,
+      question:(deeperMeta(deepKind)||{}).q||"",text:t,feel:"",stage:"",date:todayKey(),photoCount:0});
+    $("#deep-modal").hidden=true;
+    renderRealm();renderMap();meters();scheduleSave();
+    flag("🌀 Đã đào thêm một tầng");
+  });
+  function cycleStage(en){
+    const order=["want","building","lived"];
+    const cur=order.indexOf(en.stage||"want");
+    const next=order[(cur+1)%3];
+    en.stage=next;
+    renderRealm();renderMap();meters();scheduleSave();
+    const sm=stageMeta(next);
+    flag(sm.icon+" "+sm.label);
+    if(next==="lived"){
+      setTimeout(()=>{
+        if(confirm("✨ Mình đã sống điều này rồi.\n\nGhi lại vài dòng về nó chứ? Đây là lúc thế giới tưởng tượng gặp thế giới thật."))
+          openLived(en.id);
+      },400);
+    }
+  }
+  function openLived(eid){
+    const en=state.entries.find(x=>x.id===eid);if(!en)return;
+    const answers=[];
+    for(const q of LIVED_Q){
+      const a=prompt(q,"");
+      if(a===null)break;
+      if(a.trim())answers.push(q+"\n→ "+a.trim());
+    }
+    if(!answers.length)return;
+    state.entries.push({id:uid(),realmId:en.realmId,kind:"answer",parentId:eid,deep:"lived",
+      question:"Sau khi đã sống điều này",text:answers.join("\n\n"),feel:"",stage:"",date:todayKey(),photoCount:0});
+    renderRealm();meters();scheduleSave();
+    flag("✨ Đã ghi lại — tưởng tượng gặp thực tế");
+  }
+
+  // ================= LOVES (100 điều mình thích) =================
+  function lovesOptions(){
+    const html=state.realms.map(r=>`<option value="${r.id}">${escHtml(r.icon+" "+r.name)}</option>`).join("");
+    const q=$("#loves-realm-quick"), m=$("#lvm-realm");
+    const pq=q.value, pm=m.value;
+    q.innerHTML=html; m.innerHTML=html;
+    if(pq&&state.realms.some(r=>r.id===pq))q.value=pq;
+    if(pm&&state.realms.some(r=>r.id===pm))m.value=pm;
+  }
+  function renderLoves(){
+    lovesOptions();
+    const grid=$("#loves-grid");grid.innerHTML="";
+    state.realms.forEach(r=>{
+      const likes=entriesOf(r.id,"like");
+      const pct=Math.min(100,Math.round(likes.length/LIKE_TARGET*100));
+      const last=likes.length?likes[likes.length-1].text:"";
+      const d=document.createElement("div");d.className="love-card";d.dataset.rid=r.id;
+      d.innerHTML=`<div class="lc-icon">${escHtml(r.icon)}</div>
+        <div class="lc-name">${escHtml(likeLabel(r.id))}</div>
+        <div class="lc-num">${likes.length} / ${LIKE_TARGET}</div>
+        <div class="lc-bar"><i style="width:${pct}%"></i></div>
+        <div class="lc-last">${last?"“"+escHtml(last.slice(0,110))+(last.length>110?"…":"")+"”":"Danh sách đang chờ điều đầu tiên."}</div>
+        ${(()=>{const ph=likes.reduce((n,x)=>n+(x.photoCount||0),0);return ph?`<div class="lc-num" style="margin-top:6px;font-weight:400;color:var(--muted)">📷 ${ph} ảnh</div>`:"";})()}`;
+      grid.appendChild(d);
+    });
+  }
+  $("#loves-grid").addEventListener("click",e=>{
+    const c=e.target.closest(".love-card");if(!c)return;
+    curLoveRealm=c.dataset.rid;showLoveDetail();
+  });
+  function showLoveDetail(){
+    $("#loves-grid").classList.add("hidden");
+    $$("#loves .btn,#loves select,#loves .lede").forEach(x=>x.style.display="none");
+    $("#loves-detail").classList.remove("hidden");
+    renderLoveDetail();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  $("#loves-back").addEventListener("click",()=>{
+    curLoveRealm=null;
+    $("#loves-detail").classList.add("hidden");
+    $("#loves-grid").classList.remove("hidden");
+    $$("#loves .btn,#loves select,#loves .lede").forEach(x=>x.style.display="");
+    renderLoves();
+  });
+  function renderLoveDetail(){
+    if(!curLoveRealm)return;
+    const r=state.realms.find(x=>x.id===curLoveRealm);
+    if(!r){curLoveRealm=null;return;}
+    const likes=entriesOf(curLoveRealm,"like");
+    const pct=Math.min(100,Math.round(likes.length/LIKE_TARGET*100));
+    $("#loves-head").innerHTML=`<div style="display:flex;align-items:center;gap:14px">
+      <div style="flex:0 0 auto;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+        background:conic-gradient(#c2705a ${pct}%,#f2ded0 0)">
+        <span style="width:46px;height:46px;border-radius:50%;background:var(--paper);display:grid;place-items:center;font-size:1.35rem">${escHtml(r.icon)}</span></div>
+      <div style="flex:1"><h3 style="margin:0">${escHtml(likeLabel(curLoveRealm))}</h3>
+      <p class="sub" style="margin:2px 0 0">${likes.length} / ${LIKE_TARGET} điều · ${pct}% đầy</p></div>
+      <button class="btn" id="lvd-add">💛 Thêm điều mới</button></div>`;
+    $("#lvd-add").addEventListener("click",()=>openLoveModal(curLoveRealm));
+    const list=$("#loves-list");list.innerHTML="";
+    if(!likes.length){list.innerHTML='<p class="empty">Danh sách này còn trống — bắt đầu bằng một điều nhỏ nhất cũng được 💛</p>';return;}
+    likes.slice().reverse().forEach((e,i)=>{
+      const el=document.createElement("div");el.className="entry";el.dataset.eid=e.id;el.dataset.kind="like";
+      el.innerHTML=`<div class="e-n">#${likes.length-i}</div>
+        <p class="e-text">${escHtml(e.text)}</p>
+        <div class="e-meta"><span>${fmtShort(e.date)}</span>${e.feel?"<span>💗 có chuyện</span>":""}${e.photoCount?"<span>📷 "+e.photoCount+"</span>":""}</div>
+        <div class="e-body">
+          ${e.feel?`<div class="e-feel"><b>Câu chuyện / cảm giác</b>${escHtml(e.feel)}</div>`:""}
+          <div class="gallery" data-gal="${e.id}"></div>
+          <div class="e-tools">
+            <button class="ghost-btn" data-act="edit" data-eid="${e.id}">✍️ Sửa</button>
+            <button class="ghost-btn" data-act="feel" data-eid="${e.id}">💗 Sửa chuyện</button>
+            <button class="ghost-btn" data-act="photo" data-eid="${e.id}">📷 Thêm ảnh</button>
+            <button class="ghost-btn" data-act="del" data-eid="${e.id}">🗑️ Xóa</button>
+          </div>
+        </div>`;
+      list.appendChild(el);
+    });
+  }
+  $("#loves-list").addEventListener("click",async e=>{
+    const tool=e.target.closest("[data-act]");
+    if(tool){
+      e.stopPropagation();
+      const en=state.entries.find(x=>x.id===tool.dataset.eid);if(!en)return;
+      const act=tool.dataset.act;
+      if(act==="del"){if(!confirm("Xóa điều này?"))return;
+        state.entries=state.entries.filter(x=>x.id!==en.id);
+        try{await window.storage.delete("lv-photos:"+en.id);}catch(err){}
+        renderLoveDetail();renderLoves();renderMap();meters();scheduleSave();
+      }else if(act==="edit"){const v=prompt("Nội dung:",en.text);
+        if(v!==null&&v.trim()){en.text=v.trim();renderLoveDetail();renderLoves();meters();scheduleSave();}
+      }else if(act==="feel"){const v=prompt("Câu chuyện kèm theo:",en.feel||"");
+        if(v!==null){en.feel=v.trim();renderLoveDetail();meters();scheduleSave();}
+      }else if(act==="photo"){
+        attachMorePhotos("lv-photos:"+en.id,3,n=>{en.photoCount=n;renderLoveDetail();renderLoves();scheduleSave();});
+      }
+      return;
+    }
+    const box=e.target.closest(".entry");
+    if(box&&!e.target.closest(".gallery")){
+      const was=box.classList.contains("open");
+      box.classList.toggle("open");
+      if(!was){const g=box.querySelector("[data-gal]");
+        if(g&&!g.dataset.loaded){g.dataset.loaded="1";paintGallery(g,"lv-photos:"+g.dataset.gal);}}
+    }
+  });
+
+  // quick love modal — thêm nhanh không cần rời tab
+  function openLoveModal(rid){
+    if(rid)$("#lvm-realm").value=rid;
+    const r=state.realms.find(x=>x.id===$("#lvm-realm").value);
+    $("#lvm-title").textContent="💛 "+(r?likeLabel(r.id):"Một điều mình thích");
+    const n=entriesOf($("#lvm-realm").value,"like").length+1;
+    $("#lvm-sub").textContent="Điều thứ "+n+" — viết nhanh, không cần dài.";
+    $("#lvm-text").value="";$("#lvm-feel").value="";
+    $("#lvm-text").style.height="auto";$("#lvm-feel").style.height="auto";
+    lvDraft.photos=[];repaintLovePhotos&&repaintLovePhotos();
+    $("#lvm-save").disabled=true;
+    $("#love-modal").hidden=false;setTimeout(()=>$("#lvm-text").focus(),50);
+  }
+  $("#loves-quick").addEventListener("click",()=>openLoveModal($("#loves-realm-quick").value));
+  $("#lvm-cancel").addEventListener("click",()=>{$("#love-modal").hidden=true;});
+  $("#love-modal").addEventListener("click",e=>{if(e.target.id==="love-modal")$("#love-modal").hidden=true;});
+  $("#lvm-text").addEventListener("input",()=>{$("#lvm-save").disabled=!$("#lvm-text").value.trim();});
+  $("#lvm-realm").addEventListener("change",()=>{
+    const r=state.realms.find(x=>x.id===$("#lvm-realm").value);
+    $("#lvm-title").textContent="💛 "+(r?likeLabel(r.id):"Một điều mình thích");
+    const n=entriesOf($("#lvm-realm").value,"like").length+1;
+    $("#lvm-sub").textContent="Điều thứ "+n+" — viết nhanh, không cần dài.";
+  });
+  $("#lvm-save").addEventListener("click",async()=>{
+    const text=$("#lvm-text").value.trim();if(!text)return;
+    const id=uid(),rid=$("#lvm-realm").value;
+    state.entries.push({id,realmId:rid,kind:"like",question:"",text,
+      feel:$("#lvm-feel").value.trim(),date:todayKey(),photoCount:lvDraft.photos.length});
+    if(lvDraft.photos.length)await setPhotos("lv-photos:"+id,lvDraft.photos);
+    lvDraft.photos=[];repaintLovePhotos&&repaintLovePhotos();
+    const r=state.realms.find(x=>x.id===rid);
+    const n=entriesOf(rid,"like").length;
+    $("#love-modal").hidden=true;
+    renderLoves();renderMap();meters();
+    if(curLoveRealm===rid)renderLoveDetail();
+    if(curRealm===rid)renderRealm();
+    scheduleSave();
+    flag("💛 Điều thứ "+n+"/"+LIKE_TARGET+" của "+(r?r.short:"danh sách"));
+  });
+
+  // ================= VISION BOARD GHÉP TỪ CÂU HỎI =================
+  const VB_Q=[
+    {s:"morning",icon:"☀️",name:"Buổi sáng & nhịp một ngày",short:"Buổi sáng",items:[
+      {id:"m1",q:"7 giờ sáng của mình bắt đầu ở đâu — mở mắt ra, thứ đầu tiên mình nhìn thấy là gì?",
+       f:"Lúc đó trong người mình thế nào: còn nặng hay đã nhẹ, vội hay thong thả?"},
+      {id:"m2",q:"Ly đầu tiên trong ngày của mình là gì, mình uống nó ở đâu, nhìn ra cái gì?",
+       f:"Khoảnh khắc đó cho mình cảm giác gì — một kiểu bình yên nào?"},
+      {id:"m3",q:"Mình ra khỏi nhà lúc mấy giờ, mặc gì, mang theo gì, đi bằng cách nào?",
+       f:"Khi bước ra cửa, mình thấy mình là kiểu người như thế nào?"},
+      {id:"m4",q:"Giữa buổi sáng, mình có một khoảng 20 phút trống. Mình dùng nó làm gì?",
+       f:"Sau 20 phút đó mình thấy đầy lên hay cạn đi?"},
+      {id:"m5",q:"Bữa trưa của mình diễn ra thế nào — ăn gì, ở đâu, một mình hay cùng ai?",
+       f:"Mình muốn bữa trưa cho mình cảm giác gì: nghỉ ngơi thật sự, hay chỉ là nạp cho xong?"}
+    ]},
+    {s:"home",icon:"🏡",name:"Không gian mình sống",short:"Ngôi nhà",items:[
+      {id:"h1",q:"Mở cửa bước vào nhà, thứ đầu tiên đập vào mắt mình là gì — ánh sáng, màu gì, đồ gì?",
+       f:"Ngôi nhà đó làm vai mình chùng xuống hay vẫn căng?"},
+      {id:"h2",q:"Góc nào trong nhà là của riêng mình? Trong góc đó có những gì?",
+       f:"Khi ngồi vào góc đó, mình thành phiên bản nào của mình?"},
+      {id:"h3",q:"Căn bếp của mình trông thế nào — mặt bàn có gì, trên kệ có gì, mùi gì hay quẩn quanh?",
+       f:"Mình muốn căn bếp là nơi náo nhiệt hay nơi yên?"},
+      {id:"h4",q:"Cửa sổ phòng ngủ mình nhìn ra cái gì? Buổi sáng ánh sáng vào từ hướng nào?",
+       f:"Nhìn ra ngoài cửa sổ đó, điều gì trong mình dịu lại?"},
+      {id:"h5",q:"Trên tường nhà mình treo gì? Tranh, ảnh, chữ — cụ thể là cái gì?",
+       f:"Mỗi lần đi ngang qua và nhìn thấy, nó nhắc mình điều gì?"},
+      {id:"h6",q:"Nhà mình có cây không, loại nào, đặt ở đâu? Có thú cưng không?",
+       f:"Việc chăm chúng cho mình thứ cảm giác gì mà công việc không cho được?"}
+    ]},
+    {s:"love",icon:"💍",name:"Tình yêu & người bên cạnh",short:"Tình yêu",items:[
+      {id:"l1",q:"Tối thứ Ba, cả hai đều mệt. Hai người đang làm gì, ở phòng nào, nói chuyện gì?",
+       f:"Kiểu mệt chung đó dễ chịu hay nặng nề — mình muốn nó như thế nào?"},
+      {id:"l2",q:"Người ấy làm gì khi thấy mình buồn mà mình chưa nói ra?",
+       f:"Điều gì ở hành động đó khiến mình thấy an toàn?"},
+      {id:"l3",q:"Sáng thứ Bảy của hai đứa — kể từ lúc ai mở mắt trước, rồi chuyện gì xảy ra?",
+       f:"Mình muốn buổi sáng ấy mang màu gì: lười biếng, tinh nghịch, hay rộn ràng?"},
+      {id:"l4",q:"Hai người chạm vào nhau như thế nào trong một ngày bình thường — không phải lúc đặc biệt?",
+       f:"Cái chạm đó nói với cơ thể mình điều gì?"},
+      {id:"l5",q:"Một chuyến đi của hai đứa: đi đâu, ai lái, trong xe bật gì, dừng lại ở đâu?",
+       f:"Trên đường về, trong lòng mình còn đọng lại điều gì?"},
+      {id:"l6",q:"Khi mình kể về một ngày tệ, người ấy phản ứng ra sao — hỏi gì, nói gì, làm gì?",
+       f:"Sau khi kể xong, mình thấy nhẹ đi theo cách nào?"}
+    ]},
+    {s:"people",icon:"🤝",name:"Người quanh mình",short:"Quanh mình",items:[
+      {id:"p1",q:"Một buổi tối tụ tập lý tưởng: ở nhà ai, mấy người, ăn gì, chơi gì, kéo dài tới mấy giờ?",
+       f:"Lúc mọi người về hết, mình ngồi lại và thấy gì trong lòng?"},
+      {id:"p2",q:"Ai là người mình gọi đầu tiên khi có tin vui? Mình tưởng tượng cuộc gọi đó diễn ra thế nào?",
+       f:"Được chia sẻ niềm vui với đúng người cho mình cảm giác gì?"},
+      {id:"p3",q:"Mình muốn gặp thêm kiểu người nào trong đời — tả một người cụ thể mình chưa gặp?",
+       f:"Ở cạnh kiểu người đó, phần nào trong mình sẽ được đánh thức?"},
+      {id:"p4",q:"Một bữa cơm với bố mẹ trong thế giới của mình: ở đâu, có món gì, nói chuyện gì?",
+       f:"Điều gì trong bữa cơm đó làm mình thấy đủ đầy?"},
+      {id:"p5",q:"Mình muốn bạn bè nói gì về mình khi mình không có mặt?",
+       f:"Nghe được câu đó, điều gì trong mình được xác nhận?"}
+    ]},
+    {s:"work",icon:"💼",name:"Công việc mình làm",short:"Công việc",items:[
+      {id:"w1",q:"Thứ Tư trong cuộc sống làm việc lý tưởng — kể cả ngày, từ lúc mở máy đến lúc đóng máy.",
+       f:"Cuối ngày hôm đó mình mệt theo kiểu nào: mệt hài lòng hay mệt rỗng?"},
+      {id:"w2",q:"Không gian mình làm việc trông ra sao — bàn, ánh sáng, tiếng động, người xung quanh?",
+       f:"Ngồi vào chỗ đó, mình thấy mình đang ở đúng chỗ theo nghĩa nào?"},
+      {id:"w3",q:"Việc gì trong công việc làm mình quên mất thời gian? Tả một lần cụ thể.",
+       f:"Lúc đang chìm trong nó, trong đầu mình yên hay rộn?"},
+      {id:"w4",q:"Công việc của mình tạo ra thay đổi gì, cho ai? Hình dung một người cụ thể được lợi từ nó.",
+       f:"Biết điều đó, mình thấy công việc mình có trọng lượng như thế nào?"},
+      {id:"w5",q:"Mình tắt máy lúc mấy giờ, và điều đầu tiên mình làm sau đó là gì?",
+       f:"Khoảnh khắc chuyển từ 'đang làm' sang 'xong rồi' cho mình cảm giác gì?"}
+    ]},
+    {s:"travel",icon:"✈️",name:"Những nơi mình đến",short:"Đi xa",items:[
+      {id:"t1",q:"7 giờ 12 phút sáng ngày thứ hai của chuyến đi — mình đang đứng ở đâu, nhìn thấy gì?",
+       f:"Không khí chỗ đó chạm vào da mình thế nào, mùi gì, tiếng gì?"},
+      {id:"t2",q:"Bữa ăn đáng nhớ nhất của chuyến đi: quán thế nào, món gì, ngồi cạnh ai?",
+       f:"Ăn xong, điều gì khiến mình muốn nhớ bữa đó mãi?"},
+      {id:"t3",q:"Một chuyến đi mình muốn đi MỘT MÌNH — đi đâu, làm gì ở đó?",
+       f:"Ở một mình nơi xa lạ, mình sợ điều gì và mong điều gì?"},
+      {id:"t4",q:"Thành phố nào mình muốn sống thử vài tháng? Một ngày bình thường ở đó của mình ra sao?",
+       f:"Sống ở đó, mình sẽ trở thành phiên bản nào của chính mình?"},
+      {id:"t5",q:"Mình mang gì về từ mỗi chuyến đi — ngoài đồ vật ra?",
+       f:"Về tới nhà, điều gì trong mình đã khác đi?"},
+      {id:"t6",q:"Nơi nào mình muốn quay lại nhiều lần trong đời? Vì sao lại là nơi đó?",
+       f:"Mỗi lần quay lại, nó trả cho mình thứ gì?"}
+    ]},
+    {s:"body",icon:"🧘",name:"Cơ thể & năng lượng",short:"Cơ thể",items:[
+      {id:"b1",q:"Một cơ thể khỏe mạnh — với mình nó làm được những việc cụ thể gì trong ngày?",
+       f:"Đi lên cầu thang mà không hụt hơi cho mình cảm giác gì về chính mình?"},
+      {id:"b2",q:"Mình vận động theo cách nào mà thấy vui chứ không phải phải cố? Tả buổi tập đó.",
+       f:"Sau khi xong, cơ thể mình nói gì với mình?"},
+      {id:"b3",q:"Mình ngủ dậy với cảm giác gì? Giấc ngủ lý tưởng của mình bắt đầu và kết thúc lúc nào?",
+       f:"Một đêm ngủ ngon thay đổi cả ngày hôm sau của mình như thế nào?"},
+      {id:"b4",q:"Mình nói chuyện với cơ thể mình bằng giọng điệu nào — trong gương, mình nghĩ gì?",
+       f:"Mình muốn thay giọng điệu đó thành giọng nào?"}
+    ]},
+    {s:"style",icon:"👗",name:"Dáng vẻ & phong cách",short:"Phong cách",items:[
+      {id:"s1",q:"Bộ đồ mình mặc trong một ngày thường — màu gì, chất liệu gì, kiểu dáng ra sao?",
+       f:"Mặc nó lên, mình đứng thẳng hơn hay co lại?"},
+      {id:"s2",q:"Tủ đồ của mình trong thế giới này có gì — ba món mình mặc đi mặc lại là gì?",
+       f:"Ba món đó nói gì về con người mình?"},
+      {id:"s3",q:"Mình muốn người khác mô tả phong cách của mình bằng ba từ nào?",
+       f:"Được mô tả như vậy, điều gì trong mình được nhìn thấy đúng?"},
+      {id:"s4",q:"Một dịp đặc biệt: mình xuất hiện như thế nào, bước vào phòng ra sao?",
+       f:"Khoảnh khắc mọi người quay lại nhìn, mình cảm thấy gì?"}
+    ]},
+    {s:"joy",icon:"🎨",name:"Niềm vui & sáng tạo",short:"Niềm vui",items:[
+      {id:"j1",q:"Mình làm gì chỉ vì vui, không vì tiền, không vì ai nhìn thấy?",
+       f:"Trong lúc làm, thời gian trôi kiểu gì?"},
+      {id:"j2",q:"Thứ gì mình muốn tự tay tạo ra trong đời này? Tả nó thật cụ thể.",
+       f:"Cầm thành phẩm trên tay lần đầu, mình thấy gì?"},
+      {id:"j3",q:"Một buổi chiều rảnh hoàn hảo của mình diễn ra như thế nào, từ đầu đến cuối?",
+       f:"Buổi chiều đó nạp lại cho mình thứ gì mà ngày thường rút đi?"},
+      {id:"j4",q:"Hồi bé mình mê cái gì — trước khi bắt đầu quan tâm mình có giỏi nó hay không?",
+       f:"Nghĩ lại chuyện đó bây giờ, trong lòng mình dâng lên cảm giác gì?"},
+      {id:"j5",q:"Kỹ năng nào mình muốn học chỉ vì thấy nó đẹp, không để dùng vào việc gì?",
+       f:"Tưởng tượng mình làm được nó thành thạo — mình thấy mình thế nào?"}
+    ]},
+    {s:"night",icon:"🌙",name:"Buổi tối & sự yên",short:"Buổi tối",items:[
+      {id:"n1",q:"Buổi tối trong nhà mình diễn ra thế nào — đèn gì sáng, có nhạc không, mình làm gì?",
+       f:"Khoảng thời gian đó cho mình cảm giác đang sống hay đang chờ hết ngày?"},
+      {id:"n2",q:"Trước khi ngủ, việc cuối cùng mình làm là gì?",
+       f:"Ý nghĩ cuối cùng trong đầu mình trước khi thiếp đi là gì?"},
+      {id:"n3",q:"Một tối cuối tuần mình ở nhà một mình — mình làm gì với buổi tối đó?",
+       f:"Ở một mình, mình thấy cô đơn hay thấy được trả lại chính mình?"},
+      {id:"n4",q:"Điều nhỏ nào lặp lại mỗi tối khiến mình thấy đời dễ chịu?",
+       f:"Nếu mất đi thói quen nhỏ đó, mình sẽ nhớ điều gì nhất?"}
+    ]}
+  ];
+  const VB_COLORS=[["#6b3f6e","#a0628f"],["#8a4a52","#c27a6a"],["#3f5f6b","#6f9ba3"],["#6d5a33","#b89755"],
+    ["#4a5a3a","#7f9a62"],["#5b4470","#8f73a8"],["#7a4a3a","#b4785a"],["#3e4f6b","#74879f"]];
+  const vbMeta=qid=>{
+    for(const sec of VB_Q){const it=sec.items.find(x=>x.id===qid);if(it)return {sec,it};}
+    const custom=(state.vbCustom||[]).find(x=>x.id===qid);
+    if(custom)return {sec:{icon:"✨",name:"Câu hỏi của riêng mình"},it:custom};
+    return null;
+  };
+  function vbAll(){
+    const out=[];
+    VB_Q.forEach(sec=>sec.items.forEach(it=>out.push({sec,it})));
+    (state.vbCustom||[]).forEach(it=>out.push({sec:{s:"own",icon:"✨",name:"Câu hỏi của riêng mình"},it}));
+    return out;
+  }
+  function vbCards(){return state.vbCards||(state.vbCards=[]);}
+  function vbCardOf(qid){return vbCards().find(c=>c.qid===qid);}
+
+  let vbView="board", vbFilter="all", vbEditing=null;
+  const vbDraft={photos:[]};
+  let repaintVbPhotos=null;
+
+  $$(".vb-nav button").forEach(b=>b.addEventListener("click",()=>{
+    vbView=b.dataset.vv;
+    $$(".vb-nav button").forEach(x=>x.classList.toggle("on",x===b));
+    $("#vv-board").classList.toggle("hidden",vbView!=="board");
+    $("#vv-ask").classList.toggle("hidden",vbView!=="ask");
+    $("#vv-year").classList.toggle("hidden",vbView!=="year");
+    renderVision();
+  }));
+
+  function renderVbStats(){
+    const n=vbCards().length, tot=vbAll().length;
+    const pct=tot?Math.round(n/tot*100):0;
+    const withPh=vbCards().filter(c=>c.photoCount).length;
+    $("#vb-n").textContent=n;$("#vb-n2").textContent=n;
+    $("#vb-bar").style.width=pct+"%";$("#vb-bar2").style.width=pct+"%";
+    $("#vb-sub").textContent=n
+      ? withPh+" mảnh có ảnh · "+(n-withPh)+" mảnh là câu trích · còn "+(tot-n)+" câu đang chờ mình"
+      : "Mỗi câu trả lời là một mảnh. Có ảnh thì thành ảnh, không ảnh thì thành một câu trích.";
+  }
+  function renderVbChips(){
+    const box=$("#vb-chips");
+    const used=new Set(vbCards().map(c=>(vbMeta(c.qid)||{}).sec&&vbMeta(c.qid).sec.s).filter(Boolean));
+    let html=`<button data-f="all" class="${vbFilter==="all"?"on":""}">Tất cả</button>`;
+    html+=`<button data-f="photo" class="${vbFilter==="photo"?"on":""}">📷 Chỉ ảnh</button>`;
+    VB_Q.forEach(sec=>{
+      if(!used.has(sec.s))return;
+      html+=`<button data-f="${sec.s}" class="${vbFilter===sec.s?"on":""}">${sec.icon} ${escHtml(sec.short||sec.name)}</button>`;
+    });
+    box.innerHTML=html;
+  }
+  $("#vb-chips").addEventListener("click",e=>{
+    const b=e.target.closest("[data-f]");if(!b)return;
+    vbFilter=b.dataset.f;renderVbChips();renderVbMosaic();
+  });
+
+  async function renderVbMosaic(){
+    const box=$("#vb-mosaic");
+    let cards=vbCards().slice().reverse();
+    if(vbFilter==="photo")cards=cards.filter(c=>c.photoCount);
+    else if(vbFilter!=="all")cards=cards.filter(c=>{const m=vbMeta(c.qid);return m&&m.sec.s===vbFilter;});
+    if(!cards.length){
+      box.innerHTML=`<div class="vb-empty" style="column-span:all">
+        <span class="ve-i">🧵</span>
+        <p>${vbCards().length?"Không có mảnh nào ở nhóm này.":"Bảng của mình còn trống.<br>Trả lời một câu hỏi là có mảnh đầu tiên."}</p>
+        ${vbCards().length?"":'<button class="btn" id="vb-go">✍️ Bắt đầu trả lời</button>'}</div>`;
+      const go=$("#vb-go");
+      if(go)go.addEventListener("click",()=>$$(".vb-nav button").find(b=>b.dataset.vv==="ask").click());
+      return;
+    }
+    box.innerHTML="";
+    cards.forEach((c,i)=>{
+      const m=vbMeta(c.qid);
+      const label=m?(m.sec.icon+" "+(m.sec.short||m.sec.name)):"✨";
+      const el=document.createElement("div");
+      el.className="vb-tile"+(c.photoCount?"":" quote");
+      el.dataset.cid=c.id;
+      if(c.photoCount){
+        el.innerHTML=`<div class="vt-ph" style="min-height:120px;background:#efe3d6"></div>
+          <div class="vt-shade"><div class="vt-q">${escHtml(label)}</div>
+          <div class="vt-txt">${escHtml(c.text)}</div></div>
+          ${c.photoCount>1?`<span class="vt-more">+${c.photoCount-1}</span>`:""}`;
+      }else{
+        const col=VB_COLORS[i%VB_COLORS.length];
+        el.style.background="linear-gradient(150deg,"+col[0]+","+col[1]+")";
+        el.innerHTML=`<div class="vt-q">${escHtml(label)}</div>
+          <div class="vt-txt">${escHtml(c.text)}</div>
+          ${c.feel?`<div class="vt-feel">${escHtml(c.feel)}</div>`:""}`;
+      }
+      box.appendChild(el);
+    });
+    for(const c of cards){
+      if(!c.photoCount)continue;
+      const el=box.querySelector('[data-cid="'+c.id+'"]');if(!el)continue;
+      const arr=await getPhotos("lv-vb:"+c.id);
+      if(!arr.length)continue;
+      const slot=el.querySelector(".vt-ph");
+      const im=document.createElement("img");im.src=arr[0];im.loading="lazy";im.alt=c.text.slice(0,60);
+      if(slot)slot.replaceWith(im);
+    }
+  }
+  $("#vb-mosaic").addEventListener("click",e=>{
+    const t=e.target.closest(".vb-tile");if(!t)return;
+    const c=vbCards().find(x=>x.id===t.dataset.cid);
+    if(c)openVb(c.qid);
+  });
+
+  function renderVbQlist(){
+    const box=$("#vb-qlist");box.innerHTML="";
+    const groups=VB_Q.concat((state.vbCustom||[]).length
+      ? [{s:"own",icon:"✨",name:"Câu hỏi của riêng mình",items:state.vbCustom}] : []);
+    groups.forEach(sec=>{
+      const done=sec.items.filter(it=>vbCardOf(it.id)).length;
+      const h=document.createElement("div");h.className="vb-sec";
+      h.innerHTML=`<span class="vs-ic">${sec.icon}</span><h3>${escHtml(sec.name)}</h3>
+        <span class="vs-c">${done}/${sec.items.length}</span>`;
+      box.appendChild(h);
+      sec.items.forEach(it=>{
+        const c=vbCardOf(it.id);
+        const d=document.createElement("div");
+        d.className="vb-q"+(c?" done":"");d.dataset.qid=it.id;
+        d.innerHTML=`<span class="vq-i">${c?"✓":""}</span>
+          <div class="vq-t"><div class="vq-q"></div>
+          ${c?`<div class="vq-a"></div>`:""}
+          ${c&&c.photoCount?`<div class="vq-ph">📷 ${c.photoCount} ảnh trên bảng</div>`:""}</div>`;
+        d.querySelector(".vq-q").textContent=it.q;
+        if(c)d.querySelector(".vq-a").textContent=c.text;
+        box.appendChild(d);
+      });
+    });
+  }
+  $("#vb-qlist").addEventListener("click",e=>{
+    const d=e.target.closest("[data-qid]");if(!d)return;
+    openVb(d.dataset.qid);
+  });
+  $("#vb-rand").addEventListener("click",()=>{
+    const open=vbAll().filter(x=>!vbCardOf(x.it.id));
+    const pool=open.length?open:vbAll();
+    if(!pool.length)return;
+    openVb(pool[Math.floor(Math.random()*pool.length)].it.id);
+  });
+  $("#vb-own").addEventListener("click",()=>{
+    const q=prompt("Câu hỏi mình muốn tự đặt cho bảng tầm nhìn:","");
+    if(!q||!q.trim())return;
+    state.vbCustom=state.vbCustom||[];
+    const it={id:"own-"+uid(),q:q.trim(),f:"Và điều đó cho mình cảm giác gì?"};
+    state.vbCustom.push(it);
+    scheduleSave();renderVision();openVb(it.id);
+  });
+
+  function openVb(qid){
+    const m=vbMeta(qid);if(!m)return;
+    vbEditing=qid;
+    const c=vbCardOf(qid);
+    $("#vbm-sec").textContent=m.sec.icon+" "+m.sec.name;
+    $("#vbm-q").textContent=m.it.q;
+    $("#vbm-flabel").textContent=m.it.f||"Và mình cảm thấy thế nào?";
+    $("#vbm-feel").placeholder=m.it.f||"Tả bằng giác quan: trong người mình thế nào?";
+    $("#vbm-text").value=c?c.text:"";
+    $("#vbm-feel").value=c?(c.feel||""):"";
+    $("#vbm-text").style.height="auto";$("#vbm-feel").style.height="auto";
+    $("#vbm-del").style.display=c?"":"none";
+    $("#vbm-save").disabled=!(c&&c.text);
+    $("#vbm-save").textContent=c?"Lưu thay đổi":"Ghép vào bảng";
+    vbDraft.photos=[];
+    if(c&&c.photoCount)getPhotos("lv-vb:"+c.id).then(a=>{vbDraft.photos=a.slice(0,3);repaintVbPhotos&&repaintVbPhotos();});
+    else repaintVbPhotos&&repaintVbPhotos();
+    $("#vb-modal").hidden=false;
+    setTimeout(()=>$("#vbm-text").focus(),60);
+  }
+  $("#vbm-cancel").addEventListener("click",()=>{$("#vb-modal").hidden=true;vbEditing=null;});
+  $("#vb-modal").addEventListener("click",e=>{if(e.target.id==="vb-modal"){$("#vb-modal").hidden=true;vbEditing=null;}});
+  $("#vbm-text").addEventListener("input",()=>{$("#vbm-save").disabled=!$("#vbm-text").value.trim();});
+  $("#vbm-skip").addEventListener("click",()=>{
+    const open=vbAll().filter(x=>!vbCardOf(x.it.id)&&x.it.id!==vbEditing);
+    const pool=open.length?open:vbAll().filter(x=>x.it.id!==vbEditing);
+    if(!pool.length)return;
+    openVb(pool[Math.floor(Math.random()*pool.length)].it.id);
+  });
+  $("#vbm-del").addEventListener("click",async()=>{
+    const c=vbCardOf(vbEditing);if(!c)return;
+    if(!confirm("Gỡ mảnh này khỏi bảng?"))return;
+    state.vbCards=vbCards().filter(x=>x.id!==c.id);
+    try{await window.storage.delete("lv-vb:"+c.id);}catch(e){}
+    $("#vb-modal").hidden=true;vbEditing=null;
+    renderVision();meters();scheduleSave();
+  });
+  $("#vbm-save").addEventListener("click",async()=>{
+    const text=$("#vbm-text").value.trim();if(!text||!vbEditing)return;
+    let c=vbCardOf(vbEditing);
+    const isNew=!c;
+    if(!c){c={id:uid(),qid:vbEditing,date:todayKey()};vbCards().push(c);}
+    c.text=text;c.feel=$("#vbm-feel").value.trim();c.photoCount=vbDraft.photos.length;
+    await setPhotos("lv-vb:"+c.id,vbDraft.photos);
+    $("#vb-modal").hidden=true;vbEditing=null;
+    renderVision();meters();scheduleSave();
+    if(isNew)flag("🧵 Mảnh thứ "+vbCards().length+" đã ghép vào bảng");
+    else flag("Đã lưu ✓");
+  });
+
+  // ================= VISION BOARD =================
+  const thisYear=()=>String(new Date().getFullYear());
+  let vYear=thisYear();
+  function visionOf(y){
+    state.vision=state.vision||{};
+    if(!state.vision[y])state.vision[y]={boardCount:0,items:[]};
+    return state.vision[y];
+  }
+  function visionYears(){
+    state.vision=state.vision||{};
+    const ys=new Set(Object.keys(state.vision));
+    ys.add(thisYear());
+    return [...ys].sort().reverse();
+  }
+  function renderYearBar(){
+    const sel=$("#v-year");
+    sel.innerHTML=visionYears().map(y=>`<option value="${y}">Năm ${y}</option>`).join("");
+    if(!visionYears().includes(vYear))vYear=thisYear();
+    sel.value=vYear;
+    $("#v-y1").textContent=vYear;$("#v-y2").textContent=vYear;
+  }
+  $("#v-year").addEventListener("change",()=>{vYear=$("#v-year").value;renderVision();});
+  $("#v-addyear").addEventListener("click",()=>{
+    const y=prompt("Thêm năm nào? (ví dụ 2027)",String(+thisYear()+1));
+    if(!y)return;
+    const yy=String(y).trim();
+    if(!/^\d{4}$/.test(yy)){alert("Nhập đúng 4 chữ số năm nhé.");return;}
+    visionOf(yy);vYear=yy;renderVision();scheduleSave();
+  });
+
+  async function renderBoard(){
+    const v=visionOf(vYear), box=$("#v-board");
+    const key="lv-board:"+vYear;
+    const arr=v.boardCount?await getPhotos(key):[];
+    if(!arr.length){
+      box.innerHTML=`<div class="b-empty">
+        <span class="bi">🖼️</span>
+        <p>Bảng tầm nhìn ${vYear} chưa có ảnh.<br>Dán lên đây tấm bảng của những điều mình muốn năm nay.</p>
+        <button class="btn-gold" id="v-upload">📷 Tải ảnh vision board lên</button></div>`;
+      $("#v-upload").addEventListener("click",()=>pickBoard());
+      $("#v-cap").textContent="";
+      return;
+    }
+    box.innerHTML=arr.map((src,i)=>`<img src="${src}" alt="Vision board ${vYear}" data-lb="${i}">`).join("")+
+      `<div class="b-tools">
+        <button id="v-change">Đổi ảnh</button>
+        <button id="v-remove">Gỡ xuống</button>
+      </div>`;
+    box.querySelectorAll("[data-lb]").forEach(im=>im.addEventListener("click",()=>openLightbox(im.src)));
+    $("#v-change").addEventListener("click",e=>{e.stopPropagation();pickBoard();});
+    $("#v-remove").addEventListener("click",async e=>{
+      e.stopPropagation();
+      if(!confirm("Gỡ bảng tầm nhìn "+vYear+" xuống?"))return;
+      await setPhotos(key,[]);v.boardCount=0;renderVision();scheduleSave();
+    });
+    $("#v-cap").textContent="Đây là thế giới mình đã hình dung cho năm "+vYear+" · chạm vào ảnh để phóng to";
+  }
+  function pickBoard(){
+    const input=document.createElement("input");input.type="file";input.accept="image/*";input.multiple=true;
+    input.addEventListener("change",async e=>{
+      const files=[...e.target.files].slice(0,3);
+      const out=[];
+      for(const f of files){try{out.push(await compressBig(f));}catch(err){}}
+      if(!out.length){alert("Không đọc được ảnh. Thử ảnh khác nhé.");return;}
+      await setPhotos("lv-board:"+vYear,out);
+      visionOf(vYear).boardCount=out.length;
+      renderVision();scheduleSave();
+      flag("🖼️ Bảng tầm nhìn "+vYear+" đã được dán lên");
+    });
+    input.click();
+  }
+  // ảnh vision board giữ nét hơn ảnh thường
+  function compressBig(file){
+    return new Promise((res,rej)=>{
+      const reader=new FileReader();
+      reader.onerror=()=>rej(new Error("read"));
+      reader.onload=()=>{
+        const img=new Image();
+        img.onload=()=>{try{
+          const max=1600;let w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+          if(!w||!h)return rej(new Error("decode"));
+          if(w>=h&&w>max){h=Math.round(h*max/w);w=max}else if(h>w&&h>max){w=Math.round(w*max/h);h=max}
+          const c=document.createElement("canvas");c.width=w;c.height=h;
+          c.getContext("2d").drawImage(img,0,0,w,h);
+          res(c.toDataURL("image/jpeg",0.82));
+        }catch(err){rej(err);}};
+        img.onerror=()=>rej(new Error("decode"));
+        img.src=reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  function openLightbox(src){$("#lb-img").src=src;$("#lightbox").hidden=false;}
+  $("#lb-close").addEventListener("click",()=>{$("#lightbox").hidden=true;});
+  $("#lightbox").addEventListener("click",e=>{if(e.target.id==="lightbox")$("#lightbox").hidden=true;});
+
+  async function renderRealItems(){
+    const v=visionOf(vYear), grid=$("#v-grid");
+    $("#v-count").textContent=v.items.length;
+    $("#v-sub").textContent=v.items.length
+      ? "Từng điều một, mình đã kéo nó từ tấm bảng kia ra đời thật."
+      : "Mỗi điều mình thật sự đạt được, kèm ảnh để ghi nhận.";
+    grid.innerHTML="";
+    const sorted=v.items.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+    for(const it of sorted){
+      const r=state.realms.find(x=>x.id===it.realmId);
+      const d=document.createElement("div");d.className="real-card";d.dataset.rid=it.id;
+      d.innerHTML=`${r?`<div class="rc-badge">${escHtml(r.icon+" "+r.short)}</div>`:""}
+        <div class="rc-noimg" data-ph="${it.id}">✨</div>
+        <div class="rc-body">
+          <div class="rc-title">${escHtml(it.name)}</div>
+          <div class="rc-meta">${it.date?fmtShort(it.date):""}${it.photoCount?" · 📷 "+it.photoCount:""}</div>
+          ${it.note?`<div class="rc-note">${escHtml(it.note)}</div>`:""}
+        </div>`;
+      grid.appendChild(d);
+      if(it.photoCount){
+        getPhotos("lv-photos:"+it.id).then(arr=>{
+          if(!arr.length)return;
+          const slot=d.querySelector("[data-ph]");
+          const im=document.createElement("img");im.className="rc-img";im.src=arr[0];im.loading="lazy";im.alt=it.name;
+          slot.replaceWith(im);
+        });
+      }
+    }
+    const add=document.createElement("div");add.className="real-card add";add.id="v-addcard";
+    add.innerHTML=`<div><span>＋</span>Ghi nhận một điều<br>đã thành thật</div>`;
+    grid.appendChild(add);
+  }
+  $("#v-grid").addEventListener("click",e=>{
+    if(e.target.closest("#v-addcard")){openReal(null);return;}
+    const c=e.target.closest(".real-card[data-rid]");
+    if(c)openReal(c.dataset.rid);
+  });
+  $("#v-add").addEventListener("click",()=>openReal(null));
+
+  let realEditing=null;
+  const rmDraft={photos:[]};
+  let repaintRealPhotos=null;
+  function openReal(id){
+    realEditing=id;
+    const v=visionOf(vYear);
+    const it=id?v.items.find(x=>x.id===id):null;
+    $("#rm-realm").innerHTML='<option value="">— Không thuộc vùng nào —</option>'+
+      state.realms.map(r=>`<option value="${r.id}">${escHtml(r.icon+" "+r.name)}</option>`).join("");
+    $("#rm-title").textContent=it?"✨ Sửa điều đã thành thật":"✨ Một điều đã thành thật";
+    $("#rm-name").value=it?it.name:"";
+    $("#rm-date").value=it?(it.date||""):todayKey();
+    $("#rm-realm").value=it?(it.realmId||""):"";
+    $("#rm-note").value=it?(it.note||""):"";
+    $("#rm-del").style.display=it?"":"none";
+    $("#rm-save").disabled=!(it&&it.name);
+    rmDraft.photos=[];
+    if(it&&it.photoCount)getPhotos("lv-photos:"+it.id).then(a=>{rmDraft.photos=a.slice(0,3);repaintRealPhotos&&repaintRealPhotos();});
+    else repaintRealPhotos&&repaintRealPhotos();
+    $("#real-modal").hidden=false;
+    setTimeout(()=>$("#rm-name").focus(),60);
+  }
+  $("#rm-cancel").addEventListener("click",()=>{$("#real-modal").hidden=true;});
+  $("#real-modal").addEventListener("click",e=>{if(e.target.id==="real-modal")$("#real-modal").hidden=true;});
+  $("#rm-name").addEventListener("input",()=>{$("#rm-save").disabled=!$("#rm-name").value.trim();});
+  $("#rm-del").addEventListener("click",async()=>{
+    if(!realEditing)return;
+    if(!confirm("Xóa điều này khỏi danh sách đã thành thật?"))return;
+    const v=visionOf(vYear);
+    v.items=v.items.filter(x=>x.id!==realEditing);
+    try{await window.storage.delete("lv-photos:"+realEditing);}catch(e){}
+    $("#real-modal").hidden=true;realEditing=null;
+    renderVision();meters();scheduleSave();
+  });
+  $("#rm-save").addEventListener("click",async()=>{
+    const name=$("#rm-name").value.trim();if(!name)return;
+    const v=visionOf(vYear);
+    let d=$("#rm-date").value.trim();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d))d=todayKey();
+    const it=realEditing?v.items.find(x=>x.id===realEditing):null;
+    const id=it?it.id:uid();
+    const rec={id,name,date:d,realmId:$("#rm-realm").value,note:$("#rm-note").value.trim(),
+      photoCount:rmDraft.photos.length};
+    if(it)Object.assign(it,rec); else v.items.push(rec);
+    await setPhotos("lv-photos:"+id,rmDraft.photos);
+    $("#real-modal").hidden=true;
+    const wasNew=!it;realEditing=null;
+    renderVision();meters();scheduleSave();
+    if(wasNew)flag("✨ Điều thứ "+v.items.length+" của năm "+vYear+" đã thành thật");
+  });
+
+  function renderVision(){
+    renderVbStats();
+    if(vbView==="board"){renderVbChips();renderVbMosaic();}
+    if(vbView==="ask")renderVbQlist();
+    if(vbView==="year"){renderYearBar();renderBoard();renderRealItems();}
+  }
+
+  // ================= WANDER =================
+  function renderWander(){
+    const rid=$("#wander-realm").value;
+    const pool=state.entries.filter(e=>!e.parentId&&(rid==="all"||e.realmId===rid));
+    const box=$("#wander-cards");box.innerHTML="";
+    if(!pool.length){box.innerHTML='<p class="empty">Vùng này chưa có gì. Sang tab Viết hôm nay để bắt đầu 🧱</p>';return;}
+    const picked=[],copy=pool.slice();
+    while(picked.length<Math.min(3,pool.length))picked.push(copy.splice(Math.floor(Math.random()*copy.length),1)[0]);
+    picked.forEach(e=>{
+      const r=state.realms.find(x=>x.id===e.realmId);
+      const el=document.createElement("div");el.className="wcard";
+      el.innerHTML=`<div class="w-from">${escHtml(r?r.icon+" "+r.name:"Thế giới")} · ${fmtShort(e.date)}</div>
+        ${e.question?`<p class="w-q">${escHtml(e.question)}</p>`:""}
+        <p class="w-text">${escHtml(e.text)}</p>
+        ${e.feel?`<p class="w-feel">${escHtml(e.feel)}</p>`:""}
+        ${childrenOf(e.id).map(c=>`<p class="w-feel"><b style="color:#e8c47f">${escHtml((deeperMeta(c.deep)||{}).label||"Sâu hơn")}:</b> ${escHtml(c.text)}</p>`).join("")}
+        <div class="gallery" data-gal="${e.id}"></div>`;
+      box.appendChild(el);
+      if(e.photoCount)paintGallery(el.querySelector("[data-gal]"),"lv-photos:"+e.id);
+    });
+  }
+  $("#wander-go").addEventListener("click",renderWander);
+  $("#wander-realm").addEventListener("change",renderWander);
+
+  // ================= LETTERS =================
+  function refreshLetterBtn(){$("#l-save").disabled=!($("#l-title").value.trim()||$("#l-body").value.trim());}
+  $("#l-title").addEventListener("input",refreshLetterBtn);
+  $("#l-body").addEventListener("input",refreshLetterBtn);
+  $("#l-save").addEventListener("click",async()=>{
+    const title=$("#l-title").value.trim(),body=$("#l-body").value.trim();
+    if(!title&&!body)return;
+    const id=uid();
+    state.letters.push({id,kind:$("#l-kind").value,title:title||"(Không tiêu đề)",body,date:todayKey(),photoCount:lDraft.photos.length});
+    if(lDraft.photos.length)await setPhotos("lv-letter:"+id,lDraft.photos);
+    $("#l-title").value="";$("#l-body").value="";$("#l-body").style.height="auto";
+    lDraft.photos=[];repaintLetterPhotos&&repaintLetterPhotos();
+    refreshLetterBtn();renderLetters();meters();scheduleSave();flag("💌 Đã lưu vào những trang đã viết");
+  });
+  function renderLetters(){
+    const list=$("#letter-list"), ls=state.letters.slice().reverse();
+    $("#l-count").textContent=ls.length?ls.length+" trang":"";
+    if(!ls.length){list.innerHTML='<p class="empty">Chưa có trang nào. Thử bắt đầu bằng "Một ngày trong đời mình" 💌</p>';return;}
+    list.innerHTML="";
+    ls.forEach(l=>{
+      const el=document.createElement("div");el.className="letter";
+      el.innerHTML=`<button class="del" data-ldel="${l.id}" title="Xóa">✕</button>
+        <div class="l-kind">${escHtml(l.kind)}</div>
+        <h4>${escHtml(l.title)}</h4>
+        <div class="l-date">${fmtShort(l.date)}${l.photoCount?" · 📷 "+l.photoCount:""}</div>
+        <div class="l-body">${escHtml(l.body)}</div>
+        <button class="l-more">Đọc tiếp ↓</button>
+        <div class="gallery" data-gal="${l.id}"></div>`;
+      list.appendChild(el);
+      if(l.photoCount)paintGallery(el.querySelector("[data-gal]"),"lv-letter:"+l.id);
+    });
+  }
+  $("#letter-list").addEventListener("click",async e=>{
+    const del=e.target.closest("[data-ldel]");
+    if(del){
+      if(!confirm("Xóa trang này?"))return;
+      const id=del.dataset.ldel;
+      state.letters=state.letters.filter(x=>x.id!==id);
+      try{await window.storage.delete("lv-letter:"+id);}catch(err){}
+      renderLetters();meters();scheduleSave();return;
+    }
+    const more=e.target.closest(".l-more");
+    if(more){const el=more.closest(".letter");el.classList.toggle("open");
+      more.textContent=el.classList.contains("open")?"Thu gọn ↑":"Đọc tiếp ↓";}
+  });
+
+  document.addEventListener("input",e=>{
+    if(e.target.tagName==="TEXTAREA"&&e.target.id!=="backup-text"){
+      e.target.style.height="auto";e.target.style.height=(e.target.scrollHeight+2)+"px";}
+  });
+  $$(".tab").forEach(t=>t.addEventListener("click",()=>{
+    gotoTab(t.dataset.tab);
+    if(t.dataset.tab==="wander")renderWander();
+    if(t.dataset.tab==="map"&&!curRealm)renderMap();
+    if(t.dataset.tab==="loves"&&!curLoveRealm)renderLoves();
+    if(t.dataset.tab==="vision")renderVision();
+  }));
+
+  // ================= BACKUP =================
+  async function buildBackup(withPhotos){
+    const b={app:"My World",exportedAt:new Date().toISOString(),data:state};
+    if(withPhotos){
+      b.photos={};
+      for(const x of state.entries){if(x.photoCount){const a=await getPhotos("lv-photos:"+x.id);if(a.length)b.photos["lv-photos:"+x.id]=a;}}
+      for(const l of state.letters){if(l.photoCount){const a=await getPhotos("lv-letter:"+l.id);if(a.length)b.photos["lv-letter:"+l.id]=a;}}
+      for(const c of (state.vbCards||[])){
+        if(c.photoCount){const a=await getPhotos("lv-vb:"+c.id);if(a.length)b.photos["lv-vb:"+c.id]=a;}
+      }
+      for(const y of Object.keys(state.vision||{})){
+        const v=state.vision[y];
+        if(v.boardCount){const a=await getPhotos("lv-board:"+y);if(a.length)b.photos["lv-board:"+y]=a;}
+        for(const it of (v.items||[])){if(it.photoCount){const a=await getPhotos("lv-photos:"+it.id);if(a.length)b.photos["lv-photos:"+it.id]=a;}}
+      }
+    }
+    return JSON.stringify(b);
+  }
+  async function fillBackup(){$("#backup-text").value="Đang chuẩn bị…";$("#backup-text").value=await buildBackup($("#backup-photos").checked);}
+  $("#export").addEventListener("click",async()=>{$("#backup-modal").hidden=false;$("#backup-copy").textContent="Sao chép";await fillBackup();});
+  $("#backup-photos").addEventListener("change",fillBackup);
+  $("#backup-close").addEventListener("click",()=>{$("#backup-modal").hidden=true;});
+  $("#backup-modal").addEventListener("click",e=>{if(e.target.id==="backup-modal")$("#backup-modal").hidden=true;});
+  $("#backup-copy").addEventListener("click",async()=>{
+    const txt=$("#backup-text").value;let ok=false;
+    try{await navigator.clipboard.writeText(txt);ok=true;}
+    catch(e){try{$("#backup-text").select();ok=document.execCommand("copy");}catch(e2){}}
+    $("#backup-copy").textContent=ok?"Đã sao chép ✓":"Bôi đen ô trên rồi copy thủ công nhé";
+  });
+  $("#wipe").addEventListener("click",async()=>{
+    if(!confirm("Xóa toàn bộ thế giới đã dựng? Không thể hoàn tác."))return;
+    try{const r=await window.storage.list();
+      if(r&&r.keys)for(const k of r.keys){if(/^lv-(photos|letter|board|vb):/.test(k)){try{await window.storage.delete(k);}catch(e){}}}
+    }catch(e){}
+    state=seed();
+    try{await window.storage.set(KEY,JSON.stringify(state));}catch(e){}
+    curRealm=null;$("#realm-detail").classList.add("hidden");$("#map-view").classList.remove("hidden");
+    buildPool();nextQuestion();renderAll();
+  });
+
+  function renderAll(){meters();realmOptions();lovesOptions();renderLaws();renderMap();renderLetters();renderLoves();renderVision();if(curRealm)renderRealm();if(curLoveRealm)renderLoveDetail();}
+
+  (async()=>{
+    await load();
+    repaintEntryPhotos=mountDraftPhotos($("#e-photos"),eDraft,5,"Thêm ảnh (tối đa 5)");
+    repaintLetterPhotos=mountDraftPhotos($("#l-photos"),lDraft,5,"Thêm ảnh cho trang này (tối đa 5)");
+    repaintLovePhotos=mountDraftPhotos($("#lvm-photos"),lvDraft,3,"Thêm ảnh (tối đa 3)");
+    repaintRealPhotos=mountDraftPhotos($("#rm-photos"),rmDraft,3,"Thêm ảnh làm bằng chứng (tối đa 3)");
+    repaintVbPhotos=mountDraftPhotos($("#vbm-photos"),vbDraft,3,"Thêm ảnh cho mảnh này (tối đa 3 · không bắt buộc)",null,compressBig);
+    realmOptions();buildPool();nextQuestion();setMode("answer");renderAll();
+    if(state.importedCount&&!state.importShown){
+      const n=state.importedCount;state.importShown=true;scheduleSave();
+      setTimeout(()=>flag("✨ Đã gom "+n+" điều từ This Life & This Love vào thế giới này"),700);
+    }
+  })();
+})();
+</script>
+</body>
+</html>

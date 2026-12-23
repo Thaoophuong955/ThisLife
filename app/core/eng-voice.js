@@ -241,9 +241,10 @@
         return { p: p.Phoneme, s: Math.round(q.AccuracyScore == null ? 100 : q.AccuracyScore), as: nb && nb.Phoneme !== p.Phoneme ? nb.Phoneme : '' };
       });
       for (let i = ph.length - 1; i >= 0 && !VOW.test(ph[i].p); i--) ph[i].end = 1;
-      return { w: w.Word, s: Math.round(wp.AccuracyScore || 0), e: wp.ErrorType || 'None', ph };
+      return { o: (w.Offset || 0) / 1e7, du: (w.Duration || 0) / 1e7, w: w.Word, s: Math.round(wp.AccuracyScore || 0), e: wp.ErrorType || 'None', ph };
     });
-    return { text: n.Display || j.DisplayText || '', score: Math.round(P.PronScore || 0), acc: Math.round(P.AccuracyScore || 0), flu: Math.round(P.FluencyScore || 0), pro: P.ProsodyScore == null ? null : Math.round(P.ProsodyScore), words };
+    const zz = words.filter(w => w.du), dur = zz.length > 1 ? zz[zz.length - 1].o + zz[zz.length - 1].du - zz[0].o : 0;
+    return { dur, text: n.Display || j.DisplayText || '', score: Math.round(P.PronScore || 0), acc: Math.round(P.AccuracyScore || 0), flu: Math.round(P.FluencyScore || 0), pro: P.ProsodyScore == null ? null : Math.round(P.ProsodyScore), words };
   }
 
   /* ---------- gọi AI ---------- */
@@ -357,6 +358,7 @@
   function pickJson(t) { const a = String(t || '').indexOf('{'), b = String(t || '').lastIndexOf('}'); if (a < 0 || b < a) return null; try { return JSON.parse(t.slice(a, b + 1)); } catch (e) { return null; } }
 
   window.Voice = {
+    voice: (t, e) => get(LS.akey) ? synth(t, e) : Promise.resolve(null), decode: b => ac().decodeAudioData(b.slice(0)),
     cfg, setCfg, usage, long, keep, kept, scribe, squeeze, merge, say, stopSay, prefetch, unlock, record, playBlob, assess, call, pickJson, styleOf, parse, costOf,
     hasOpenAI: () => !!get(LS.okey), hasAzure: () => !!get(LS.akey),
     setOpenAI: k => put(LS.okey, k.trim()), setAzure: k => put(LS.akey, k.trim()),

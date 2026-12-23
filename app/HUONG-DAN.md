@@ -70,3 +70,5 @@ Key lưu trên từng máy: iPhone và iPad nhập riêng.
 **Bài đo hằng tháng:** tab Tiến bộ. Đọc 3 câu cố định và nói 2 phút về một đề cố định, đo lại sau mỗi 28 ngày. Đừng đổi câu, đề hay thang chấm giữa năm, nếu không số liệu sẽ không so được.
 
 **Buổi học (bản mới):** mỗi ngày là một đường thẳng cùng một chủ đề: Ôn lại → Nghe, luyện âm, nhại → Nói, chữa, nói lại → Gọi, chữa, gọi lại → Đọc → Viết → Tổng kết. Bài do Claude soạn và lưu ở `eng_read/<ngày>_les`, tiến độ ở trường `fl` của `eng/<ngày>`. Không có Claude key thì dùng bài soạn sẵn trong `data/english-2027.json`. Bản thu giọng chỉ nằm trên máy đang dùng, tự xóa sau 60 ngày.
+
+**Độ dài buổi học:** 14, 34 hoặc 46 phút, chọn ở màn đầu; số phút là tổng các bước. **Đọc Substack và báo:** chạm vào bài ở Thư viện là mở ngay trong app (tải qua r.jina.ai lúc bấm, chỉ nhớ trên máy đó), hoặc dán link ở mục Của mình.

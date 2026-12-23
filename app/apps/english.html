@@ -142,6 +142,13 @@ audio{width:100%;margin-top:10px;display:block}
 .snd{display:grid;grid-template-columns:44px 1fr 38px;gap:10px;align-items:center;padding:8px 0;font-size:15px;width:100%}.snd .ipa{font-size:19px;font-weight:600}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;z-index:80;display:flex;justify-content:center;pointer-events:none}#toast div{background:#0b0b0b;color:#fff;border:1px solid #444;border-radius:14px;padding:11px 15px;font-size:14.5px;max-width:520px}
 .nw{white-space:nowrap;flex:none}.altm{gap:14px!important}.altm span{min-width:0}
+.vf{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;margin-top:12px}.vf.tall{aspect-ratio:9/16;max-height:62vh;margin-left:auto;margin-right:auto}.vf iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vt{display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0b0b0b;color:#fff}.vt img{width:100%;height:100%;object-fit:cover;display:block}.vt.tk{display:grid;place-content:center;text-align:center;font-size:22px;font-weight:700;line-height:1.1}.vt.tk small{font-size:12px;color:#fff}
+.vbig{position:relative;display:block;width:100%;margin-top:10px}.vbig i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:#0b0b0b;color:#fff;font-style:normal;font-size:20px;display:grid;place-content:center;padding-left:4px}
+.vrow{display:grid;grid-template-columns:118px 1fr;gap:12px;width:100%;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.vrow:first-child{border-top:0}.vrow b{display:block;font-size:15.5px;line-height:1.3;font-weight:600}.vrow small{color:var(--mute);font-size:13px}.vrow .vt small{color:#fff}
+.sheet p a{color:inherit;font-weight:600}
+.vin{width:100%;margin:5px 0 10px;padding:11px 12px;border-radius:12px;border:1.5px solid rgba(0,0,0,.2);background:#fff;color:#0b0b0b;min-height:46px;font-size:16px}
+@media(min-width:900px){.vl{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}.vrow:nth-child(2){border-top:0}}
 </style>
 </head>
 <body>
@@ -151,6 +158,6 @@ audio{width:100%;margin-top:10px;display:block}
 <div id="call" hidden role="dialog" aria-modal="true" aria-label="Cuộc gọi luyện nói"></div>
 <button id="pick" class="btn" hidden data-a="pick">＋ Tra và lưu cụm này</button>
 <div id="toast" hidden role="status"></div>
-<script src="english.js?v=2"></script>
+<script src="english.js?v=3"></script>
 </body>
 </html>

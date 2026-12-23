@@ -61,7 +61,7 @@ const isDone = d => !!rec(d).done;
 function streak() { let d = today(), n = 0; const on = x => isDone(x) || (IDX[x] != null && day(x).rest); if (!on(d)) d = addD(d, -1); while (IDX[d] != null && on(d)) { if (isDone(d)) n++; d = addD(d, -1); } return n; }
 
 let tt; function toast(m) { const b = $('toast'); b.innerHTML = '<div>' + esc(m) + '</div>'; b.hidden = false; clearTimeout(tt); tt = setTimeout(() => { b.hidden = true; }, 4200); }
-function sheet(h) { $('sheetB').innerHTML = h; $('sheet').hidden = false; $('sheetB').scrollTop = 0; } function closeSheet() { $('sheet').hidden = true; }
+function sheet(h) { $('sheetB').innerHTML = h; $('sheet').hidden = false; $('sheetB').scrollTop = 0; } function closeSheet() { $('sheet').hidden = true; if ($('vfr')) { stopAll(); $('sheetB').innerHTML = ''; if (view === 'day' || view === 'lib') renderKeep(); } }
 const xbtn = '<button class="ib" data-a="close" aria-label="Đóng" style="background:var(--card)">✕</button>';
 
 /* ---------- đầu trang ---------- */
@@ -170,6 +170,45 @@ const ytT = (u, t) => { if (!t || !/youtube\.com|youtu\.be/.test(u) || /[?&]t=/.
 function srcRow(a, on) { if (!a) return ''; const k = sid(a[2] + (a[3] || '')); return '<div class="src"><a href="' + esc(ytT(a[2], a[3])) + '" target="_blank" rel="noopener noreferrer"><small>' + esc(a[1]) + (a[3] ? ' · tua tới ' + esc(a[3]) : '') + ' ↗</small><span lang="en">' + esc(a[0]) + '</span>' + (a[4] ? '<small lang="en">' + esc(a[4]) + '</small>' : '') + '</a><button class="' + (on[k] ? 'on' : '') + '" data-a="seen" data-k="' + k + '" aria-pressed="' + !!on[k] + '" aria-label="Đánh dấu đã xem: ' + esc(a[0]) + '">✓</button></div>'; }
 const uniqS = l => { const m = {}; return l.filter(a => a && a[2] && !m[a[2]] && (m[a[2]] = 1)); };
 
+/* ---------- video thật xem ngay trong app ---------- */
+let VD = { cats: [], v: [] }, vNow = null, vCat = '';
+const isTT = id => id[0] === '@', vUrl = id => isTT(id) ? 'https://www.tiktok.com/' + id.replace('/', '/video/') : 'https://www.youtube.com/watch?v=' + id;
+const myVids = () => Life.docs('eng_vid').sort((a, b) => (a.at < b.at ? 1 : -1)).map(x => ['mine', x.vid, x.t, x.by || '', x.q || 'What stayed with you, and why?', x.id]);
+const allVids = () => { const m = {}; return myVids().concat(VD.v).filter(x => !m[x[1]] && (m[x[1]] = 1)); }, vSeen = id => !!seen()[sid(vUrl(id))];
+// mỗi ngày một video, lần lượt đổi chủ đề, ưu tiên video chưa xem
+function vidOf(D, r) { const l = allVids(); if (!l.length) return null; const got = r.vid && l.find(x => x[1] === r.vid); if (got) return got; const L = VD.v; if (!L.length) return l[0]; const s = IDX[D.d] % L.length, ro = L.slice(s).concat(L.slice(0, s)); return ro.find(x => !vSeen(x[1])) || ro[0]; }
+const vThumb = v => isTT(v[1]) ? '<span class="vt tk" aria-hidden="true">♪<small>TikTok</small></span>' : '<span class="vt"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + esc(v[1]) + '/mqdefault.jpg"></span>';
+const catN = c => c === 'mine' ? 'Bạn thêm' : (VD.cats.find(x => x[0] === c) || ['', ''])[1];
+const vRow = v => '<button class="vrow" data-a="vopen" data-v="' + esc(v[1]) + '">' + vThumb(v) + '<span><small>' + esc(catN(v[0])) + (vSeen(v[1]) ? ' · đã xem ✓' : '') + '</small><b lang="en">' + esc(v[2]) + '</b><small>' + esc(v[3]) + '</small></span></button>';
+function vCard(D, r) { const v = vidOf(D, r); if (!v) return ''; return '<div class="card"><p class="kick">Video hôm nay · ' + esc(catN(v[0])) + '</p><button class="vbig" data-a="vopen" data-v="' + esc(v[1]) + '" aria-label="Xem video ' + esc(v[2]) + '">' + vThumb(v) + '<i aria-hidden="true">▶</i></button><h2 lang="en" style="font-size:20px;margin-top:10px">' + esc(v[2]) + '</h2><p class="mute">' + esc(v[3]) + (r.v3 && Object.keys(r.v3).length ? ' · đã kể ' + Object.keys(r.v3).length + '/3 lượt' : '') + '</p><div class="btns"><button class="btn" data-a="vopen" data-v="' + esc(v[1]) + '">Xem và kể lại</button><button class="btn alt" data-a="vswap">Đổi video</button></div></div>'; }
+const RND = [90, 60, 45];
+function openVid(id) {
+  const v = allVids().find(x => x[1] === id); if (!v) return; if (view !== 'day') cur = clampD(today()); stopAll(); vNow = v; if (rec(cur).vid !== id) save(cur, { vid: id, v3: {} });
+  const tt = isTT(id), src = tt ? 'https://www.tiktok.com/player/v1/' + id.split('/')[1] + '?rel=0&description=1' : 'https://www.youtube-nocookie.com/embed/' + id + '?enablejsapi=1&playsinline=1&rel=0&cc_lang_pref=en&hl=en&origin=' + encodeURIComponent(location.origin);
+  sheet('<div class="row"><h2 class="grow" lang="en">' + esc(v[2]) + '</h2>' + xbtn + '</div><div class="vf' + (tt ? ' tall' : '') + '"><iframe id="vfr" src="' + esc(src) + '" title="' + esc(v[2]) + '" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>' +
+    (tt ? '' : '<div class="spd" role="group" aria-label="Tốc độ video">' + [.75, 1, 1.25].map(x => '<button data-a="vspd" data-r="' + x + '" aria-pressed="' + (x === 1) + '">' + String(x).replace('.', ',') + '×</button>').join('') + '</div>') +
+    '<p class="mute" style="margin-top:8px">Lần đầu xem 2–3 phút không phụ đề. Lần hai bật CC tiếng Anh. <a href="' + esc(vUrl(id)) + '" target="_blank" rel="noopener noreferrer">Mở ở ' + (tt ? 'TikTok' : 'YouTube') + ' ↗</a></p>' +
+    '<label for="vp">Nghe được cụm nào hay?</label><input id="vp" lang="en" placeholder="Gõ cụm hoặc cả câu tiếng Anh"><div class="btns"><button class="btn alt" data-a="vword">＋ Lưu vào sổ từ</button></div>' +
+    '<h3>Kể lại 3 lượt</h3><p>Cùng một ý, mỗi lượt ngắn hơn để ép bạn nói trôi hơn. Câu hỏi: <b lang="en">' + esc(v[4]) + '</b></p><div id="v3"></div><div id="res-v1"></div><div id="res-v2"></div><div id="res-v3"></div>' +
+    '<div class="btns" style="margin-top:16px"><button class="btn big" data-a="vdone">' + (vSeen(id) ? '✓ Đã xem' : 'Đánh dấu đã xem') + '</button></div>' + (v[0] === 'mine' ? '<button class="lnk" data-a="vdel" data-id="' + esc(v[5]) + '">Bỏ video này khỏi danh sách</button>' : ''));
+  paint3();
+}
+function paint3() { const b = $('v3'); if (!b) return; const o = rec(cur).v3 || {}, n = [1, 2, 3].find(i => !o[i]); b.innerHTML = [1, 2, 3].map(i => o[i] ? '<div class="li"><b>Lượt ' + i + ':</b> &nbsp;' + num(o[i].s) + ' giây nói' + (o[i].w ? ' · ' + o[i].w + ' từ/phút' : '') + ' · ngừng ' + o[i].p + '%</div>' : '').join('') + (n ? '<div class="ctl">' + recBtn('v' + n, 'Lượt ' + n + ' · tối đa ' + RND[n - 1] + ' giây') + '</div>' : '<p style="margin-top:8px">' + sum3(o) + '</p><button class="lnk" data-a="vagain">Kể lại từ đầu</button>'); }
+function sum3(o) { const a = o[1], z = o[3]; if (a.w && z.w) return z.w > a.w ? '🎉 Lượt 3 nhanh hơn lượt 1 ' + (z.w - a.w) + ' từ/phút.' : 'Tốc độ chưa tăng. Lần sau bỏ bớt chi tiết, giữ ý chính.'; return z.p < a.p ? '🎉 Lượt 3 ít ngừng hơn lượt 1.' : 'Xong 3 lượt. Lần sau thử ngừng ít hơn.'; }
+async function round3(id, res, o, d, box) { // đo trôi chảy, sau lượt 1 mới sửa câu
+  const i = +id[1], tot = Math.max(1, (o.wav.byteLength - 44) / 32000), x = { s: Math.round(o.sec), p: Math.max(0, Math.round((1 - o.sec / tot) * 100)) }; if (res) x.w = Math.round(wc(res.text) / tot * 60);
+  await save(d, { v3: Object.assign({}, rec(d).v3, { [i]: x }) }); paint3();
+  if (i !== 1 || !res || !Life.getKey() || wc(res.text) < 8) return;
+  const el = document.createElement('div'); el.className = 'fix'; el.textContent = 'Claude đang chọn 2–3 câu nên sửa…'; box.appendChild(el);
+  try { const a = await Life.ai({ messages: [{ role: 'user', content: 'Người học vừa xem video "' + vNow[2] + '" rồi nói tự do theo câu hỏi: "' + vNow[4] + '". Dưới đây là bản ghi lời, có thể sai vài chữ. Bạn chưa xem video nên đừng nhận xét nội dung đúng sai. Chọn tối đa 3 câu đáng sửa nhất để lượt kể sau nói tự nhiên hơn. JSON duy nhất: {"fix":[{"from":"trích đúng lời họ","to":"cách nói tự nhiên","why":"lý do ngắn tiếng Việt"}]}\n\n' + res.text }], max_tokens: 600 }), j = V.pickJson(a.text), f = (j && Array.isArray(j.fix) ? j.fix : []).filter(q => q && q.from && q.to).slice(0, 3);
+    el.innerHTML = f.length ? '<p><b>Dùng ở lượt 2:</b></p>' + f.map(q => '<p style="margin-top:6px"><span lang="en">“' + esc(q.from) + '”</span> → <b lang="en">' + esc(q.to) + '</b><br><span class="mute">' + esc(q.why || '') + '</span></p>').join('') : '<p>👏 Câu cú ổn. Lượt 2 nói gọn hơn nhé.</p>'; for (const q of f.slice(0, 2)) await addErr(String(q.from), String(q.to), String(q.why || ''), 'video');
+  } catch (e) { el.remove(); }
+}
+function vCmd(fn, args) { const f = $('vfr'); if (!f || !vNow || !f.contentWindow) return; if (isTT(vNow[1])) { if (fn === 'pauseVideo') f.contentWindow.postMessage({ type: 'pause', value: null, 'x-tiktok-player': true }, 'https://www.tiktok.com'); } else f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: fn, args: args || [] }), 'https://www.youtube-nocookie.com'); }
+function vidId(u) { let m = u.match(/tiktok\.com\/(@[\w.-]+)\/video\/(\d+)/); if (m) return m[1] + '/' + m[2]; m = u.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:shorts\/|embed\/|live\/|watch\?(?:[^#\s]*&)?v=))([\w-]{11})/); return m ? m[1] : ''; }
+const vAdd = () => '<div class="card tint"><h2>Thêm video bạn thích</h2><p>Gặp clip hay trên TikTok hay YouTube, dán link vào đây để xem và luyện kể.</p><label for="vl" class="kick">Link video</label><input id="vl" class="vin" type="url" inputmode="url" placeholder="https://…"><label for="vn" class="kick">Tên dễ nhớ</label><input id="vn" class="vin" placeholder="Ví dụ: Clip nấu ăn của…"><div class="btns"><button class="btn big" data-a="vadd">＋ Thêm video</button></div></div>';
+function vLib() { const c = [['', 'Tất cả']].concat(myVids().length ? [['mine', 'Bạn thêm']] : [], VD.cats), l = allVids().filter(v => !vCat || v[0] === vCat), a = l.filter(v => !vSeen(v[1])).concat(l.filter(v => vSeen(v[1]))); return '<div class="chips">' + c.map(([k, n]) => '<button data-a="vcat" data-k="' + k + '" aria-pressed="' + (k === vCat) + '">' + esc(n) + '</button>').join('') + '</div><div class="card vl">' + a.map(vRow).join('') + '</div>' + vAdd(); }
+
 /* ---------- bài dài do Claude viết riêng ---------- */
 const GEN = [['self', 'Phát triển bản thân', 'personal growth without cliches: habits, ambition, rest, courage, identity'], ['persp', 'Perspective', 'a surprising perspective on everyday modern life, relationships, attention, work or money'], ['brain', 'Não & tâm lý', 'neuroscience, psychology or behavioral economics explained through a daily scene'], ['biz', 'Kinh doanh & AI', 'business, creators, e-commerce, technology and AI, in the spirit of a smart investor roundtable'], ['life', 'Đời sống', 'culture, travel, food, friendship, cities, books or film'], ['hot', 'Tranh luận', 'a question people genuinely disagree about in everyday life, presenting two strong sides fairly; no party politics']];
 const pieces = () => Life.docs('eng_read'), piece = (d, k) => pieces().find(p => p.id === d + '_' + k);
@@ -207,7 +246,7 @@ function vListen(D, r) {
     '<div class="card"><p class="en" lang="en">' + esc(l[1]) + '</p>' + l[2].map((o, i) => '<button class="opt' + (has ? (i === l[3] ? ' ok' : i === r.pick ? ' no' : '') : '') + '" lang="en" data-a="pickl" data-k="' + i + '"' + (has ? ' disabled' : '') + '>' + esc(o) + '</button>').join('') + (has ? '<p style="margin-top:10px">' + (r.pick === l[3] ? '✓ Nghe đúng rồi.' : 'Chưa đúng. Nghe lại để bắt chi tiết đó.') + '</p>' + tapText(l[0]) : '<details style="margin-top:8px"><summary class="lnk">Bí quá, xem lời</summary>' + tapText(l[0]) + '</details>') + '</div>';
   const pod = '<div class="card"><p class="kick">Podcast hôm nay · 2–3 phút · Claude viết, hai giọng đọc</p>' + (p ? '<h2 lang="en" style="font-size:21px;margin-top:4px">' + esc(p.title) + '</h2>' + (V.hasAzure() ? '<div class="aud" data-p="' + p.id + '"><p class="mute">Đang chuẩn bị giọng đọc…</p></div>' : '<div class="btns"><button class="btn" data-a="play" data-p="' + p.id + '">🔊 Nghe bằng giọng của máy</button><button class="btn alt" data-a="hush">Dừng</button></div><p class="mute">Có Azure key sẽ nghe được hai giọng nói chuyện với nhau.</p>') + quiz(p) + '<details style="margin-top:14px"' + (Object.keys(p.ans || {}).length >= (p.qs || []).length && (p.qs || []).length ? ' open' : '') + '><summary class="lnk">Lời podcast</summary>' + tapText(p.body) + phrList(p) + '</details><h2 style="margin-top:16px">Kể lại</h2><p>Kể lại ý chính và một chỗ bạn không đồng ý, 30–90 giây.</p><div class="ctl">' + recBtn('rl', 'Kể lại bằng miệng') + '</div><div id="res-rl"></div><details style="margin-top:10px"><summary class="lnk">Tạo podcast khác</summary>' + genBox('l', D, p) + '</details>' : '<h2 style="margin-top:4px">Hai người nói chuyện như All-In, chủ đề do bạn chọn</h2>' + genBox('l', D)) + '</div>';
   const src = '<div class="card"><h2>Nghe người thật</h2><p class="mute">Nghe 60–90 giây từ mốc ghi trên thẻ, rồi bấm ✓.</p>' + uniqS([D.A, D.L]).map(a => srcRow(a, on)).join('') + (D.rt ? '<p class="mute" style="margin-top:6px">' + esc(D.rt) + '</p>' : '') + '</div>';
-  return h + (b ? '<details><summary class="lnk" style="margin-top:12px">Còn thời gian? Podcast và nguồn thật</summary>' + pod + src + '</details>' : pod + src);
+  const vid = vCard(D, r); return h + (b ? '<details><summary class="lnk" style="margin-top:12px">Còn thời gian? Video, podcast và nguồn thật</summary>' + vid + pod + src + '</details>' : vid + pod + src);
 }
 /* ---------- Đọc ---------- */
 function vRead(D, r) {
@@ -240,7 +279,7 @@ function talk(D, r) {
 }
 const topic = (D, r) => [D.wp, C.weeks[D.w].j, C.weeks[D.w].q][r.genre || 0];
 function ready(k) { const r = rec(cur), D = day(cur);
-  if (k === 'listen') return r.pick != null || Object.keys((piece(cur, 'l') || {}).ans || {}).length ? true : 'Chưa trả lời câu nào nên phần Nghe chưa tính là xong.';
+  if (k === 'listen') return r.pick != null || r.vw || Object.keys((piece(cur, 'l') || {}).ans || {}).length ? true : 'Chưa trả lời câu nào nên phần Nghe chưa tính là xong.';
   if (k === 'read') return r.rg != null || (r.rn || '').trim() || Object.keys((piece(cur, 'r') || {}).ans || {}).length ? true : 'Chưa trả lời câu nào nên phần Đọc chưa tính là xong.';
   if (k === 'speak') return secs(r) >= 10 ? true : 'Chưa có giọng nói nào nên phần Nói chưa tính là xong.';
   return (r.draft || '').trim() ? true : 'Chưa viết gì nên phần Viết chưa tính là xong.'; }
@@ -271,16 +310,16 @@ function renderWord() {
   $('main').innerHTML = '<div class="wrap">' + h + '</div>';
 }
 /* ---------- thư viện ---------- */
-let libT = 'all';
+let libT = 'vid';
 function renderLib() {
-  tint(phase(day(clampD(today())).w)); const on = seen(), T = [['all', 'All-In'], ['sub', 'Substack'], ['sci', 'Khoa học'], ['talk', 'Video & podcast'], ['app', 'Bài đã tạo'], ['mine', 'Của mình']];
+  tint(phase(day(clampD(today())).w)); const on = seen(), T = [['vid', 'Video'], ['all', 'All-In'], ['sub', 'Substack'], ['sci', 'Khoa học'], ['talk', 'Talk & podcast'], ['app', 'Bài đã tạo'], ['mine', 'Của mình']];
   $('top').innerHTML = '<div class="wrap"><div class="row"><h1 class="grow">Thư viện</h1></div><small>Đã đọc, nghe ' + Object.keys(on).length + ' nguồn thật</small>' + seg() + '</div>';
   const m = {}, add = a => { if (a && a[2]) { const k = a[2] + (a[3] || ''); if (!m[k]) m[k] = a; } };
   C.days.forEach(x => { if (libT === 'all') add(x.A); else if (libT === 'sub') { add(x.S); if (x.R[1] === 'Substack') add(x.R); } else if (libT === 'sci') { add(x.K); if (!['Substack', 'British Council', 'Etsy'].includes(x.R[1])) add(x.R); } else if (libT === 'talk') add(x.L); });
   let l = Object.values(m); const left = l.filter(a => !on[sid(a[2] + (a[3] || ''))]); l = left.concat(l.filter(a => on[sid(a[2] + (a[3] || ''))]));
   const ps = pieces().filter(p => (libT === 'mine' ? p.kind === 'u' : p.kind !== 'u')).sort((a, b) => (a.at < b.at ? 1 : -1));
   const rows = libT === 'app' || libT === 'mine' ? (ps.length ? ps.map(p => '<div class="li"><button data-a="openp" data-p="' + p.id + '" style="width:100%;min-height:46px"><b lang="en" style="color:inherit">' + esc(p.title) + '</b><small>' + (p.kind === 'l' ? '🎧 Podcast' : p.kind === 'u' ? '📎 Bạn dán' : '📖 Bài đọc') + ' · ' + fmt(p.date) + ' · ' + wc(p.body) + ' từ</small></button></div>').join('') : '<p class="mute">' + (libT === 'mine' ? 'Gặp bài Substack, Threads hay báo nào thích thì dán vào đây để đọc, tra từ và làm câu hỏi.' : 'Bài đọc và podcast bạn tạo trong Bài học sẽ nằm ở đây.') + '</p>') : l.map(a => srcRow(a, on)).join('');
-  $('main').innerHTML = '<div class="wrap"><div class="chips">' + T.map(([k, n]) => '<button data-a="libt" data-k="' + k + '" aria-pressed="' + (k === libT) + '">' + n + '</button>').join('') + '</div>' + (libT === 'mine' ? '<div class="btns"><button class="btn big" data-a="paste">＋ Dán bài mình thích</button></div>' : '') + '<div class="card">' + rows + '</div></div>';
+  $('main').innerHTML = '<div class="wrap"><div class="chips">' + T.map(([k, n]) => '<button data-a="libt" data-k="' + k + '" aria-pressed="' + (k === libT) + '">' + n + '</button>').join('') + '</div>' + (libT === 'mine' ? '<div class="btns"><button class="btn big" data-a="paste">＋ Dán bài mình thích</button></div>' : '') + (libT === 'vid' ? vLib() : '<div class="card">' + rows + '</div>') + '</div>';
 }
 function openPiece(id) { const p = pieces().find(x => x.id === id); if (!p) return; openId = id; sheet('<div class="row"><h2 class="grow" lang="en">' + esc(p.title) + '</h2>' + xbtn + '</div><p class="mute">' + wc(p.body) + ' từ' + (p.url ? ' · <a href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">bài gốc ↗</a>' : '') + '</p>' + (V.hasAzure() && p.body.length < 9000 ? '<details style="margin-top:8px"><summary class="lnk">Nghe bài này</summary><div class="aud" data-p="' + p.id + '" data-lazy="1"></div></details>' : '') + tapText(p.body) + ((p.qs || []).length ? quiz(p) + phrList(p) : p.kind === 'u' ? '<div class="btns"><button class="btn big" data-a="askp" data-p="' + p.id + '">Nhờ Claude ra câu hỏi và chọn cụm hay</button></div>' : '') + (p.kind === 'u' ? '<button class="lnk" data-a="delp" data-p="' + p.id + '">Xóa bài này</button>' : '')); }
 /* ---------- tổng kết theo kỳ ---------- */
@@ -334,12 +373,13 @@ function marks(g, was) { const N = ['Ngữ pháp', 'Tự nhiên', 'Rõ ý', 'Li�
 function stopAll() { V.stopSay(); if (busyRec) { busyRec.h && busyRec.h.cancel(); busyRec = null; } }
 async function toggleRec(btn) {
   const id = btn.dataset.id;
-  if (busyRec) { if (busyRec.id === id && busyRec.h) return finishRec(); if (busyRec.id !== id) { stopAll(); renderDay(); } return; }
+  if (/^v\d$/.test(id)) vCmd('pauseVideo');
+  if (busyRec) { if (busyRec.id === id && busyRec.h) return finishRec(); if (/^v\d$/.test(id)) return; if (busyRec.id !== id) { stopAll(); renderDay(); } return; }
   V.unlock(); const label = btn.innerHTML; busyRec = { id, btn, label, h: null };
   btn.innerHTML = 'Đang mở micro…';
   try {
-    const me = busyRec, free = ['own', 'spk', 'rl', 'rr'].includes(id), long = id === 'rl' || id === 'rr';
-    const h = await V.record({ max: long ? 90 : free ? 28 : 12, onLevel: v => { const i = btn.querySelector('.lv i'); if (i) i.style.width = Math.round(v * 100) + '%'; }, onLimit: finishRec });
+    const me = busyRec, free = ['own', 'spk', 'rl', 'rr'].includes(id), rn = /^v(\d)$/.exec(id), long = id === 'rl' || id === 'rr';
+    const h = await V.record({ max: rn ? RND[rn[1] - 1] : long ? 90 : free ? 28 : 12, onLevel: v => { const i = btn.querySelector('.lv i'); if (i) i.style.width = Math.round(v * 100) + '%'; }, onLimit: finishRec });
     if (busyRec !== me) { h.cancel(); return; }
     me.h = h; btn.classList.add('on'); btn.innerHTML = '■ Chạm để dừng <span class="lv"><i></i></span>';
   } catch (e) { busyRec = null; btn.innerHTML = label; toast(e.message); }
@@ -356,6 +396,7 @@ async function finishRec() {
     if (n) { const L = Object.assign({}, rec(d).lines), p = L[n] || { n: 0, best: 0 }; L[n] = { n: p.n + 1, best: Math.max(p.best || 0, res ? res.score : 0) }; await save(d, { lines: L }); }
     if (res) { await phStats(d, res); lastRec[b.id].res = res; if (line && !rec(d).hide) $('st-' + n).innerHTML = sentence(line, false, res); }
     box.innerHTML = resHtml(b.id, res, line);
+    if (/^v\d$/.test(b.id)) round3(b.id, res, o, d, box);
     if (res && (b.id === 'rl' || b.id === 'rr')) retell(b.id, res.text, D, d, box);
   } catch (e) { if (box) box.innerHTML = '<div class="res"><p class="mute">' + esc(e.message) + '</p></div>'; }
   finally { if (b.btn.isConnected) { b.btn.disabled = false; b.btn.innerHTML = b.label.replace('Nhại lại', 'Nhại lần nữa'); } }
@@ -488,6 +529,16 @@ function saveSet() { const o = $('kO').value.trim(), a = $('kA').value.trim(); i
 
 /* ---------- sự kiện ---------- */
 const A = {
+  vopen(b) { openVid(b.dataset.v); }, vcat(b) { vCat = b.dataset.k; renderKeep(); }, vspd(b) { vCmd('setPlaybackRate', [+b.dataset.r]); b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); },
+  async vswap() { const D = day(cur), L = allVids(), now = vidOf(D, rec(cur)), i = L.findIndex(x => x[1] === now[1]), ro = L.slice(i + 1).concat(L.slice(0, i + 1)), n = ro.find(x => x[0] !== now[0] && !vSeen(x[1])) || ro[0]; await save(cur, { vid: n[1], v3: {} }); renderKeep(); },
+  async vdone(b) { const id = vNow[1]; await Life.db.doc('eng_src/' + sid(vUrl(id))).set({ on: true, at: stamp() }); await save(cur, { vw: 1 }); b.textContent = '✓ Đã xem'; toast('Đã ghi nhận. Mai có video khác.'); },
+  async vagain() { stopAll(); await save(cur, { v3: {} }); ['v1', 'v2', 'v3'].forEach(k => { $('res-' + k).innerHTML = ''; }); paint3(); },
+  async vword(b) { const w = $('vp').value.trim().slice(0, 160); if (!/[A-Za-z]/.test(w)) return toast('Gõ cụm tiếng Anh bạn nghe được nhé.'); if (hasWord(w)) return toast('Cụm này có trong sổ rồi.'); b.disabled = true; let o = { w, vi: '', ex: w };
+    if (Life.getKey()) try { const a = await Life.ai({ model: 'claude-haiku-5-5', messages: [{ role: 'user', content: 'Người học nghe được cụm này trong video "' + vNow[2] + '": "' + w + '". JSON duy nhất: {"vi":"nghĩa tiếng Việt ngắn","ipa":"phiên âm Mỹ, không gạch chéo","note":"1 câu tiếng Việt về cách dùng","ex":"1 câu ví dụ tiếng Anh có chứa nguyên cụm đó"}' }], max_tokens: 300 }), j = V.pickJson(a.text); if (j) o = { w, vi: String(j.vi || ''), ipa: String(j.ipa || '').replace(/\//g, ''), note: String(j.note || ''), ex: String(j.ex || w) }; } catch (e) {}
+    await saveWord(o); if ($('vp')) $('vp').value = ''; b.disabled = false; },
+  async vadd() { const u = $('vl').value.trim(), id = vidId(u); if (!id) return toast(/(vt|vm)\.tiktok|tiktok\.com\/t\//.test(u) ? 'Link TikTok rút gọn chưa dùng được. Mở nó bằng trình duyệt rồi chép địa chỉ đầy đủ có chữ /video/.' : 'Chưa nhận ra link. Dán link một video YouTube hoặc TikTok nhé.'); if (allVids().some(x => x[1] === id)) { openVid(id); return toast('Video này có sẵn rồi.'); } await Life.db.doc('eng_vid/' + Life.genId()).set({ vid: id, t: $('vn').value.trim() || 'Video của mình', by: isTT(id) ? id.split('/')[0] : 'YouTube', at: stamp() }); vCat = 'mine'; renderLib(); openVid(id); },
+  async vdel(b) { if (!confirm('Bỏ video này khỏi danh sách của bạn?')) return; await Life.db.doc('eng_vid/' + b.dataset.id).delete(); vCat = ''; closeSheet(); renderKeep(); },
+
   async pickl(b) { await save(cur, { pick: +b.dataset.k }); renderKeep(); }, async reveal() { await save(cur, { rg: 1 }); renderKeep(); }, async rgrade(b) { await save(cur, { rg: +b.dataset.k }); renderKeep(); },
   async gen(b) { await save(cur, { gen: Object.assign({}, rec(cur).gen, { [b.dataset.k]: b.dataset.g }) }); const box = b.parentElement; box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); box.nextElementSibling.querySelector('button').dataset.g = b.dataset.g; },
   async make(b) { stopAll(); const p = piece(cur, b.dataset.k); if (p && !confirm('Bài mới sẽ thay bài “' + p.title + '”. Tiếp tục?')) return; makePiece(b.dataset.k, b.dataset.g); },
@@ -534,7 +585,8 @@ addEventListener('pagehide', () => { stopAll(); if (G && !$('call').hidden) G.en
 function render() { if (view === 'map') renderMap(); else if (view === 'log') renderLog(); else if (view === 'lib') renderLib(); else if (view === 'word') renderWord(); else renderDay(); }
 (async () => {
   try {
-    const [j] = await Promise.all([fetch('../data/english-2027.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }), Life.loaded]);
+    const [j, vj] = await Promise.all([fetch('../data/english-2027.json?v=2').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }), fetch('../data/eng-videos.json?v=1').then(r => r.json()).catch(() => null), Life.loaded]);
+    if (vj) VD = vj;
     C = j; C.days.forEach((x, i) => { IDX[x.d] = i; }); R = recs(); selP = phase(day(clampD(today())).w); render(); await Life.ready; R = recs(); if (view !== 'day' && !busyRec) render();
     Life.onChange(c => { // máy khác vừa học: cập nhật, nhưng không đè lên chữ đang gõ
       if (!c.colls || !c.colls.some(x => /^eng/.test(x))) return; const n = recs(), a = document.activeElement; if (a && a.tagName === 'TEXTAREA') return; R = n; if (view !== 'day' && $('sheet').hidden) render(); });

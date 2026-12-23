@@ -7,6 +7,7 @@
 button,.t a{flex:none;min-height:44px;padding:0 16px;border:1px solid #ffffff40;border-radius:22px;background:#0b1a38;color:#fff;font:600 15px system-ui;text-decoration:none;display:inline-flex;align-items:center}.t button{width:48px;padding:0;justify-content:center;background:#1f6bff;border:0;font-size:22px}
 nav{position:fixed;z-index:2;top:env(safe-area-inset-top);left:0;right:0;display:flex;gap:6px;overflow-x:auto;padding:9px 12px;scrollbar-width:none}nav [aria-pressed=true]{background:#fff;color:#1557d6}:focus-visible{outline:3px solid #4cc2ff}#cong{position:fixed;z-index:3;top:calc(9px + env(safe-area-inset-top));right:12px;width:44px;padding:0;justify-content:center;font-size:24px;background:#1f6bff;border:0}nav{right:60px!important}dialog{border:0;border-radius:22px;padding:22px;width:min(420px,calc(100vw - 24px));background:#0b1a38;color:#fff}dialog::backdrop{background:#000a}form{display:grid;gap:14px}label{display:grid;gap:6px}input{font:16px system-ui;padding:12px;border-radius:12px;border:1px solid #ffffff40;background:#050b18;color:#fff;width:100%}form button{justify-content:center;background:#1f6bff;border:0}</style></head>
 <body><nav aria-label="Chủ đề"></nav><main id="s" tabindex="0"></main><button id="cong" aria-label="Thêm video">+</button><dialog id="dl" aria-label="Thêm video"><form><h2>Thêm video</h2><label>Link TikTok hoặc YouTube<input name="u" type="url" required placeholder="https://…"></label><label>Tên dễ nhớ<input name="n"></label><button>Thêm</button></form></dialog>
+<script src="moi.js"></script>
 <script>
 // Muốn thêm video: thêm một dòng ["mã video","chủ đề","tên","kênh"] vào D
 const D=[["JLYK69W-T14","Vui","Khỉ nổi giận vì bạn được nho, mình chỉ được dưa chuột","YouTube Shorts"],
@@ -146,17 +147,20 @@ const D=[["JLYK69W-T14","Vui","Khỉ nổi giận vì bạn được nho, mình 
 ["9MpVjxxpExM","Kinh tế","Toàn cầu hóa, thương mại và nghèo đói","CrashCourse"],
 ["HfN8BnRJryQ","Kinh tế","Thương mại quốc tế và chuỗi cung ứng","CFR Education"],
 ["LCRNI04tnN8","Kinh tế","Chuỗi hoạt hình 60 giây về kinh tế học","OpenLearn from The Open University"]];
+// Video thêm hằng tuần nằm trong moi.js: [mã, chủ đề, tên, kênh, ngày thêm]. Sửa file đó, không sửa file này
+const ok=x=>Array.isArray(x)&&/^(\d{15,}|[\w-]{11})$/.test(x[0])&&x[1]&&x[2];for(const x of typeof MOI=='undefined'?[]:MOI)if(ok(x)&&!D.some(d=>d[0]==x[0]))D.unshift(x);
+const moi=x=>x[4]&&Date.now()-Date.parse(x[4])<9*864e5;
 // Video bạn tự thêm, hoặc mở sang từ My University: nhớ trên máy này
 let M=[];try{M=JSON.parse(localStorage.getItem('luot-them'))||[]}catch{}for(const x of M)if(!D.some(d=>d[0]==x[0]))D.unshift(x);
 const them=(v,n)=>{let x=D.find(d=>d[0]==v);if(!x){x=[v,'Mình thêm',n||'Video mới',''];D.unshift(x);M.unshift(x);M=M.slice(0,300);try{localStorage.setItem('luot-them',JSON.stringify(M))}catch{}if(!C.includes('Mình thêm'))C.splice(1,0,'Mình thêm')}return x[0]};
 const maV=u=>u.match(/tiktok\.com\/.*video\/(\d{15,})/)?.[1]||u.match(/(?:v=|shorts\/|youtu\.be\/)([\w-]{11})/)?.[1];
-const s=document.getElementById('s'),nav=document.querySelector('nav'),C=['Tất cả',...new Set(D.map(x=>x[1]))];let cur='Tất cả',io,hen;C.push('Đã xem');
+const s=document.getElementById('s'),nav=document.querySelector('nav'),C=['Tất cả',...new Set(D.map(x=>x[1]))];let cur='Tất cả',io,hen;if(D.some(moi))C.splice(1,0,'Mới');C.push('Đã xem');
 let X={};try{X=JSON.parse(localStorage.getItem('luot-xem'))||{}}catch{}const xem=v=>{X[v]=Date.now();try{localStorage.setItem('luot-xem',JSON.stringify(X))}catch{}};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';'),tt=v=>/^\d{15,}$/.test(v);
 const src=v=>tt(v)?`https://www.tiktok.com/player/v1/${v}?autoplay=1&loop=1&rel=0&description=0&music_info=0`:`https://www.youtube-nocookie.com/embed/${v}?autoplay=1&playsinline=1&rel=0`;
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 function draw(first){nav.innerHTML=C.map(c=>`<button aria-pressed="${c==cur}">${esc(c)}</button>`).join('');
-  let L=cur=='Đã xem'?D.filter(x=>X[x[0]]).sort((a,b)=>X[b[0]]-X[a[0]]):shuf(D.filter(x=>!X[x[0]]&&(cur=='Tất cả'||x[1]==cur)));const f=D.find(x=>x[0]==first);if(f)L=[f,...L.filter(x=>x!=f)];
+  let L=cur=='Đã xem'?D.filter(x=>X[x[0]]).sort((a,b)=>X[b[0]]-X[a[0]]):shuf(D.filter(x=>!X[x[0]]&&(cur=='Tất cả'||(cur=='Mới'?moi(x):x[1]==cur))));const f=D.find(x=>x[0]==first);if(f)L=[f,...L.filter(x=>x!=f)];
   s.innerHTML=L.map(x=>`<section data-v="${x[0]}"><div class="v ${tt(x[0])?'':'w'}"></div><div class="t"><div><h2>${esc(x[2])}</h2><p>${tt(x[0])?'TikTok':'YouTube'}${x[3]?', '+esc(x[3]):''}</p></div><button aria-label="Video sau">↓</button></div></section>`).join('')||'<section><div class="v"><h2>'+(cur=='Đã xem'?'Chưa xem video nào':'Mục này xem hết rồi')+'</h2></div></section>';s.scrollTop=0;
   io?.disconnect();io=new IntersectionObserver(E=>E.forEach(e=>{const b=e.target.querySelector('.v');if(!e.isIntersecting){b.innerHTML='';return}if(!e.target.dataset.v)return;clearTimeout(hen);hen=setTimeout(()=>xem(e.target.dataset.v),6000);if(!b.firstChild)b.innerHTML=`<iframe src="${src(e.target.dataset.v)}" title="Video" sandbox="allow-scripts allow-same-origin allow-presentation" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}),{root:s,threshold:.6});
   s.querySelectorAll('section').forEach(x=>io.observe(x))}

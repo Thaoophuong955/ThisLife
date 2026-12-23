@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lướt"><meta name="theme-color" content="#050b18"><title>Lướt có chọn lọc</title><meta name="robots" content="noindex"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<style>*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0;background:#050b18;color:#fff;font:16px/1.45 system-ui,sans-serif;overflow:hidden}
+#s{height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}section{height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:calc(62px + env(safe-area-inset-top)) 0 calc(14px + env(safe-area-inset-bottom))}
+.v{display:grid;place-items:center;overflow:hidden}.v iframe{border:0;width:100%;height:100%;background:#000}.v.w iframe{height:auto;aspect-ratio:16/9;max-height:100%}
+.t{padding:14px 18px 0;display:flex;gap:12px;align-items:center}.t div{flex:1}h2{font-size:20px;line-height:1.25;margin:0}p{margin:3px 0 0;color:#bdd0ec;font-size:14px}
+button,.t a{flex:none;min-height:44px;padding:0 16px;border:1px solid #ffffff40;border-radius:22px;background:#0b1a38;color:#fff;font:600 15px system-ui;text-decoration:none;display:inline-flex;align-items:center}.t button{width:48px;padding:0;justify-content:center;background:#1f6bff;border:0;font-size:22px}
+nav{position:fixed;z-index:2;top:env(safe-area-inset-top);left:0;right:0;display:flex;gap:6px;overflow-x:auto;padding:9px 12px;scrollbar-width:none}nav [aria-pressed=true]{background:#fff;color:#1557d6}:focus-visible{outline:3px solid #4cc2ff}#cong{position:fixed;z-index:3;top:calc(9px + env(safe-area-inset-top));right:12px;width:44px;padding:0;justify-content:center;font-size:24px;background:#1f6bff;border:0}nav{right:60px!important}dialog{border:0;border-radius:22px;padding:22px;width:min(420px,calc(100vw - 24px));background:#0b1a38;color:#fff}dialog::backdrop{background:#000a}form{display:grid;gap:14px}label{display:grid;gap:6px}input{font:16px system-ui;padding:12px;border-radius:12px;border:1px solid #ffffff40;background:#050b18;color:#fff;width:100%}form button{justify-content:center;background:#1f6bff;border:0}</style></head>
+<body><nav aria-label="Chủ đề"></nav><main id="s" tabindex="0"></main><button id="cong" aria-label="Thêm video">+</button><dialog id="dl" aria-label="Thêm video"><form><h2>Thêm video</h2><label>Link TikTok hoặc YouTube<input name="u" type="url" required placeholder="https://…"></label><label>Tên dễ nhớ<input name="n"></label><button>Thêm</button></form></dialog>
+<script>
+// Muốn thêm video: thêm một dòng ["mã video","chủ đề","tên","kênh"] vào D
+const D=[["JLYK69W-T14","Vui","Khỉ nổi giận vì bạn được nho, mình chỉ được dưa chuột","YouTube Shorts"],
+["7518512404209093918","Vui","Socrates đúng là người thích chọc tức","Landeno"],
+["7135533556159352107","Vui","Não mình lúc 3 giờ sáng, bản con vịt","sweetwaterducks"],
+["7669531917523406113","Vui","Ảo giác quay ngược: bạn thấy nó quay chiều nào?","The Illusion Master"],
+["7177533060882156843","Vui","Ở gần Socrates chắc mệt lắm","That1BlackGuy"],
+["7228947557022452997","Vui","Trò ảo giác làm bằng ngón tay","Magic Gareth"],
+["6986583554901757185","Vui","Não nhảy nhót lúc 3 giờ sáng","Uncle John"],
+["7D-8zh3XXGQ","Vui","Bản gốc: con khỉ ném trả miếng dưa","YouTube"],
+["7168987584654347562","Thần kinh","Hai neuron vươn ra tìm nhau, quay tua nhanh","Joel Bervell, MD"],
+["7332973775421541637","Thần kinh","Tế bào não truyền tin cho nhau thế nào?","DrRachelBarr"],
+["7068693952534203654","Thần kinh","TikTok làm gì với não của bạn?","AsapSCIENCE"],
+["7475372244303121695","Thần kinh","Điện thế hoạt động, tóm gọn","Spry Science"],
+["7327752017668001029","Thần kinh","Sao ký ức của mình thường bắt đầu từ khoảng 4 tuổi?","DrRachelBarr"],
+["WhowH0kb7n0","Thần kinh","Truyền tin qua synapse trong 2 phút","Neuroscientifically Challenged"],
+["7275373125997448490","Thần kinh","Vì sao mình mơ?","Popular Mechanics"],
+["7417891075651570950","Thần kinh","Sao tin sai lại dính lâu trong đầu?","DrRachelBarr"],
+["7223106947883568389","Thần kinh","5 mẹo nhớ lâu từ một nhà khoa học thần kinh","DrRachelBarr"],
+["JVvMSwsOXPw","Thần kinh","Hạch hạnh nhân trong 2 phút","Neuroscientifically Challenged"],
+["LNs9ruzoTmI","Thần kinh","Hệ viền trong 2 phút","Neuroscientifically Challenged"],
+["6986808512080907526","Triết học","Con tàu Theseus: thay hết ván, còn là nó không?","Dexter.mp4"],
+["6971921139807407366","Triết học","Một góc lớp học về hang động của Plato","Julian de Medeiros"],
+["7502711205300145430","Tư duy","Người rơm và người thép","Philosophy Minis"],
+["okVLyoi8u0c","Triết học","Chiếc nhẫn của Gyges, bản ngắn","YouTube Shorts"],
+["7246848092685798682","Hành vi","Hữu dụng là gì? 60 giây","tutor2u"],
+["7245359781265902875","Kinh tế","Tăng trưởng kinh tế, 60 giây","tutor2u"],
+["7245359787364584730","Kinh tế","Chu kỳ kinh tế, 60 giây","tutor2u"],
+["7234903936820317467","Kinh tế","Tỷ giá, 60 giây","tutor2u"],
+["7343790311635733765","AI","Bên trong ChatGPT có những gì?","Tiff In Tech"],
+["7519951038451830038","Tài chính","Lãi kép, giải thích bằng mèo","Whisker Pedia"],
+["7264502555139493127","Tài chính","Lãi đơn và lãi kép trong 60 giây","Michael Rusli"],
+["1A_CAkYt3GY","Triết học","Triết học là gì, trong một tập ngắn","CrashCourse"],
+["vo4pMVb0R6M","Triết học","Tâm lý học là gì, từ Freud tới nay","CrashCourse"],
+["Rl2LwnaUA-k","Thần kinh","Ba ca bệnh lạ hé lộ cách não làm việc","TED"],
+["TjPFZaMe2yw","Thần kinh","Hoạt hình ngắn: 3 mẹo học, trong đó có tự kiểm tra","TED-Ed"],
+["bSycdIx-C48","Thần kinh","Trí nhớ được tạo ra thế nào","CrashCourse"],
+["gedoSfZvBgE","Thần kinh","Hoạt hình ngắn: vì sao ngủ giúp học","TED-Ed"],
+["R2ciPGVQHio","Thần kinh","Video tiếng Việt về sách khoa học giấc ngủ","Duy Thanh Nguyen"],
+["7343043415963307310","Thần kinh","Khoảnh khắc nửa ngủ nửa thức, kể bởi một nhà khoa học thần kinh","TikTok · @dr.benrein"],
+["vHrmiy4W9C0","Thần kinh","Làm quen các vùng não","CrashCourse"],
+["yXbAMHzYGJ0","Thần kinh","Phineas Gage: thanh sắt xuyên qua thùy trán","Harvard University"],
+["W2hHt_PXe5o","Thần kinh","Điện thế hoạt động trong 2 phút","Neuroscientifically Challenged"],
+["-mHgPfXHzJE","Thần kinh","LTP trong 2 phút","Neuroscientifically Challenged"],
+["LNHBMFCzznE","Thần kinh","TEDx: não thay đổi khi bạn học","TEDx Talks"],
+["42QuXLucH3Q","Thần kinh","Vì sao nhiều nghiên cứu công bố có thể sai","Veritasium"],
+["ofweqU0Lz4I","Thần kinh","Tương quan và nhân quả, bản hoạt hình","Sprouts"],
+["hFV71QPvX2I","Thần kinh","Nghiên cứu tâm lý được làm thế nào","CrashCourse"],
+["qG2SwE_6uVM","Thần kinh","Pavlov và Skinner trong một tập","CrashCourse"],
+["7479942612288425247","Thần kinh","Khoa học thần kinh của thói quen xấu, bản siêu ngắn","TikTok · @doctor.bing"],
+["81_ekJjK0YA","Thần kinh","Hai mặt của dopamine, video tiếng Việt từ bài viết Spiderum","Beyond Limits"],
+["arj7oStGLkU","Triết học","TED rất vui: trong đầu một bậc thầy trì hoãn","TED"],
+["BrTL6e1iVCk","Triết học","Khoa học về trì hoãn, tiếng Việt","Mạnh Hải"],
+["KETTtiprINU","Triết học","Tương hợp luận: tự do trong thế giới có nguyên nhân","CrashCourse"],
+["6924650493755084038","Triết học","15 giây từ một nhà tâm lý: trì hoãn không phải lười","TikTok · @drjulie"],
+["vJG698U2Mvo","Thần kinh","Thử ngay: đếm đường chuyền bóng. Xem trước khi đọc bài!","Daniel Simons"],
+["IGQmdoK_ZfY","Thần kinh","Phiên bản khó hơn, dành cho người đã biết trò trên","Daniel Simons"],
+["UtKt8YF7dgQ","Thần kinh","Người làm thí nghiệm kể lại","Beckman Institute at Illinois"],
+["PqtggjVAi8M","Thần kinh","Kurzgesagt: ký ức được cất ở đâu","Kurzgesagt"],
+["PrvtOWEXDIQ","Triết học","Aristotle và đức hạnh","CrashCourse"],
+["ebXCCEBDgHk","Triết học","Giáo sư Michael Puett giảng Trang Tử","SW12X - ChinaX"],
+["4q1dgn_C0AU","Hành vi","Dan Gilbert: ta đoán sai niềm vui của mình thế nào","TED"],
+["HZGCoVF3YvM","Hành vi","Bayes bằng hình, đẹp và dễ hiểu","3Blue1Brown"],
+["R13BD8qKeTg","Hành vi","Cái bẫy Bayes","Veritasium"],
+["lG4VkPoG3ko","Hành vi","Nghịch lý xét nghiệm y tế","3Blue1Brown"],
+["NKEhdsnKKHs","Triết học","Cách lập luận","CrashCourse"],
+["WuyPuH9ojCE","Thần kinh","Hoạt hình: căng thẳng làm gì với não","TED-Ed"],
+["QAeBKRaNri0","Thần kinh","Trục HPA trong 2 phút","Neuroscientifically Challenged"],
+["4KbSRXP0wik","Thần kinh","Cảm xúc, căng thẳng và sức khỏe","CrashCourse"],
+["9Vmwsg8Eabo","Thần kinh","Vsauce: điều gì đáng sợ nhất?","Vsauce"],
+["R9OCA6UFE-0","Triết học","Hoạt hình: triết lý Khắc kỷ","TED-Ed"],
+["n46umYA_4dM","Thần kinh","Tri giác: thấy là tin, hay tin là thấy?","CrashCourse"],
+["sUrV6oZ3zsk","Thần kinh","Đo tính cách thế nào","CrashCourse"],
+["h6HLDV0T5Q8","Thần kinh","Ta nghĩ về người khác thế nào","CrashCourse"],
+["RKK7wGAYP6k","Thần kinh","TED: ngôn ngữ và cách nghĩ. Diễn giả nghiêng về phía ủng hộ","TED"],
+["meiU6TxysCg","Hành vi","Rất vui: hai con khỉ được trả công không đều","TED Blog Video"],
+["xpkxLKV_3d0","Hành vi","Trò tối hậu thư theo lý thuyết trò chơi","William Spaniel"],
+["128Ts5r9NRE","Thần kinh","Bobo và học qua quan sát","CrashCourse"],
+["V2EMuoM5IX4","Hành vi","Hoạt hình: vì sao ta quyết định thiếu hợp lý","TED-Ed"],
+["dqxQ3E1bubI","Hành vi","Kinh tế học hành vi trong một tập","CrashCourse"],
+["HqekWf-JC-A","Hành vi","TED: bạn có thật biết vì sao mình chọn?","TED"],
+["jReX7qKU2yc","Thần kinh","Ý thức trong một tập","CrashCourse"],
+["HVWbrNls-Kw","Thần kinh","Nhớ và quên","CrashCourse"],
+["yg16u_bzjPE","Triết học","Hoạt hình: bài toán xe điện","TED-Ed"],
+["-a739VjqdSI","Triết học","Chủ nghĩa vị lợi","CrashCourse"],
+["8bIys6JoEDw","Triết học","Kant và mệnh lệnh tuyệt đối","CrashCourse"],
+["XNbaR54Gpj4","Thần kinh","TED: ta luôn nghĩ mình đã đổi xong","TED"],
+["8KkKuTCFvzI","Thần kinh","TED: nghiên cứu hạnh phúc dài nhất","TED"],
+["UHwVyplU3Pg","Triết học","Hoạt hình: tôi là ai?","TED-Ed"],
+["trqDnLNRuSc","Triết học","Các thuyết về đồng nhất cá nhân","CrashCourse"],
+["17WiQ_tNld4","Triết học","Lập luận chống lại một \"tôi\" cố định","CrashCourse"],
+["PsihkFWDt3Y","Hành vi","TED: mua hạnh phúc thế nào cho đúng","TED"],
+["XgRlrBl-7Yg","Hành vi","Kahneman: cái tôi trải nghiệm và cái tôi ghi nhớ","TED"],
+["Qy5A8dVYU3k","Hành vi","Killingsworth: ở lại với hiện tại","TED"],
+["Ra1Dmz-5HjU","Triết học","Thế nào là một đời tốt?","CrashCourse"],
+["vSQjk9jKarg","Triết học","Veritasium: bí quyết đời tốt từ nghiên cứu dài nhất","Veritasium"],
+["qPix_X-9t7E","Thần kinh","Hệ thần kinh, phần mở đầu","CrashCourse"],
+["W4N-7AlzK7s","Thần kinh","Các chất hóa học trong đầu bạn","CrashCourse"],
+["G2XBIkHW954","Thần kinh","TED: thiên tài ngôn ngữ của trẻ sơ sinh","TED"],
+["eWHH9je2zG4","Thần kinh","Tuyến nội tiết và hormone","CrashCourse"],
+["_f5fR7NXg7k","Thần kinh","Mô hình LIF giải thích bằng hình","YouTube"],
+["Kpev-Lb0EAg","Hành vi","Daniel Kahneman nói về quyết định tiền bạc","Big Think"],
+["n1b7piSmmME","Hành vi","5 kiểu ta dại với tiền, có kế toán tâm lý","Two Cents"],
+["GKsfKceHhcQ","Hành vi","Chi phí chìm trong khoảng 5 phút","Logic & Philosophy"],
+["7655084007608044814","Hành vi","Chi phí chìm và chuyện khởi nghiệp","TikTok · @aidecipher"],
+["yR8ev2jzzX0","Hành vi","Richard Thaler nói về Nudge bản cuối","Sydney Executive Plus"],
+["7655241919563369750","Hành vi","Vì sao 35.000 đô bỗng thấy rẻ, một clip ngắn","TikTok · @limitlessyoumotivation"],
+["aEzMwNBjkAU","Triết học","Khủng hoảng hiện sinh là gì","The School of Life"],
+["YaDvRdLMkHs","Triết học","Chủ nghĩa hiện sinh","CrashCourse"],
+["mjQwedC1WzI","Triết học","Các góc nhìn về cái chết","CrashCourse"],
+["f-Vs7gRyE8o","Tài chính","Một cách quản lý chi tiêu, từ The Present Writer","The Present Writer"],
+["OHRZmqaZNVY","Tài chính","Sai lầm tài chính tuổi 20, từ The Present Writer","The Present Writer"],
+["Te8jKVLoD9M","Tài chính","Tóm tắt tiếng Việt sách Tâm lý học về tiền","Mỗi Ngày Một Quyển"],
+["qEB6y4DklNY","Tài chính","Khan Academy: lãi kép từ đầu","Khan Academy"],
+["jTW777ENc3c","Tài chính","Lãi kép trong một phút","One Minute Economics"],
+["I81xqr8HzBE","Tài chính","Vì sao người ta đầu tư, có nói lạm phát","The Plain Bagel"],
+["o0_LxX_n3A4","Tài chính","Các lựa chọn phổ biến ở Việt Nam trong 13 phút. Xem để hiểu, không phải để mua theo","Spiderum"],
+["1Ob-hAYCnJE","Tài chính","Đầu tư 101 của Ben Felix","Ben Felix"],
+["p25PPBgMiEk","Tài chính","Chọn tỉ lệ cổ phiếu và trái phiếu","Ben Felix"],
+["GuaKeDS6UKU","AI","Xem trước một luồng tự động có AI trông ra sao","n8n"],
+["dpoMEcXjVH8","AI","Nhìn dữ liệu chạy qua từng ô trong n8n","Kevin Stratvert"],
+["0BzaIm7Fwyo","AI","Dựng workflow đầu tiên, 15 phút, từ chính n8n","n8n"],
+["EH5jx5qPabU","AI","Bản cho người không viết mã, 25 phút","Futurepedia"],
+["gPUcv0A_cOs","AI","Agent là gì, giải thích bằng ví dụ đời thường","n8n Lab"],
+["ZHH3sr234zY","AI","Khóa n8n dài, để tra khi bí","Nate Herk | AI Automation"],
+["kdJ6aGToDlo","Tư duy","Tính hợp lệ của lập luận, ngắn và rõ","Wireless Philosophy"],
+["7598573039478934806","Tư duy","Vì sao người giỏi nói sai ngoài ngành của mình","TikTok · @philosophyminis"],
+["_Qd3erAPI9w","Tư duy","Thiên lệch người sống sót, từ kênh của Veritasium","2veritasium"],
+["BrK7X_XlGB8","Tư duy","Tư duy Bayes bằng hình, dễ hơn","Julia Galef"],
+["sxYrzzy3cq8","Tư duy","Thống kê có thể đánh lừa: nghịch lý Simpson","TED-Ed"],
+["MKO1icFVtDc","Kinh tế","Tổng quan kinh tế vĩ mô, có GDP","Jacob Clifford"],
+["7506316866147798318","Kinh tế","Mèo giải thích lạm phát bằng chuối","TikTok · @phdkitty"],
+["BHw4NStQsT8","Kinh tế","Suy thoái, siêu lạm phát và đình lạm","CrashCourse"],
+["1dq7mMort9o","Kinh tế","Chính sách tiền tệ và Fed","CrashCourse"],
+["geoe-6NBy10","Kinh tế","Xuất nhập khẩu và tỷ giá","CrashCourse"],
+["NI9TLDIPVcs","Kinh tế","Chuyên môn hóa và thương mại","CrashCourse"],
+["9MpVjxxpExM","Kinh tế","Toàn cầu hóa, thương mại và nghèo đói","CrashCourse"],
+["HfN8BnRJryQ","Kinh tế","Thương mại quốc tế và chuỗi cung ứng","CFR Education"],
+["LCRNI04tnN8","Kinh tế","Chuỗi hoạt hình 60 giây về kinh tế học","OpenLearn from The Open University"]];
+// Video bạn tự thêm, hoặc mở sang từ My University: nhớ trên máy này
+let M=[];try{M=JSON.parse(localStorage.getItem('luot-them'))||[]}catch{}for(const x of M)if(!D.some(d=>d[0]==x[0]))D.unshift(x);
+const them=(v,n)=>{let x=D.find(d=>d[0]==v);if(!x){x=[v,'Mình thêm',n||'Video mới',''];D.unshift(x);M.unshift(x);M=M.slice(0,300);try{localStorage.setItem('luot-them',JSON.stringify(M))}catch{}if(!C.includes('Mình thêm'))C.splice(1,0,'Mình thêm')}return x[0]};
+const maV=u=>u.match(/tiktok\.com\/.*video\/(\d{15,})/)?.[1]||u.match(/(?:v=|shorts\/|youtu\.be\/)([\w-]{11})/)?.[1];
+const s=document.getElementById('s'),nav=document.querySelector('nav'),C=['Tất cả',...new Set(D.map(x=>x[1]))];let cur='Tất cả',io,hen;C.push('Đã xem');
+let X={};try{X=JSON.parse(localStorage.getItem('luot-xem'))||{}}catch{}const xem=v=>{X[v]=Date.now();try{localStorage.setItem('luot-xem',JSON.stringify(X))}catch{}};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';'),tt=v=>/^\d{15,}$/.test(v);
+const src=v=>tt(v)?`https://www.tiktok.com/player/v1/${v}?autoplay=1&loop=1&rel=0&description=0&music_info=0`:`https://www.youtube-nocookie.com/embed/${v}?autoplay=1&playsinline=1&rel=0`;
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function draw(first){nav.innerHTML=C.map(c=>`<button aria-pressed="${c==cur}">${esc(c)}</button>`).join('');
+  let L=cur=='Đã xem'?D.filter(x=>X[x[0]]).sort((a,b)=>X[b[0]]-X[a[0]]):shuf(D.filter(x=>!X[x[0]]&&(cur=='Tất cả'||x[1]==cur)));const f=D.find(x=>x[0]==first);if(f)L=[f,...L.filter(x=>x!=f)];
+  s.innerHTML=L.map(x=>`<section data-v="${x[0]}"><div class="v ${tt(x[0])?'':'w'}"></div><div class="t"><div><h2>${esc(x[2])}</h2><p>${tt(x[0])?'TikTok':'YouTube'}${x[3]?', '+esc(x[3]):''}</p></div><button aria-label="Video sau">↓</button></div></section>`).join('')||'<section><div class="v"><h2>'+(cur=='Đã xem'?'Chưa xem video nào':'Mục này xem hết rồi')+'</h2></div></section>';s.scrollTop=0;
+  io?.disconnect();io=new IntersectionObserver(E=>E.forEach(e=>{const b=e.target.querySelector('.v');if(!e.isIntersecting){b.innerHTML='';return}if(!e.target.dataset.v)return;clearTimeout(hen);hen=setTimeout(()=>xem(e.target.dataset.v),6000);if(!b.firstChild)b.innerHTML=`<iframe src="${src(e.target.dataset.v)}" title="Video" sandbox="allow-scripts allow-same-origin allow-presentation" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}),{root:s,threshold:.6});
+  s.querySelectorAll('section').forEach(x=>io.observe(x))}
+nav.onclick=e=>{if(e.target.tagName=='BUTTON'){cur=e.target.textContent;draw()}};
+s.onclick=e=>{if(e.target.tagName=='BUTTON')s.scrollBy({top:s.clientHeight,behavior:'smooth'})};
+const tu=()=>{const [v,n='']=location.hash.slice(1).split('~');let t='';try{t=decodeURIComponent(n).slice(0,120)}catch{}draw(/^(\d{15,}|[\w-]{11})$/.test(v)?them(v,t):'')};
+addEventListener('hashchange',tu);tu();
+const dl=document.getElementById('dl'),f=dl.querySelector('form');document.getElementById('cong').onclick=()=>{f.reset();f.u.setCustomValidity('');dl.showModal()};f.u.oninput=()=>f.u.setCustomValidity('');
+f.onsubmit=e=>{e.preventDefault();const v=maV(f.u.value.trim());if(!v){f.u.setCustomValidity('Dán link đầy đủ của một video TikTok hoặc YouTube nhé. Link rút gọn vt.tiktok.com thì chưa đọc được.');f.u.reportValidity();return}cur='Tất cả';delete X[v];draw(them(v,f.n.value.trim()));dl.close()};
+</script></body></html>

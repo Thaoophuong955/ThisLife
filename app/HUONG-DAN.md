@@ -53,3 +53,12 @@ Mở `core/config.js`, thay `https://YOUR-PROJECT.supabase.co` và `YOUR-ANON-KE
 - This Life / My World lưu nguyên trạng thái theo từng app: nếu sửa cùng lúc trên 2 máy, bản lưu sau cùng sẽ thắng. Lịch & Tiền thì đồng bộ theo từng việc / từng khoản.
 - ⚙️ **Sao lưu → Tải bản sao lưu** để giữ 1 bản dự phòng toàn bộ dữ liệu (không gồm ảnh).
 - Muốn đổi tên app: sửa `appName` trong `core/config.js` và thẻ `<title>` trong `index.html`.
+
+## Tab Tiếng Anh
+File mới: `apps/english.html`, `apps/english.js`, `core/eng-voice.js`, `data/english-2027.json`. File sửa: `index.html`.
+Không cần chạy thêm gì trong Supabase: bài học dùng chung bảng `docs` (coll `eng`, `eng_err`).
+
+**OpenAI (gọi nói chuyện):** platform.openai.com → Billing nạp khoảng 10 USD, tắt tự nạp thêm → API keys → tạo key riêng → dán vào tab Tiếng Anh ⚙️ → *Lưu và thử*. Gói ChatGPT Plus không dùng được cho API.
+**Azure (giọng mẫu + chấm từng âm):** portal.azure.com → tạo *Speech service* → gói Free F0, vùng Southeast Asia → Keys and Endpoint → dán KEY 1.
+**Claude (chấm viết):** dùng chung key đã nhập ở màn Hôm nay.
+Key lưu trên từng máy: iPhone và iPad nhập riêng.

@@ -6,8 +6,8 @@
 <title>Tiếng Anh 2027</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../core/config.js"></script>
-<script src="../core/life.js"></script>
-<script src="../core/eng-voice.js?v=3"></script>
+<script src="../core/life.js?v=2"></script>
+<script src="../core/eng-voice.js?v=4"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -151,6 +151,19 @@ audio{width:100%;margin-top:10px;display:block}
 @media(min-width:900px){.vl{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}.vrow:nth-child(2){border-top:0}}
 .mt{width:100%;border-collapse:collapse;margin-top:8px;font-size:16px}.mt th,.mt td{padding:9px 0;border-top:1px solid var(--line);text-align:left;font-weight:500;vertical-align:top}.mt thead th{border:0;font-size:13px;color:var(--mute);padding:0 0 6px}.mt td,.mt thead th:not(:first-child){text-align:right;white-space:nowrap;padding-left:12px}.mt small{color:var(--mute);font-size:12.5px;font-weight:400}.mt th small{display:block}
 .mb{display:flex;gap:8px;align-items:flex-end;height:140px;margin-top:8px}.mb div{flex:1;max-width:56px;text-align:center;font-size:11.5px;color:var(--mute)}.mb b{color:var(--ink)}.mb i{display:block;border-radius:6px 6px 0 0;background:var(--ink)}
+.pg{display:flex;gap:4px;margin:12px 0 6px}.pg i{flex:1;height:6px;border-radius:3px;background:rgba(0,0,0,.14)}.pg i.d{background:rgba(0,0,0,.5)}.pg i.c{background:#0b0b0b}
+.pg i{overflow:hidden}.pg u{display:block;height:100%;background:#0b0b0b;text-decoration:none}
+.lw{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:11px 0;border-top:1px solid var(--line);align-items:center}.lw button,.sm button{width:44px;height:44px;border-radius:12px;background:var(--line);text-align:center}.lw small{display:block;color:var(--mute);font-size:13.5px;line-height:1.4;margin-top:2px}.lw>span>b{font-size:17px}.sm{display:grid;grid-template-columns:1fr 44px;gap:10px;align-items:center;margin-top:8px;font-size:16.5px;line-height:1.45}
+.pl{display:grid;grid-template-columns:26px 1fr auto;gap:8px;padding:9px 0;border-top:1px solid var(--line);align-items:baseline}.pl:first-of-type{border-top:0}.pl b,.pl small{color:var(--mute);font-size:14px;font-weight:500}.pl span{font-weight:600}
+.ft{margin-top:18px;text-align:center}.ft .lnk{margin-top:10px;min-height:44px}
+.cnt{margin-top:16px;font-size:14px;font-weight:600;color:var(--mute)}.cnt+.card{margin-top:8px}
+.big{line-height:1.4}p.big{font-size:23px;font-weight:500;margin:10px 0 6px}p.big mark{background:var(--pk);color:#0b0b0b;border-radius:5px;padding:0 4px}
+.wd{font-size:23px;line-height:1.5;font-weight:500;margin:10px 0 6px}.wd .g{color:var(--ok)}.wd .m{color:var(--mid)}.wd .b{color:var(--bad);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}.wd .t{font-weight:700}
+.btns.two,.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.one .score{margin-top:14px}
+.pw{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mute)}.pw button{min-height:44px;padding:0 12px;border-radius:11px;background:var(--line);color:var(--ink);font-weight:600;font-size:16px}
+.fx{padding:13px 0;border-top:1px solid var(--line)}.fx:first-of-type{border-top:0}.fx s{color:var(--bad);text-decoration-thickness:1.5px}.fx .gd{font-size:18px;font-weight:600;color:var(--ok);margin-top:4px}.fx p+.mute{margin-top:5px}
+.ck{margin-top:7px;line-height:1.45}.card.me audio{margin-top:8px}.fl textarea{margin-top:14px}
+.load{height:6px;border-radius:3px;background:rgba(0,0,0,.14);overflow:hidden;margin-top:14px}.load i{display:block;width:35%;height:100%;border-radius:3px;background:#0b0b0b;animation:ld 1.6s ease-in-out infinite alternate}@keyframes ld{from{transform:translateX(-20%)}to{transform:translateX(210%)}}
 </style>
 </head>
 <body>
@@ -160,6 +173,6 @@ audio{width:100%;margin-top:10px;display:block}
 <div id="call" hidden role="dialog" aria-modal="true" aria-label="Cuộc gọi luyện nói"></div>
 <button id="pick" class="btn" hidden data-a="pick">＋ Tra và lưu cụm này</button>
 <div id="toast" hidden role="status"></div>
-<script src="english.js?v=4"></script>
+<script src="english.js?v=5"></script>
 </body>
 </html>

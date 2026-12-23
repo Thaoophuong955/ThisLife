@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="core/config.js"></script>
-<script src="core/life.js"></script>
+<script src="core/life.js?v=2"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#0b0b0b,#f3f3f3);--mute:light-dark(#6a6a6a,#9b9b9b);--line:light-dark(#e9e9e9,#242424);--card:light-dark(#f5f5f5,#161616);--acc:#b8f5d0;--peach:#ffd3c4;--sun:#ffe7a1;--lav:#e3dcff;--red:light-dark(#d93036,#ff6b70);--tabH:64px;--safeB:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
@@ -308,7 +308,7 @@ let signed=false;
 let tt;function toast(m){const b=$('toast');b.innerHTML='<div>'+esc(m)+'</div>';b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,3500)}
 
 /* ---------- tabs & khung ---------- */
-const FR={lich:'apps/lich.html#cong-viec',tienganh:'apps/english.html?v=4',nhatky:'apps/thislife.html',thegioi:'apps/myworld.html'};
+const FR={lich:'apps/lich.html#cong-viec',tienganh:'apps/english.html?v=5',nhatky:'apps/thislife.html',thegioi:'apps/myworld.html'};
 const frames={};
 let cur='today';
 function frame(k){

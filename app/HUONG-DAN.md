@@ -68,3 +68,5 @@ Key lưu trên từng máy: iPhone và iPad nhập riêng.
 **Video:** mỗi ngày một video YouTube hoặc TikTok ở phần Nghe, kho đầy đủ ở Thư viện → Video. Danh sách nằm trong `data/eng-videos.json`. Dán link của mình ở cuối trang Video (TikTok cần địa chỉ đầy đủ có chữ /video/).
 
 **Bài đo hằng tháng:** tab Tiến bộ. Đọc 3 câu cố định và nói 2 phút về một đề cố định, đo lại sau mỗi 28 ngày. Đừng đổi câu, đề hay thang chấm giữa năm, nếu không số liệu sẽ không so được.
+
+**Buổi học (bản mới):** mỗi ngày là một đường thẳng cùng một chủ đề: Ôn lại → Nghe, luyện âm, nhại → Nói, chữa, nói lại → Gọi, chữa, gọi lại → Đọc → Viết → Tổng kết. Bài do Claude soạn và lưu ở `eng_read/<ngày>_les`, tiến độ ở trường `fl` của `eng/<ngày>`. Không có Claude key thì dùng bài soạn sẵn trong `data/english-2027.json`. Bản thu giọng chỉ nằm trên máy đang dùng, tự xóa sau 60 ngày.

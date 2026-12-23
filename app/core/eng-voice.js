@@ -72,6 +72,22 @@
     async get(k) { try { const d = await this.open(); return await new Promise(r => { const q = d.transaction('a').objectStore('a').get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); }); } catch (e) { return null; } },
     async set(k, v) { try { const d = await this.open(); d.transaction('a', 'readwrite').objectStore('a').put(v, k); } catch (e) {} }
   };
+  // bản thu của người học: chỉ nằm trên máy này, tự xóa sau 60 ngày
+  const keep = (k, buf, type) => cache.set(k, { buf, type, at: Date.now() }), kept = k => cache.get(k);
+  setTimeout(async () => { try { const d = await cache.open(), t = d.transaction('a', 'readwrite').objectStore('a'), q = t.openCursor(IDBKeyRange.bound('me|', 'me|\uffff')); q.onsuccess = () => { const c = q.result; if (!c) return; if (Date.now() - (c.value.at || 0) > 60 * 864e5) c.delete(); c.continue(); }; } catch (e) {} }, 4000);
+  // cuộc gọi: bỏ khoảng lặng, chỉ giữ tiếng người học, tối đa 3 phút, để Azure chấm
+  async function squeeze(buf) {
+    const pcm = await new OfflineAudioContext(1, 16000, 16000).decodeAudioData(buf.slice(0)), x = pcm.getChannelData(0), F = 320, n = Math.floor(x.length / F), e = new Float32Array(n); let pk = 0;
+    for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < F; j++) { const v = x[i * F + j]; s += v * v; } e[i] = Math.sqrt(s / F); if (e[i] > pk) pk = e[i]; }
+    const th = Math.max(.006, pk * .1), on = new Uint8Array(n); for (let i = 0; i < n; i++) if (e[i] > th) for (let k = Math.max(0, i - 12); k < Math.min(n, i + 22); k++) on[k] = 1;
+    let m = 0; for (const v of on) m += v; m = Math.min(m, 180 * 50); if (!m) throw err('Không nghe thấy tiếng bạn trong bản thu.', 'empty'); const o = new Float32Array(m * F); let p = 0; for (let i = 0; i < n && p < m; i++) if (on[i]) { o.set(x.subarray(i * F, i * F + F), p * F); p++; } return wav(o);
+  }
+  // chép lời theo ý, để so với bản Azure nghe theo âm
+  async function scribe(buf, about) {
+    const key = get(LS.okey); if (!key) return ''; const f = new FormData(); f.append('file', new File([buf], 'a.wav', { type: 'audio/wav' })); f.append('model', 'gpt-transcribe');
+    f.append('prompt', 'A Vietnamese learner speaks English, with an accent, hesitations and grammar mistakes. Keep the mistakes exactly as spoken. They are answering: ' + about);
+    const r = await timeout(fetch('https://api.openai.com/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: 'Bearer ' + key }, body: f }), 45000, 'OpenAI chép lời quá lâu.'); if (!r.ok) return ''; return String((await r.json()).text || '').trim();
+  }
   // lines: [['A'|'B', 'câu nói'], ...] → podcast hai giọng; chuỗi thường → một giọng
   const MATE = { 'en-US-JennyNeural': 'en-US-GuyNeural', 'en-US-AriaNeural': 'en-US-DavisNeural', 'en-US-GuyNeural': 'en-US-JennyNeural', 'en-US-DavisNeural': 'en-US-AriaNeural' };
   async function long(src) {
@@ -185,7 +201,7 @@
   const VOW = /[aeiouæɑɒɔəɚɛɜɝɪʊʌ]/;
   async function assess(wavBuf, ref) {
     const c = cfg(), key = get(LS.akey); if (!key) throw err('Chưa có Azure key.', 'no_key');
-    const S = await sdk(), sc = S.SpeechConfig.fromSubscription(key, c.region); sc.speechRecognitionLanguage = 'en-US';
+    const S = await sdk(), sc = S.SpeechConfig.fromSubscription(key, c.region); sc.speechRecognitionLanguage = 'en-US'; try { sc.setProperty('SPEECH-TransmitLengthBeforThrottleMs', '150000'); } catch (e) {}
     const au = S.AudioConfig.fromWavFileInput(new File([wavBuf], 'a.wav', { type: 'audio/wav' }));
     const rec = new S.SpeechRecognizer(sc, au);
     const pa = S.PronunciationAssessmentConfig.fromJSON(JSON.stringify({ referenceText: ref ? ref.replace(/’/g, "'") : '', gradingSystem: 'HundredMark', granularity: 'Phoneme', phonemeAlphabet: 'IPA', nBestPhonemeCount: 3, enableMiscue: !!ref }));
@@ -264,6 +280,7 @@
     if (!window.RTCPeerConnection) throw err('Trình duyệt này không gọi được. Dùng Safari hoặc Chrome bản mới.', 'no_rtc');
     const stream = await mic(); // xin micro trước, ngay trong lần chạm
     const st = { log: [], turns: 0, sec: 0, usd: 0, muted: false }, model = cfg().model;
+    let mr = null; const mc = []; try { mr = new MediaRecorder(stream); mr.ondataavailable = e => e.data.size && mc.push(e.data); mr.start(1000); } catch (e) { mr = null; }
     let pc, dc, audio, ended = false, t0 = 0, spAt = 0, twisted = false, fb = null, busyResp = false, started = false;
     const on = (n, v) => { try { o['on' + n] && o['on' + n](v); } catch (e) { console.warn(e); } };
     const send = m => { if (dc && dc.readyState === 'open') dc.send(JSON.stringify(m)); };
@@ -317,15 +334,15 @@
       mute(v) { st.muted = v; stream.getAudioTracks().forEach(t => { t.enabled = !v; }); },
       nudge(kind) {
         const T = {
-          stuck: 'The learner is stuck for words. In one short friendly sentence, invite them to describe it another way, and give ONE keyword as a hint. Do not give a full answer.',
+          stuck: 'The learner is stuck for words. In one short friendly sentence, in character, offer ONE useful word, then ask an easier question. Do not ask them to repeat anything.',
           slow: 'The learner did not catch that. Say your last message again, slower, with simpler words. Keep speaking a bit slower from now on.',
-          say: 'The learner wants a model line. Say ONE natural sentence they could use right now, then ask them to say it with one changed detail.'
+          say: 'The learner wants a model line. Say ONE natural sentence they could answer with right now, starting with: You could say. Then go straight back to the conversation as your character.'
         };
         if (busyResp) { send({ type: 'response.cancel' }); send({ type: 'output_audio_buffer.clear' }); }
         sys(T[kind]); send({ type: 'response.create' });
       },
       async finish(want) {
-        speechEnd(); addUse({ sec: st.sec }); stream.getAudioTracks().forEach(t => { t.enabled = false; }); audio.muted = true;
+        speechEnd(); addUse({ sec: st.sec }); if (mr && mr.state !== 'inactive') { const dn = new Promise(r => { mr.onstop = r; setTimeout(r, 1500); }); try { mr.stop(); await dn; st.blob = new Blob(mc, { type: mr.mimeType || 'audio/mp4' }); } catch (e) {} } stream.getAudioTracks().forEach(t => { t.enabled = false; }); audio.muted = true;
         let out = null;
         if (want && !ended && dc.readyState === 'open' && st.turns > 0) {
           if (busyResp) { send({ type: 'response.cancel' }); await new Promise(r => setTimeout(r, 500)); }
@@ -340,7 +357,7 @@
   function pickJson(t) { const a = String(t || '').indexOf('{'), b = String(t || '').lastIndexOf('}'); if (a < 0 || b < a) return null; try { return JSON.parse(t.slice(a, b + 1)); } catch (e) { return null; } }
 
   window.Voice = {
-    cfg, setCfg, usage, long, merge, say, stopSay, prefetch, unlock, record, playBlob, assess, call, pickJson, styleOf, parse, costOf,
+    cfg, setCfg, usage, long, keep, kept, scribe, squeeze, merge, say, stopSay, prefetch, unlock, record, playBlob, assess, call, pickJson, styleOf, parse, costOf,
     hasOpenAI: () => !!get(LS.okey), hasAzure: () => !!get(LS.akey),
     setOpenAI: k => put(LS.okey, k.trim()), setAzure: k => put(LS.akey, k.trim()),
     testOpenAI: () => secret({ instructions: 'test' }), testAzure: () => { unlock(); return synth('Hi! Your voice coach is ready.', 'Vui').then(b => playBlob(new Blob([b], { type: 'audio/mpeg' }))); }

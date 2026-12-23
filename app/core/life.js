@@ -443,6 +443,7 @@
     const model = opt.model || getModel();
     const body = { model, max_tokens: opt.max_tokens || 1500, messages: opt.messages };
     if (opt.system) body.system = opt.system;
+    if (opt.output_config) body.output_config = opt.output_config;
     if (opt.temperature != null) body.temperature = opt.temperature;
     let res;
     try {
@@ -460,7 +461,7 @@
     }
     addUsage(model, j && j.usage);
     const text = ((j && j.content) || []).filter(b => b.type === 'text').map(b => b.text).join('').trim();
-    return { text, usage: j && j.usage };
+    return { text, usage: j && j.usage, stop: j && j.stop_reason };
   }
   const sample = (prompt, opt) => ai({ messages: [{ role: 'user', content: String(prompt) }], max_tokens: 2000 });
 

@@ -308,7 +308,7 @@ let signed=false;
 let tt;function toast(m){const b=$('toast');b.innerHTML='<div>'+esc(m)+'</div>';b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,3500)}
 
 /* ---------- tabs & khung ---------- */
-const FR={lich:'apps/lich.html#cong-viec',tienganh:'apps/english.html?v=3',nhatky:'apps/thislife.html',thegioi:'apps/myworld.html'};
+const FR={lich:'apps/lich.html#cong-viec',tienganh:'apps/english.html?v=4',nhatky:'apps/thislife.html',thegioi:'apps/myworld.html'};
 const frames={};
 let cur='today';
 function frame(k){
@@ -593,7 +593,7 @@ async function leg(ns,db,key,name){const msg=$('legMsg');
 $('legTl').onclick=()=>leg('tl','this-life-db','this-life-journey-v1','This Life');
 $('legMw').onclick=()=>leg('mw','my-world-db','my-world-v2','My World');
 $('expAll').onclick=async()=>{const out={app:'Lich cua toi',exportedAt:stamp(),docs:{},kv:{}};
- ['tasks','habits','days','checkins','exp','fin','fin_tx','fin_plan','holidays','summaries','eng','eng_err','eng_word','eng_read','eng_src','eng_vid'].forEach(c=>out.docs[c]=Life.docs(c));
+ ['tasks','habits','days','checkins','exp','fin','fin_tx','fin_plan','holidays','summaries','eng','eng_err','eng_word','eng_read','eng_src','eng_vid','eng_test'].forEach(c=>out.docs[c]=Life.docs(c));
  for(const[ns,k]of[['tl','this-life-journey-v1'],['mw','my-world-v2']]){const v=await Life.kvJson(ns,k);if(v)out.kv[ns+'/'+k]=v}
  const b=new Blob([JSON.stringify(out)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='lich-cua-toi-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 

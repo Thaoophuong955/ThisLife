@@ -199,7 +199,7 @@
           rec.canceled = (_, e) => { e.reason === S.CancellationReason.Error ? rej(azErr(e.errorDetails)) : res(); };
           rec.sessionStopped = () => res();
           rec.startContinuousRecognitionAsync(() => {}, e => rej(azErr(e)));
-        }), 60000, 'Chấm quá lâu. Kiểm tra mạng rồi thử lại.');
+        }), 60000 + (wavBuf.byteLength || 0) / 32, 'Chấm quá lâu. Kiểm tra mạng rồi thử lại.');
       } finally { try { rec.stopContinuousRecognitionAsync(() => rec.close(), () => rec.close()); } catch (e) {} }
       const ps = all.map(parse).filter(x => x.words.length); if (!ps.length) throw err('Azure chưa nghe ra. Nói rõ hơn một chút rồi thử lại.', 'nomatch');
       return merge(ps);

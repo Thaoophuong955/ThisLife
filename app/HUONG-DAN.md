@@ -73,6 +73,6 @@ Key lưu trên từng máy: iPhone và iPad nhập riêng.
 
 **Tiến độ theo người học:** bài hiện tại là bài đầu tiên chưa xong, không theo ngày trên lịch. Câu nào đạt 80 điểm thì tick và không hiện lại; điểm từng câu ở `fl.sq` và `fl.sn`. Âm nào mọi câu đạt 80 thì lưu ở `eng_snd`. Phút nói theo ngày thật lưu ở `on`.
 
-**Gọi điện:** lần 1 nói tự do 5 phút theo chủ đề có từ vựng và mẫu câu gợi ý, chữa, tập câu, lần 2 gọi 4 phút để dùng mẫu câu rồi so sánh.
+**Gọi điện:** lần 1 nói tự do 5 phút theo chủ đề có từ vựng và mẫu câu gợi ý, chữa, tập câu, lần 2 gọi 4 phút để dùng mẫu câu rồi so sánh. Mỗi từ và câu bị chữa có nút thu ngay tại chỗ, điểm cao nhất lưu ở `fl.mk`; câu đã đạt 80 thì bước Tập câu không hỏi lại.
 
 **Độ dài buổi học:** chọn ngắn, vừa hoặc dài ở màn đầu; số phút là tổng các bước. **Đọc Substack và báo:** chạm vào bài ở Thư viện là mở ngay trong app (tải qua r.jina.ai lúc bấm, chỉ nhớ trên máy đó), hoặc dán link ở mục Của mình.

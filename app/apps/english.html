@@ -7,7 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../core/config.js"></script>
 <script src="../core/life.js"></script>
-<script src="../core/eng-voice.js"></script>
+<script src="../core/eng-voice.js?v=2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -29,8 +29,9 @@ h1,h2,h3,p{margin:0}
 .top h1{font-size:26px;line-height:1.12;letter-spacing:-.02em}
 .top small{display:block;font-size:13px;font-weight:500;color:rgba(0,0,0,.68)}
 .ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(0,0,0,.08);flex:none;font-size:19px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:12px;background:rgba(0,0,0,.08);padding:4px;border-radius:15px}
-.seg button{min-height:44px;border-radius:11px;font-weight:600;font-size:14.5px;text-align:center}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;margin-top:12px;background:rgba(0,0,0,.08);padding:4px;border-radius:15px}
+.seg button{min-height:44px;border-radius:11px;font-weight:600;font-size:clamp(12.5px,3.4vw,14.5px);text-align:center;white-space:nowrap}
+.seg.sub{background:var(--card);margin-top:14px}.seg.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .seg button[aria-pressed=true]{background:#0b0b0b;color:#fff}
 .card{background:var(--card);border-radius:20px;padding:16px;margin-top:14px}
 .card h2{font-size:18px;line-height:1.25;margin-bottom:8px}
@@ -80,7 +81,7 @@ h1,h2,h3,p{margin:0}
 
 /* ---- bài học ---- */
 .steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;margin-top:12px}
-.steps button{min-height:50px;border-radius:12px;background:rgba(0,0,0,.07);font-size:12.5px;font-weight:600;text-align:center;line-height:1.2;padding:4px 2px}
+.steps button small{display:block;font-size:11px;font-weight:500;color:inherit;opacity:.8}.steps button{min-height:64px;border-radius:12px;background:rgba(0,0,0,.07);font-size:12.5px;font-weight:600;text-align:center;line-height:1.2;padding:4px 2px}
 .steps button i{display:block;font-style:normal;font-size:17px;line-height:1.25}
 .steps button[aria-current=step]{background:#0b0b0b;color:#fff}
 .en{font-size:19px;line-height:1.42;font-weight:500}
@@ -114,6 +115,18 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:13
 .li s{color:var(--bad);text-decoration-thickness:1.5px}.li b{color:var(--ok);font-weight:600}.li small{display:block;color:var(--mute);font-size:13.5px}
 .nav2{display:flex;gap:8px;margin-top:18px}.nav2 .btn{flex:1}
 
+.read{font-family:Georgia,"Times New Roman",serif;font-size:19px;line-height:1.72;margin-top:8px}.read p+p{margin-top:14px}.read .tw{cursor:pointer;border-radius:4px}.read .tw:active,.read .tw.sel{background:var(--pk);color:#0b0b0b}.read .kn{border-bottom:2px dotted var(--mid)}
+.kick{font-size:13px;font-weight:600;color:var(--mute)}.tint .kick{color:rgba(0,0,0,.68)}
+.opt{display:block;width:100%;padding:12px 14px;border-radius:13px;border:1.5px solid var(--line);background:var(--bg);margin-top:8px;font-size:15.5px;line-height:1.4;min-height:48px}.opt.ok{border-color:var(--ok);color:var(--ok);font-weight:600}.opt.no{border-color:var(--bad);color:var(--bad)}
+.q{margin-top:16px}.q>p{font-weight:600;font-size:16px}
+audio{width:100%;margin-top:10px;display:block}
+.spd{display:flex;gap:6px;margin-top:8px}.spd button{flex:1;min-height:42px;border-radius:11px;background:var(--line);font-weight:600;font-size:14px;text-align:center}.spd button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ln2 b{display:inline-block;min-width:52px;color:var(--mute);font-size:14px}.ln2 p{margin-top:8px;font-size:17px;line-height:1.55}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;margin-top:12px}.chips::-webkit-scrollbar{display:none}.chips button{flex:none;min-height:42px;padding:0 14px;border-radius:999px;background:var(--card);font-weight:600;font-size:14.5px;white-space:nowrap}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.card .chips button{background:var(--bg)}.card .chips button[aria-pressed=true]{background:var(--ink)}.src button:not(.on){color:transparent;background:transparent;border:2px solid var(--mute)}
+.src{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:12px 0}.src:first-of-type{border-top:0}.src a{color:inherit;text-decoration:none;font-weight:600;font-size:15.5px;line-height:1.35}.src small{display:block;font-weight:500;color:var(--mute);font-size:13px}.src button{width:44px;height:44px;border-radius:12px;background:var(--line);text-align:center;font-weight:700}.src button.on{background:var(--ok);color:var(--bg)}
+.four{display:grid;gap:10px;margin-top:10px}.four div{display:grid;grid-template-columns:62px 1fr 52px;gap:10px;align-items:center;font-size:15px;font-weight:600}.four span:last-child{text-align:right;color:var(--mute);font-weight:500;font-size:14px}
+#pick{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:45;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 /* ---- cuộc gọi ---- */
 #call{position:fixed;inset:0;z-index:60;background:#0f1512;color:#f4f7f5;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 14px) 18px calc(env(safe-area-inset-bottom,0px) + 16px)}
 #call .orbw{flex:1;display:grid;place-items:center;min-height:170px}
@@ -128,6 +141,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:13
 .bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-top:6px}.bdg div{border-radius:15px;background:var(--bg);padding:12px 8px;text-align:center;font-size:12.5px;line-height:1.3;border:1.5px solid var(--line)}.bdg i{font-style:normal;display:block;font-size:26px;margin-bottom:3px}.bdg .no{color:var(--mute);border-style:dashed}.bdg .no i{filter:grayscale(1);opacity:.45}
 .snd{display:grid;grid-template-columns:44px 1fr 38px;gap:10px;align-items:center;padding:8px 0;font-size:15px;width:100%}.snd .ipa{font-size:19px;font-weight:600}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;z-index:80;display:flex;justify-content:center;pointer-events:none}#toast div{background:#0b0b0b;color:#fff;border:1px solid #444;border-radius:14px;padding:11px 15px;font-size:14.5px;max-width:520px}
+.nw{white-space:nowrap;flex:none}.altm{gap:14px!important}.altm span{min-width:0}
 </style>
 </head>
 <body>
@@ -135,7 +149,8 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:13
 <main id="main"><div class="wrap"><p class="mute" style="margin-top:20px">Đang mở lộ trình…</p></div></main>
 <div class="sheet" id="sheet" hidden><div role="dialog" aria-modal="true" id="sheetB"></div></div>
 <div id="call" hidden role="dialog" aria-modal="true" aria-label="Cuộc gọi luyện nói"></div>
+<button id="pick" class="btn" hidden data-a="pick">＋ Tra và lưu cụm này</button>
 <div id="toast" hidden role="status"></div>
-<script src="english.js"></script>
+<script src="english.js?v=2"></script>
 </body>
 </html>

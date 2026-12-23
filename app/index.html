@@ -308,7 +308,7 @@ let signed=false;
 let tt;function toast(m){const b=$('toast');b.innerHTML='<div>'+esc(m)+'</div>';b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,3500)}
 
 /* ---------- tabs & khung ---------- */
-const FR={lich:'apps/lich.html#cong-viec',tienganh:'apps/english.html',nhatky:'apps/thislife.html',thegioi:'apps/myworld.html'};
+const FR={lich:'apps/lich.html#cong-viec',tienganh:'apps/english.html?v=2',nhatky:'apps/thislife.html',thegioi:'apps/myworld.html'};
 const frames={};
 let cur='today';
 function frame(k){
@@ -345,12 +345,12 @@ const txs=()=>Life.docs('fin_tx').filter(t=>t.date&&+t.amount>0).map(t=>({...t,a
 
 /* ---------- Tiếng Anh ---------- */
 let ENG=null;
-fetch('data/english-2027.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;ENG={};j.days.forEach(x=>{ENG[x.d]={t:x.t,min:x.min,rest:x.rest,sum:x.sum,spk:x.spk}});ENG.first=j.days[0].d;render()}).catch(()=>{});
+fetch('data/english-2027.json?v=2').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;ENG={};j.days.forEach(x=>{ENG[x.d]={t:x.t,min:x.min,rest:x.rest,sum:x.sum,spk:x.spk}});ENG.first=j.days[0].d;render()}).catch(()=>{});
 const engMin=x=>{const s=x.sec||{};return((s.shadow||0)+(s.call||0)+(s.manual||0))/60};
 function paintEng(t){
  const x=ENG&&(ENG[t]||(t<ENG.first?ENG[ENG.first]:null));$('engCard').hidden=!x;if(!x)return;
- const all=Life.docs('eng'),r=all.find(z=>z.id===t)||{},alt=Math.round(all.reduce((s,z)=>s+engMin(z),0)),b=t<ENG.first;
- $('engToday').innerHTML='<div class="big" style="font-size:21px">'+(r.done?'✓ ':x.rest?'⛺ ':x.sum?'🚩 ':'')+esc(x.t)+'</div><p class="sub">'+(b?'Khởi hành '+fmt(ENG.first)+' · ':'')+(x.rest?'Trạm nghỉ':x.min+' phút')+' · đang ở '+alt.toLocaleString('vi-VN')+' m'+(r.done?' · hôm nay +'+Math.round(engMin(r))+' m':'')+'</p><button class="btn alt" data-go="tienganh">'+(r.done?'Xem bản đồ':b?'Xem lộ trình':'Vào học')+'</button>'}
+ const all=Life.docs('eng'),r=all.find(z=>z.id===t)||{},engM=z=>engMin(z)+['listen','read','write'].filter(k=>(z.steps||{})[k]).length,alt=Math.round(all.reduce((s,z)=>s+engM(z),0)),b=t<ENG.first;
+ $('engToday').innerHTML='<div class="big" style="font-size:21px">'+(r.done?'✓ ':x.rest?'⛺ ':x.sum?'🚩 ':'')+esc(x.t)+'</div><p class="sub">'+(b?'Khởi hành '+fmt(ENG.first)+' · ':'')+(x.rest?'Trạm nghỉ':x.min+' phút')+' · đang ở '+alt.toLocaleString('vi-VN')+' m'+(r.done?' · hôm nay +'+Math.round(engM(r))+' m':'')+'</p><button class="btn alt" data-go="tienganh">'+(r.done?'Xem bản đồ':b?'Xem lộ trình':'Vào học')+'</button>'}
 
 /* ---------- vẽ màn Hôm nay ---------- */
 function render(){
@@ -438,7 +438,7 @@ function context(kind){
  o.thoi_quen_tuan_nay=habits().map(h=>h.name+': '+habCount(h.id,ws,addD(ws,6))+'/'+(h.target||3));
  if(kind==='month')o.thoi_quen_thang=habits().map(h=>h.name+': '+habCount(h.id,p.from,p.to)+' buổi');
  o.trai_nghiem_moi=Life.docs('exp').filter(x=>inP(x.date)).map(x=>fmt(x.date)+' '+cut(x.text,80));
- const eg=Life.docs('eng').filter(x=>inP(x.id));if(eg.length)o.tieng_anh={ngay_hoc:eg.filter(x=>x.done).length,phut_noi:Math.round(eg.reduce((s,x)=>s+engMin(x),0))};
+ const eg=Life.docs('eng').filter(x=>inP(x.id));if(eg.length)o.tieng_anh={ngay_hoc:eg.filter(x=>x.done).length,phut_noi:Math.round(eg.reduce((s,x)=>s+engMin(x),0)),nghe:eg.filter(x=>(x.steps||{}).listen).length,doc:eg.filter(x=>(x.steps||{}).read).length,viet:eg.filter(x=>(x.steps||{}).write).length};
  const tx=txs().filter(x=>inP(x.date)),by={};let ti=0,to=0,tp=0;
  tx.forEach(x=>{if(x.type==='out'){to+=x.amount;by[x.cat]=(by[x.cat]||0)+x.amount}else if(x.type==='in')ti+=x.amount;else tp+=x.amount});
  o.tien={thu:ti,chi:to,tra_no:tp,chi_theo_danh_muc:Object.fromEntries(Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,8)),khoan_lon:tx.filter(x=>x.type==='out').sort((a,b)=>b.amount-a.amount).slice(0,4).map(x=>fmt(x.date)+' '+kk(x.amount)+' '+(x.note||x.cat)),so_ngay_co_ghi:new Set(tx.map(x=>x.date)).size};
@@ -593,7 +593,7 @@ async function leg(ns,db,key,name){const msg=$('legMsg');
 $('legTl').onclick=()=>leg('tl','this-life-db','this-life-journey-v1','This Life');
 $('legMw').onclick=()=>leg('mw','my-world-db','my-world-v2','My World');
 $('expAll').onclick=async()=>{const out={app:'Lich cua toi',exportedAt:stamp(),docs:{},kv:{}};
- ['tasks','habits','days','checkins','exp','fin','fin_tx','fin_plan','holidays','summaries','eng','eng_err'].forEach(c=>out.docs[c]=Life.docs(c));
+ ['tasks','habits','days','checkins','exp','fin','fin_tx','fin_plan','holidays','summaries','eng','eng_err','eng_word','eng_read','eng_src'].forEach(c=>out.docs[c]=Life.docs(c));
  for(const[ns,k]of[['tl','this-life-journey-v1'],['mw','my-world-v2']]){const v=await Life.kvJson(ns,k);if(v)out.kv[ns+'/'+k]=v}
  const b=new Blob([JSON.stringify(out)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='lich-cua-toi-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 

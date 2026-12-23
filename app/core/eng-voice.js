@@ -72,18 +72,26 @@
     async get(k) { try { const d = await this.open(); return await new Promise(r => { const q = d.transaction('a').objectStore('a').get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); }); } catch (e) { return null; } },
     async set(k, v) { try { const d = await this.open(); d.transaction('a', 'readwrite').objectStore('a').put(v, k); } catch (e) {} }
   };
-  async function synth(text, emotion) {
-    const c = cfg(), key = get(LS.akey), st = styleOf(emotion), id = c.tts + '|' + st + '|' + text;
+  // lines: [['A'|'B', 'câu nói'], ...] → podcast hai giọng; chuỗi thường → một giọng
+  const MATE = { 'en-US-JennyNeural': 'en-US-GuyNeural', 'en-US-AriaNeural': 'en-US-DavisNeural', 'en-US-GuyNeural': 'en-US-JennyNeural', 'en-US-DavisNeural': 'en-US-AriaNeural' };
+  async function long(src) {
+    if (!get(LS.akey)) return null;
+    const c = cfg(), seg = Array.isArray(src) ? src.map(([w, t]) => [w === 'B' ? MATE[c.tts] || 'en-US-GuyNeural' : c.tts, t]) : String(src).split(/\n+/).filter(Boolean).map(t => [c.tts, t]);
+    const inner = seg.map(([v, t]) => '<voice name="' + v + '"><mstts:express-as style="friendly">' + xml(t) + '</mstts:express-as><break time="' + (Array.isArray(src) ? 250 : 550) + 'ms"/></voice>').join('');
+    return new Blob([await synth(null, null, inner, 'L|' + JSON.stringify(seg))], { type: 'audio/mpeg' });
+  }
+  async function synth(text, emotion, inner, lid) {
+    const c = cfg(), key = get(LS.akey), st = styleOf(emotion), id = lid || c.tts + '|' + st + '|' + text;
     const hit = await cache.get(id); if (hit) return hit;
     const S = await sdk(), sc = S.SpeechConfig.fromSubscription(key, c.region);
     sc.speechSynthesisOutputFormat = S.SpeechSynthesisOutputFormat.Audio24Khz48KBitRateMonoMp3;
     const sy = new S.SpeechSynthesizer(sc, null);
-    const ssml = '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="en-US"><voice name="' + c.tts + '"><mstts:express-as style="' + st + '">' + xml(text) + '</mstts:express-as></voice></speak>';
+    const ssml = '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="en-US">' + (inner || '<voice name="' + c.tts + '"><mstts:express-as style="' + st + '">' + xml(text) + '</mstts:express-as></voice>') + '</speak>';
     try {
       const buf = await timeout(new Promise((res, rej) => sy.speakSsmlAsync(ssml, r => {
         if (r.reason === S.ResultReason.SynthesizingAudioCompleted && r.audioData && r.audioData.byteLength) res(r.audioData);
         else rej(azErr(r.errorDetails));
-      }, e => rej(azErr(e)))), 15000, 'Azure đọc mẫu quá lâu. Kiểm tra mạng.');
+      }, e => rej(azErr(e)))), inner ? 60000 : 15000, 'Azure đọc mẫu quá lâu. Kiểm tra mạng.');
       cache.set(id, buf); return buf;
     } finally { try { sy.close(); } catch (e) {} }
   }
@@ -102,7 +110,11 @@
       const p = player.play(); p && p.catch(e => rej(err('Chạm lại nút nghe một lần nữa nhé.', 'gesture')));
     });
   }
-  function device(text, rate) {
+  async function device(text, rate) {
+    const tok = ++playTok, parts = String(text).match(/[^.!?…]+[.!?…]*[”"']?\s*/g) || [text];
+    for (const p of parts) { if (tok !== playTok) return; await device1(p, rate); }
+  }
+  function device1(text, rate) {
     return new Promise((res, rej) => {
       const s = window.speechSynthesis; if (!s) return rej(err('Máy này chưa có giọng đọc. Thêm Azure key trong ⚙️.', 'no_tts'));
       s.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate || 1;
@@ -116,7 +128,7 @@
     let buf; try { buf = await synth(text, emotion); } catch (e) { if (e.code === 'bad_key') throw e; return device(text, rate); }
     return playBlob(new Blob([buf], { type: 'audio/mpeg' }), rate);
   }
-  function stopSay() { try { player.pause(); } catch (e) {} try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} }
+  function stopSay() { playTok++; try { player.pause(); } catch (e) {} try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} }
   const prefetch = lines => { if (get(LS.akey)) lines.reduce((p, l) => p.then(() => synth(l[0], l[1])), Promise.resolve()).catch(() => {}); };
 
   /* ---------- thu âm ---------- */
@@ -179,6 +191,19 @@
     const pa = S.PronunciationAssessmentConfig.fromJSON(JSON.stringify({ referenceText: ref ? ref.replace(/’/g, "'") : '', gradingSystem: 'HundredMark', granularity: 'Phoneme', phonemeAlphabet: 'IPA', nBestPhonemeCount: 3, enableMiscue: !!ref }));
     try { pa.enableProsodyAssessment = true; } catch (e) {}
     pa.applyTo(rec);
+    if (!ref) {
+      const all = [];
+      try {
+        await timeout(new Promise((res, rej) => {
+          rec.recognized = (_, e) => { if (e.result.reason === S.ResultReason.RecognizedSpeech) { try { all.push(JSON.parse(e.result.properties.getProperty(S.PropertyId.SpeechServiceResponse_JsonResult))); } catch (x) {} } };
+          rec.canceled = (_, e) => { e.reason === S.CancellationReason.Error ? rej(azErr(e.errorDetails)) : res(); };
+          rec.sessionStopped = () => res();
+          rec.startContinuousRecognitionAsync(() => {}, e => rej(azErr(e)));
+        }), 60000, 'Chấm quá lâu. Kiểm tra mạng rồi thử lại.');
+      } finally { try { rec.stopContinuousRecognitionAsync(() => rec.close(), () => rec.close()); } catch (e) {} }
+      const ps = all.map(parse).filter(x => x.words.length); if (!ps.length) throw err('Azure chưa nghe ra. Nói rõ hơn một chút rồi thử lại.', 'nomatch');
+      return merge(ps);
+    }
     try {
       const j = await timeout(new Promise((res, rej) => rec.recognizeOnceAsync(r => {
         if (r.reason === S.ResultReason.RecognizedSpeech) res(JSON.parse(r.properties.getProperty(S.PropertyId.SpeechServiceResponse_JsonResult)));
@@ -187,6 +212,10 @@
       }, e => rej(azErr(e)))), 20000, 'Chấm quá lâu. Kiểm tra mạng rồi thử lại.');
       return parse(j);
     } finally { try { rec.close(); } catch (e) {} }
+  }
+  function merge(ps) {
+    const n = ps.reduce((a, x) => a + x.words.length, 0), av = k => { const q = ps.filter(x => x[k] != null); return q.length ? Math.round(q.reduce((a, x) => a + x[k] * x.words.length, 0) / q.reduce((a, x) => a + x.words.length, 0)) : null; };
+    return { text: ps.map(x => x.text).join(' '), score: av('score'), acc: av('acc'), flu: av('flu'), pro: av('pro'), words: ps.flatMap(x => x.words), n };
   }
   function parse(j) {
     const n = (j.NBest || [])[0] || {}, P = n.PronunciationAssessment || {};
@@ -311,7 +340,7 @@
   function pickJson(t) { const a = String(t || '').indexOf('{'), b = String(t || '').lastIndexOf('}'); if (a < 0 || b < a) return null; try { return JSON.parse(t.slice(a, b + 1)); } catch (e) { return null; } }
 
   window.Voice = {
-    cfg, setCfg, usage, say, stopSay, prefetch, unlock, record, playBlob, assess, call, pickJson, styleOf, parse, costOf,
+    cfg, setCfg, usage, long, merge, say, stopSay, prefetch, unlock, record, playBlob, assess, call, pickJson, styleOf, parse, costOf,
     hasOpenAI: () => !!get(LS.okey), hasAzure: () => !!get(LS.akey),
     setOpenAI: k => put(LS.okey, k.trim()), setAzure: k => put(LS.akey, k.trim()),
     testOpenAI: () => secret({ instructions: 'test' }), testAzure: () => { unlock(); return synth('Hi! Your voice coach is ready.', 'Vui').then(b => playBlob(new Blob([b], { type: 'audio/mpeg' }))); }

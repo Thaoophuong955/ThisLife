@@ -56,9 +56,11 @@ Mở `core/config.js`, thay `https://YOUR-PROJECT.supabase.co` và `YOUR-ANON-KE
 
 ## Tab Tiếng Anh
 File mới: `apps/english.html`, `apps/english.js`, `core/eng-voice.js`, `data/english-2027.json`. File sửa: `index.html`.
-Không cần chạy thêm gì trong Supabase: bài học dùng chung bảng `docs` (coll `eng`, `eng_err`).
+Không cần chạy thêm gì trong Supabase: bài học dùng chung bảng `docs` (coll `eng`, `eng_err`, `eng_word`, `eng_read`, `eng_src`).
 
 **OpenAI (gọi nói chuyện):** platform.openai.com → Billing nạp khoảng 10 USD, tắt tự nạp thêm → API keys → tạo key riêng → dán vào tab Tiếng Anh ⚙️ → *Lưu và thử*. Gói ChatGPT Plus không dùng được cho API.
 **Azure (giọng mẫu + chấm từng âm):** portal.azure.com → tạo *Speech service* → gói Free F0, vùng Southeast Asia → Keys and Endpoint → dán KEY 1.
-**Claude (chấm viết):** dùng chung key đã nhập ở màn Hôm nay.
+**Claude (viết bài đọc, viết podcast, tra từ, chấm viết):** dùng chung key đã nhập ở màn Hôm nay.
 Key lưu trên từng máy: iPhone và iPad nhập riêng.
+
+**Bốn kỹ năng:** Nghe (tin nhắn thoại, podcast hai giọng, nguồn thật) · Đọc (mẩu mở đầu, bài dài theo chủ đề, nguồn thật) · Nói (Âm, Nhại, Gọi) · Viết (3 đề). Chạm một từ trong bài để tra và lưu vào Sổ từ. Bài Substack hay báo bạn thích: mở bản gốc, chép chữ rồi dán ở Thư viện → Của mình.

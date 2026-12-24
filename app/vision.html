@@ -304,8 +304,8 @@ function vHome(){
  h+='<div class="card"><h2>Tiến độ dựng năm '+YEAR+'</h2><div class="prog"><div><b>'+wed+'/13</b>Ngày thứ Tư lý tưởng</div><div><b>'+q15+'/15</b>câu hỏi trước khi làm bảng</div><div><b>'+totPh+'</b>ảnh trên bảng</div><div><b>'+totG+'</b>mục tiêu</div><div><b>'+QUARTERS[qn][0]+'</b>'+QUARTERS[qn][1]+'</div><div><b>'+Object.values(M.months||{}).filter(x=>x&&x.firstDone).length+'/12</b>điều lần đầu</div></div>'+
   '<p class="mute" style="margin-top:10px">Thứ tự gợi ý: trả lời 15 câu hỏi → viết Ngày thứ Tư lý tưởng → đi qua 9 lĩnh vực và chọn ảnh → điền 3 tầng → chốt kế hoạch từng quý. Đừng biến nó thành bảng KPI thứ hai ngoài công việc.</p>'+
   '<div class="btns"><button class="btn bu" data-tab="q15">💭 Bắt đầu với 15 câu hỏi</button></div></div>';
- h+='<div class="card"><h2>✨ Claude bóc tách cùng mình</h2><p class="mute">Trả lời 15 câu hỏi và viết ngày thứ Tư lý tưởng (dài, lan man, mâu thuẫn cũng được). Claude sẽ tìm ra những mong muốn sâu nhất, trải nghiệm mình thực sự muốn có, và gợi ý ảnh, mục tiêu cho từng lĩnh vực và từng quý.</p>'+
-  (M.ana?'<div class="adv">'+esc(M.ana.text)+'</div><p class="mute" style="margin-top:8px">Viết lúc '+new Date(M.ana.at).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'})+'</p>':'')+
+ h+='<div class="card"><h2>✨ '+aiName()+' bóc tách cùng mình</h2><p class="mute">Trả lời 15 câu hỏi và viết ngày thứ Tư lý tưởng (dài, lan man, mâu thuẫn cũng được). '+aiName()+' sẽ tìm ra những mong muốn sâu nhất, trải nghiệm mình thực sự muốn có, và gợi ý ảnh, mục tiêu cho từng lĩnh vực và từng quý.</p>'+
+  (M.ana?'<div class="adv">'+esc(M.ana.text)+'</div><p class="mute" style="margin-top:8px">'+(M.ana.by||'Claude')+' viết lúc '+new Date(M.ana.at).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'})+'</p>':'')+
   (S.busy==='ana'?'<div class="load"><i></i></div>':'<div class="btns"><button class="btn" data-a="ana"'+(q15+wed<4?' disabled':'')+'>'+(M.ana?'Bóc tách lại':'Bóc tách mong muốn')+'</button></div>'+(q15+wed<4?'<p class="mute" style="margin-top:6px">Trả lời ít nhất 4 câu để bắt đầu.</p>':''))+
   (S.err&&S.errAt==='ana'?'<p class="err">'+esc(S.err)+'</p>':'')+'</div>';
  h+='<div class="card"><h2>Chủ đề của năm</h2><p class="mute">Trước khi lên Pinterest tìm ảnh, chọn một câu đại diện cho cả năm.</p><div class="themes">'+
@@ -368,7 +368,7 @@ function vQ15(){
  const a=M.q15||{};let n=0;
  return '<p class="lede">Trả lời thật lòng, không cần hợp lý, không cần khiêm tốn, cũng chưa cần biết làm sao để đạt được. Dài dòng, lan man, mâu thuẫn cũng được.</p><div class="card">'+
   Q15.map(([t,qs])=>'<div class="sec">'+esc(t)+'</div>'+qs.map(q=>{const i=n++;return '<div class="qn'+(i===14?' big':'')+'"><b>'+(i+1)+'</b><label for="q'+i+'">'+esc(q)+'<textarea id="q'+i+'" data-q15="'+i+'" rows="3">'+esc(a[i]||'')+'</textarea></label></div>'}).join('')).join('')+
-  '<div class="saved" data-saved></div><div class="btns"><button class="btn bu" data-a="toAna">✨ Xong, nhờ Claude bóc tách</button></div></div>'}
+  '<div class="saved" data-saved></div><div class="btns"><button class="btn bu" data-a="toAna">✨ Xong, nhờ '+aiName()+' bóc tách</button></div></div>'}
 
 /* ================= ẢNH ================= */
 function shrink(file,max,q){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res({blob:b,url:c.toDataURL('image/jpeg',q)}),'image/jpeg',q)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Không đọc được ảnh'))};im.src=u})}
@@ -406,9 +406,22 @@ async function exportBoard(kind){
  let url;try{url=c.toDataURL('image/jpeg',.92)}catch(e){toast('Một số ảnh chưa tải được, thử lại sau ít giây nhé');return}
  $('sheet').hidden=false;$('sheetB').innerHTML='<h2 class="serif" style="font-size:20px;display:flex;align-items:center">'+({phone:'Hình nền điện thoại',desk:'Hình nền máy tính',master:'Master Board'}[kind])+'<button class="btn alt" data-a="shClose" style="margin-left:auto;min-height:40px">Đóng</button></h2><p class="mute">Trên iPhone: giữ tay lên ảnh → Lưu vào Ảnh → Cài đặt → Hình nền. Trên máy tính: bấm Tải về.</p><img src="'+url+'" alt="Vision board '+YEAR+'"><div class="btns"><a class="btn" href="'+url+'" download="vision-board-'+YEAR+'-'+kind+'.jpg">⬇ Tải về</a></div>'}
 
-/* ================= CLAUDE ================= */
+/* ================= AI: ChatGPT (nếu có key ở tab Tiếng Anh), không thì Claude ================= */
+  /* ChatGPT viết (dùng OpenAI key đã nhập ở tab Tiếng Anh); máy chưa có key thì dùng Claude */
+  const oaiKey=()=>{try{return localStorage.getItem("eng-openai-key")||""}catch(e){return ""}};
+  const aiName=()=>oaiKey()?"ChatGPT":"Claude";
+  async function aiWrite(o){
+    if(!oaiKey())return Life.ai(o);
+    let model="gpt-6.2-sol";try{const m=localStorage.getItem("eng-ai-gpt");if(/^gpt-/.test(m||""))model=m}catch(e){}
+    let res;try{res=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+oaiKey()},body:JSON.stringify({model,store:false,instructions:o.system,input:o.messages,max_output_tokens:(o.max_tokens||1500)+4000,reasoning:{effort:"low"}})})}catch(e){throw Object.assign(new Error("Không kết nối được tới ChatGPT. Kiểm tra mạng."),{code:"network"})}
+    let j=null;try{j=await res.json()}catch(e){}
+    if(!res.ok)throw Object.assign(new Error(res.status===401?"OpenAI key sai hoặc hết hạn, nhập lại ở tab Tiếng Anh ⚙️.":(j&&j.error&&j.error.message)||("HTTP "+res.status)),{code:res.status===429?"rate_limited":"api_error"});
+    const c=[].concat(...((j&&j.output)||[]).filter(x=>x.type==="message").map(x=>x.content||[]));
+    return {text:c.filter(x=>x.type==="output_text").map(x=>x.text).join("").trim()};
+  }
+
 async function analyze(){
- if(!Life.getKey()){S.err='Chưa có Claude API key. Vào ⚙️ Cài đặt ở màn Hôm nay để thêm.';S.errAt='ana';draw();return}
+ if(!oaiKey()&&!Life.getKey()){S.err='Chưa có OpenAI key (tab Tiếng Anh ⚙️) hoặc Claude key (⚙️ Cài đặt).';S.errAt='ana';draw();return}
  S.busy='ana';S.err='';S.keep=true;draw();
  let n=0;const q15={};Q15.forEach(([,qs])=>qs.forEach(q=>{const v=(M.q15||{})[n++];if(String(v||'').trim())q15[q]=v}));
  const wed={};WED.forEach((q,i)=>{const v=(M.wed||{})[i];if(String(v||'').trim())wed[q]=v});
@@ -416,9 +429,9 @@ async function analyze(){
  const sys=`Bạn là người bạn thân, kiêm life coach của ${(window.LIFE_CONFIG||{}).userName||'người dùng'} (nữ, 30 tuổi, Etsy Growth Manager ở Hà Nội), cùng cô ấy làm dự án "The Life I Choose — ${YEAR}": vision board năm ${YEAR} với chủ đề "${theme()}". Bối cảnh cô ấy từng chia sẻ: muốn giàu theo nhiều tầng (tiền, tri thức, tình yêu, trải nghiệm), sợ burnout, không muốn cảm giác đang "thuê một cuộc sống hạnh phúc", đang tự học My University và tiếng Anh, muốn có một người để dựa vào. Vision board phải vừa đẹp để mỗi sáng háo hức, vừa thực tế, và KHÔNG được thành bảng KPI thứ hai.
 Xưng "mình", gọi "bạn". Tiếng Việt ấm áp, sâu sắc, thẳng thắn, trích lại đúng chữ của cô ấy khi phân tích, không bịa điều cô ấy không nói. Văn bản thường, không markdown (không **, không #), mỗi phần mở đầu bằng 1 emoji và tiêu đề ngắn.`;
  const inst='Từ câu trả lời dưới đây, hãy bóc tách theo các phần: 🔑 3–5 mong muốn sâu nhất (dưới những mong muốn bề mặt, cô ấy thực sự khao khát cảm giác gì); 🌗 Những mâu thuẫn hoặc nỗi sợ mình nhận thấy, nói nhẹ nhàng; 🖼️ Với từng lĩnh vực trong 9 lĩnh vực (Wealth, Career, Health, Beauty, Intellectual, Love, Travel, Home, Inner Peace): 1 câu về điều quan trọng nhất + 2–3 hình ảnh cụ thể nên tìm cho bảng; 🎯 Mục tiêu đề xuất: mỗi lĩnh vực 1 mục tiêu đo được nhưng nhẹ nhàng; 🗓️ Kế hoạch 4 quý (Foundation, Expansion, Exploration, Abundance) mỗi quý 2–3 trọng tâm cụ thể; ✦ 12 gợi ý First Time List hợp với cô ấy; 💌 Một đoạn ngắn gửi cô ấy để đọc mỗi sáng. Tối đa 900 từ.';
- try{const r=await Life.ai({system:sys,messages:[{role:'user',content:'Dữ liệu (JSON):\n'+JSON.stringify({chu_de:theme(),dong_phu:themeSub(),tinh_tu:adjs(),cau_trung_tam:M.quote||QUOTE,ngay_thu_tu_ly_tuong:wed,muoi_lam_cau_hoi:q15,chin_linh_vuc:areas})+'\n\nYêu cầu: '+inst}],max_tokens:3500});
-  M.ana={text:r.text.replace(/\*\*/g,'').replace(/^#+\s*/gm,'').trim(),at:stamp()};saveM(true);
- }catch(e){S.err=e.code==='rate_limited'?'Claude đang bận, thử lại sau ít phút nhé.':(e.message||'Có lỗi khi gọi Claude.');S.errAt='ana'}
+ try{const r=await aiWrite({system:sys,messages:[{role:'user',content:'Dữ liệu (JSON):\n'+JSON.stringify({chu_de:theme(),dong_phu:themeSub(),tinh_tu:adjs(),cau_trung_tam:M.quote||QUOTE,ngay_thu_tu_ly_tuong:wed,muoi_lam_cau_hoi:q15,chin_linh_vuc:areas})+'\n\nYêu cầu: '+inst}],max_tokens:3500});
+  M.ana={by:aiName(),text:r.text.replace(/\*\*/g,'').replace(/^#+\s*/gm,'').trim(),at:stamp()};saveM(true);
+ }catch(e){S.err=e.code==='rate_limited'?aiName()+' đang bận, thử lại sau ít phút nhé.':(e.message||'Có lỗi khi gọi Claude.');S.errAt='ana'}
  S.busy=false;S.keep=true;draw()}
 
 /* ================= SỰ KIỆN ================= */

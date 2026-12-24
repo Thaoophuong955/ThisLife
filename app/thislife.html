@@ -1,0 +1,2871 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>This Life — Hành trình của mình</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#20293f; --ink-soft:#3a4560; --linen:#e9dfca; --paper:#faf5e9; --paper-edge:#efe6d1;
+    --brass:#b78727; --brass-2:#caa145; --sea:#3f7d78; --sea-deep:#2f625e;
+    --muted:#7a715c; --line:#d8caab; --rose:#a8583f;
+    --shadow:0 18px 40px -24px rgba(32,41,63,.55);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--linen);
+    background-image:radial-gradient(circle at 20% 0%, #efe6d1 0, transparent 55%),
+                     radial-gradient(circle at 100% 100%, #e0d4b7 0, transparent 45%);
+    color:var(--ink);font-family:'Be Vietnam Pro',system-ui,sans-serif;
+    font-weight:400;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:860px;margin:0 auto;padding:0 20px 72px}
+
+  .cover{position:relative;margin:26px 0 0;padding:34px 30px 30px;border-radius:20px;
+    background:linear-gradient(158deg,#243050,#1a2236);color:#f3ecda;box-shadow:var(--shadow);overflow:hidden}
+  .cover::before{content:"";position:absolute;inset:0;opacity:.10;pointer-events:none;
+    background-image:repeating-linear-gradient(90deg,transparent 0 38px,rgba(202,161,69,.6) 38px 39px),
+      repeating-linear-gradient(0deg,transparent 0 38px,rgba(202,161,69,.6) 38px 39px)}
+  .cover .eyebrow{font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;color:var(--brass-2);font-weight:500;margin:0 0 6px;position:relative}
+  .cover h1{font-family:'Fraunces',serif;font-weight:500;font-optical-sizing:auto;
+    font-size:clamp(2.1rem,7vw,3rem);line-height:1.02;margin:0;letter-spacing:-.01em;position:relative}
+  .cover h1 em{font-style:italic;color:var(--brass-2)}
+  .cover .tag{margin:12px 0 0;max-width:44ch;color:#d9d0bd;font-size:.98rem;position:relative}
+  .cover .meter{display:flex;gap:22px;flex-wrap:wrap;margin-top:20px;position:relative}
+  .cover .meter div{display:flex;flex-direction:column;gap:1px}
+  .cover .meter b{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:500;color:#f3ecda;line-height:1}
+  .cover .meter span{font-size:.72rem;letter-spacing:.06em;color:#b9b09b;text-transform:uppercase}
+
+  .tabs{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;
+    padding:12px 4px;margin:8px -4px 6px;
+    background:linear-gradient(var(--linen),var(--linen) 68%,transparent);scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;border:1px solid transparent;background:transparent;
+    font-family:inherit;font-size:.92rem;font-weight:500;color:var(--ink-soft);
+    padding:8px 15px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:.18s}
+  .tab:hover{background:#f0e7d3}
+  .tab[aria-selected="true"]{background:var(--ink);color:#f3ecda;box-shadow:var(--shadow)}
+
+  .panel{display:none;animation:rise .4s ease both}
+  .panel.on{display:block}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .lede{font-family:'Fraunces',serif;font-size:1.02rem;font-style:italic;color:var(--ink-soft);margin:6px 2px 20px;max-width:60ch}
+
+  .card{background:var(--paper);border:1px solid var(--paper-edge);border-radius:16px;
+    padding:20px;margin-bottom:16px;box-shadow:0 10px 26px -22px rgba(32,41,63,.5)}
+  .card h3{margin:0 0 3px;font-family:'Fraunces',serif;font-weight:500;font-size:1.18rem;letter-spacing:-.01em}
+  .card .sub{margin:0 0 14px;color:var(--muted);font-size:.86rem}
+  .section-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 2px 12px}
+  .section-h h2{font-family:'Fraunces',serif;font-weight:500;font-size:1.35rem;margin:0}
+  .section-h .count{font-size:.8rem;color:var(--muted);letter-spacing:.04em}
+
+  .prompt-q{font-family:'Fraunces',serif;font-style:italic;font-size:1.15rem;color:var(--ink);margin:0 0 12px}
+  .chip-hint{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+  .chip{background:#f2e9d3;border:1px dashed #cbb984;color:#6b5f3f;border-radius:999px;padding:5px 13px;font-size:.84rem}
+  .ghost-btn{background:none;border:1px solid var(--line);border-radius:999px;color:var(--ink-soft);
+    font-family:inherit;font-size:.8rem;padding:5px 12px;cursor:pointer;transition:.15s}
+  .ghost-btn:hover{border-color:var(--brass);color:var(--brass)}
+  textarea{width:100%;background:repeating-linear-gradient(transparent,transparent 31px,#e7dcc0 31px,#e7dcc0 32px);
+    background-color:#fffdf6;border:1px solid var(--paper-edge);border-radius:12px;
+    font-family:inherit;font-size:1rem;color:var(--ink);padding:8px 12px;line-height:32px;resize:vertical;overflow:hidden}
+  textarea:focus{outline:2px solid var(--brass);outline-offset:1px}
+  .row-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .btn{background:var(--ink);color:#f3ecda;border:none;border-radius:999px;font-family:inherit;
+    font-weight:500;font-size:.92rem;padding:9px 20px;cursor:pointer;transition:.16s;box-shadow:var(--shadow)}
+  .btn:hover{background:#2b3757}
+  .btn:disabled{opacity:.45;cursor:default;box-shadow:none}
+
+  .mood-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 2px}
+  .mood-row .mlabel{font-size:.86rem;color:var(--muted)}
+  .mood-btn{width:42px;height:42px;border-radius:50%;border:2px solid var(--paper-edge);background:#fffdf6;
+    font-size:1.25rem;cursor:pointer;transition:.14s;display:grid;place-items:center;padding:0}
+  .mood-btn:hover{transform:scale(1.1)}
+  .mood-btn.on{border-color:var(--mc,var(--brass));background:color-mix(in srgb,var(--mc,var(--brass)) 18%,#fffdf6);transform:scale(1.12)}
+
+  .ritual{border:1px solid var(--paper-edge);background:#fffdf6;border-radius:13px;padding:14px 15px;margin-top:12px}
+  .ritual .r-head{display:flex;align-items:baseline;gap:9px;margin-bottom:8px;flex-wrap:wrap}
+  .ritual .r-icon{font-size:1.05rem}
+  .ritual .r-name{font-family:'Fraunces',serif;font-weight:600;font-size:1rem}
+  .ritual .r-hint{font-size:.78rem;color:var(--muted);font-style:italic}
+  .ritual.g{border-left:3px solid var(--brass)}
+  .ritual.a{border-left:3px solid var(--sea)}
+  .ritual.r{border-left:3px solid var(--rose)}
+  .ritual.c{border-left:3px solid #6b7fb3}
+  .three{display:flex;flex-direction:column;gap:7px}
+  .three .line3{display:flex;align-items:center;gap:9px}
+  .three .num{flex:0 0 auto;width:20px;height:20px;border-radius:50%;font-size:.7rem;font-weight:600;display:grid;place-items:center;color:#fff}
+  .ritual.g .num{background:var(--brass)}
+  .ritual.a .num{background:var(--sea)}
+  .ritual.r .num{background:var(--rose)}
+  .three input, .ritual input.wide{flex:1;border:none;background:transparent;border-bottom:1px dashed #ddcfa8;
+    font-family:inherit;font-size:.95rem;color:var(--ink);padding:4px 2px;min-width:0;width:100%}
+  .three input:focus, .ritual input.wide:focus{outline:none;border-bottom:1px dashed var(--brass)}
+  .three input::placeholder, .ritual input.wide::placeholder{color:#bfb28b}
+
+  /* photo widget (shared) */
+  .photo-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .photo-row .thumbs{display:flex;gap:8px;flex-wrap:wrap}
+  .pthumb{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;border:2px solid var(--paper-edge);box-shadow:0 4px 10px -6px rgba(32,41,63,.4)}
+  .pthumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .pthumb button{position:absolute;top:2px;right:2px;width:18px;height:18px;border:none;border-radius:50%;
+    background:rgba(32,41,63,.75);color:#fff;font-size:.65rem;line-height:1;cursor:pointer;display:grid;place-items:center}
+  .log-photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .log-photos img{width:92px;height:92px;object-fit:cover;border-radius:9px;border:2px solid #efe4c8;cursor:pointer;transition:.15s}
+  .log-photos img:hover{transform:scale(1.03)}
+  .log-photos img.big{width:100%;height:auto;max-height:70vh;object-fit:contain;background:#151a28;border-color:#151a28}
+
+  .memory{background:linear-gradient(150deg,#f2ead6,#ece1c6);border:1px solid #ddcda2;border-radius:16px;
+    padding:16px 18px;margin-bottom:16px;box-shadow:0 10px 26px -22px rgba(32,41,63,.5)}
+  .memory .mem-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+  .memory .mem-title{font-family:'Fraunces',serif;font-style:italic;font-weight:500;font-size:1.02rem;color:#6b5a2e}
+  .memory .log-entry{margin-bottom:0;background:#fffdf6}
+
+  .log-entry{position:relative;padding:16px 18px;background:#fffdf6;border:1px solid var(--paper-edge);
+    border-left:3px solid var(--brass);border-radius:10px;margin-bottom:12px}
+  .log-entry .d{font-size:.74rem;letter-spacing:.05em;color:var(--brass);text-transform:uppercase;font-weight:500}
+  .log-entry .mood-tag{font-size:1.05rem;margin-left:6px;vertical-align:-2px}
+  .log-entry .moment{margin:4px 0 0;white-space:pre-wrap}
+  .log-entry .del{position:absolute;top:10px;right:10px;background:none;border:none;color:#c4b795;
+    cursor:pointer;font-size:1rem;line-height:1;padding:2px 5px;border-radius:6px}
+  .log-entry .del:hover{color:var(--rose);background:#f3e6df}
+  .log-sec{margin-top:10px;padding-top:9px;border-top:1px dashed #e6d9b8}
+  .log-sec .t{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;margin-bottom:3px}
+  .log-sec.g .t{color:var(--brass)} .log-sec.a .t{color:var(--sea-deep)} .log-sec.r .t{color:var(--rose)}
+  .log-sec.c .t{color:#54689e}
+  .log-sec ul{margin:0;padding-left:18px}
+  .log-sec li{font-size:.93rem;margin:1px 0}
+  .log-sec p{margin:0;font-size:.93rem}
+  .empty{color:var(--muted);font-style:italic;font-family:'Fraunces',serif;text-align:center;padding:22px 10px}
+
+  .arch-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 14px}
+  .arch-bar select, .wrap-bar select{font-family:inherit;font-size:.9rem;color:var(--ink);background:#fffdf6;
+    border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
+  .arch-bar select:focus, .wrap-bar select:focus{outline:2px solid var(--brass)}
+
+  .msum{background:linear-gradient(150deg,#243050,#1d2740);color:#f3ecda;border-radius:16px;
+    padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .msum h3{margin:0 0 2px;font-family:'Fraunces',serif;font-weight:500;font-size:1.15rem}
+  .msum .theme{color:var(--brass-2);font-style:italic;font-family:'Fraunces',serif;margin:0 0 10px;font-size:.95rem}
+  .msum .stats{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:12px}
+  .msum .stats div{display:flex;flex-direction:column}
+  .msum .stats b{font-family:'Fraunces',serif;font-size:1.3rem;font-weight:500;line-height:1.1}
+  .msum .stats span{font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:#b9b09b}
+  .msum .moodline{font-size:1.05rem;letter-spacing:2px;margin-bottom:12px}
+  .msum label{font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--brass-2);display:block;margin-bottom:4px}
+  .msum input{width:100%;border:none;border-bottom:1px dashed #4a577c;background:transparent;color:#f3ecda;
+    font-family:'Fraunces',serif;font-style:italic;font-size:1rem;padding:4px 2px}
+  .msum input:focus{outline:none;border-bottom:1px dashed var(--brass-2)}
+  .msum input::placeholder{color:#6f7a99}
+
+  .stamp{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:2px solid var(--brass);
+    background:#fdfaf0;cursor:pointer;position:relative;transition:transform .12s, background .2s;display:grid;place-items:center}
+  .stamp:hover{transform:scale(1.06)}
+  .stamp::after{content:"\2713";font-weight:700;font-size:1rem;color:#fff;opacity:0}
+  .stamp.on{background:var(--sea);border-color:var(--sea-deep);transform:rotate(-8deg)}
+  .stamp.on::after{opacity:1}
+  .stamp.on:hover{transform:rotate(-8deg) scale(1.06)}
+  @keyframes press{0%{transform:scale(.7) rotate(6deg)}60%{transform:scale(1.12) rotate(-11deg)}100%{transform:rotate(-8deg)}}
+  .stamp.pressed{animation:press .32s ease}
+
+  .clist{list-style:none;margin:0;padding:0}
+  .clist li{display:flex;align-items:flex-start;gap:13px;padding:11px 0;border-bottom:1px solid #ece1c6}
+  .clist li:last-child{border-bottom:none}
+  .clist .body{flex:1;min-width:0}
+  .clist input.txt-inline{width:100%;border:none;background:transparent;font-family:inherit;font-size:1rem;color:var(--ink);
+    padding:4px 0;border-bottom:1px dashed transparent}
+  .clist input.txt-inline:focus{outline:none;border-bottom:1px dashed var(--brass)}
+  li.done .body{opacity:.6}
+  li.done input.txt-inline{text-decoration:line-through;text-decoration-color:var(--brass)}
+
+  .grid{display:grid;gap:14px}
+  .grid.m{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+  .grid.q{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+  .cell{background:var(--paper);border:1px solid var(--paper-edge);border-radius:14px;padding:16px;
+    box-shadow:0 8px 22px -22px rgba(32,41,63,.5);transition:transform .15s}
+  .cell:hover{transform:translateY(-2px)}
+  .cell.stamped{background:#f4efe0;border-color:#e6d5a6}
+  .cell .head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .cell .label{font-family:'Fraunces',serif;font-weight:500;font-size:1.05rem}
+  .cell .theme-in{width:100%;border:none;background:#fffdf6;border:1px solid var(--paper-edge);
+    border-radius:8px;font-family:inherit;font-size:.9rem;color:var(--sea-deep);font-weight:500;padding:6px 9px;margin-bottom:8px}
+  .cell .theme-in::placeholder{color:#b9ab84;font-style:italic;font-weight:400}
+  .cell textarea{min-height:60px;line-height:26px;
+    background:repeating-linear-gradient(transparent,transparent 25px,#e7dcc0 25px,#e7dcc0 26px);background-color:#fffdf6;font-size:.92rem}
+  .theme-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
+  .theme-pills button{background:#f2e9d3;border:1px solid #e0d0a2;border-radius:999px;color:#7a6a3d;
+    font-family:inherit;font-size:.75rem;padding:3px 10px;cursor:pointer}
+  .theme-pills button:hover{background:var(--brass);color:#fff;border-color:var(--brass)}
+
+  .cat{border:1px solid var(--paper-edge);border-radius:13px;padding:14px 15px;margin-bottom:11px;background:#fffdf6}
+  .cat .top{display:flex;align-items:center;gap:12px}
+  .cat .top .name{font-family:'Fraunces',serif;font-weight:600;font-size:1.02rem;flex:1}
+  .cat .ideas{margin:9px 0 0;color:var(--muted);font-size:.85rem;padding-left:2px}
+  .cat.on{background:#f1f4f0;border-color:#bcd3cf}
+  .weekly-count{font-family:'Fraunces',serif;font-style:italic;color:var(--sea-deep);margin:2px 0 16px}
+  .wk-rec{background:#fffdf6;border:1px solid var(--paper-edge);border-left:3px solid var(--sea);
+    border-radius:10px;padding:14px 16px;margin-bottom:11px;position:relative}
+  .wk-rec .d{font-size:.74rem;letter-spacing:.05em;color:var(--sea-deep);text-transform:uppercase;font-weight:500}
+  .wk-rec .cats{font-size:.8rem;color:var(--muted);margin:2px 0 4px}
+  .wk-rec p{margin:2px 0 0;white-space:pre-wrap}
+
+  .pixels-wrap{overflow-x:auto;padding-bottom:6px}
+  .pixels{display:grid;grid-template-columns:34px repeat(31,minmax(9px,1fr));gap:2px;min-width:420px}
+  .pixels .plabel{font-size:.66rem;color:var(--muted);display:flex;align-items:center;font-weight:500}
+  .pixels .px{aspect-ratio:1;border-radius:2px;background:#f1ead7;border:1px solid #e6dcbf}
+  .pixels .px.none{background:transparent;border:none}
+  .pixels .px.written{background:#d8caab;border-color:#cbbc98}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:.8rem;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+
+  .letter{position:relative;background:#fffdf6;border:1px solid var(--paper-edge);border-radius:13px;
+    padding:16px 18px;margin-bottom:12px;box-shadow:0 8px 22px -22px rgba(32,41,63,.5)}
+  .letter.sealed{background:linear-gradient(150deg,#f3ead4,#ecdfc0);border-color:#dbc99b;text-align:center;padding:22px 18px}
+  .letter .seal{font-size:2rem;margin-bottom:4px}
+  .letter .l-meta{font-size:.78rem;letter-spacing:.05em;color:var(--brass);text-transform:uppercase;font-weight:500}
+  .letter .l-open{margin-top:12px}
+  .letter .l-body{margin:8px 0 0;white-space:pre-wrap;font-family:'Fraunces',serif;font-size:1.02rem;line-height:1.7}
+  .letter .del{position:absolute;top:10px;right:10px;background:none;border:none;color:#c4b795;
+    cursor:pointer;font-size:1rem;line-height:1;padding:2px 5px;border-radius:6px}
+  .letter .del:hover{color:var(--rose);background:#f3e6df}
+  .date-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .date-row label{font-size:.86rem;color:var(--muted)}
+  .date-row input[type=date]{font-family:inherit;font-size:.9rem;color:var(--ink);background:#fffdf6;
+    border:1px solid var(--line);border-radius:999px;padding:6px 13px}
+  .date-row input[type=date]:focus{outline:2px solid var(--brass)}
+
+  /* trophies */
+  .trophy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .trophy{background:#fffdf6;border:1px solid var(--paper-edge);border-radius:13px;padding:14px 12px;text-align:center;transition:.15s}
+  .trophy .t-icon{font-size:1.9rem;display:block;margin-bottom:4px}
+  .trophy .t-name{font-family:'Fraunces',serif;font-weight:600;font-size:.92rem;line-height:1.3}
+  .trophy .t-desc{font-size:.74rem;color:var(--muted);margin-top:2px}
+  .trophy.got{background:linear-gradient(150deg,#f6eed6,#f0e3bd);border-color:#dcc98f;box-shadow:0 8px 20px -16px rgba(183,135,39,.8)}
+  .trophy.locked{opacity:.45;filter:grayscale(1)}
+  .trophy.got:hover{transform:translateY(-3px) rotate(-1deg)}
+
+  /* wrap card */
+  .wrap-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 2px 14px}
+  .wrapcard{background:linear-gradient(160deg,#243050 0%,#1a2236 55%,#3a2f4e 100%);color:#f3ecda;
+    border-radius:20px;padding:26px 24px;box-shadow:var(--shadow);position:relative;overflow:hidden;margin-bottom:16px}
+  .wrapcard::before{content:"";position:absolute;inset:0;opacity:.12;pointer-events:none;
+    background-image:radial-gradient(circle at 85% 10%,#caa145 0,transparent 30%),radial-gradient(circle at 10% 95%,#a8583f 0,transparent 35%)}
+  .wrapcard .w-eyebrow{font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--brass-2);font-weight:500;position:relative}
+  .wrapcard h3{font-family:'Fraunces',serif;font-weight:500;font-size:1.6rem;margin:4px 0 14px;position:relative}
+  .wrapcard .bignum{display:flex;gap:26px;flex-wrap:wrap;margin-bottom:16px;position:relative}
+  .wrapcard .bignum div{display:flex;flex-direction:column}
+  .wrapcard .bignum b{font-family:'Fraunces',serif;font-size:2.1rem;font-weight:500;line-height:1;color:var(--brass-2)}
+  .wrapcard .bignum span{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:#b9b09b;margin-top:3px}
+  .wrapcard .w-sec{position:relative;margin-top:14px;padding-top:12px;border-top:1px dashed #3d4a6e}
+  .wrapcard .w-sec .t{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--brass-2);font-weight:600;margin-bottom:5px}
+  .wrapcard .w-sec p, .wrapcard .w-sec li{font-size:.95rem;color:#e6ddc8;margin:2px 0}
+  .wrapcard .w-sec ul{margin:0;padding-left:18px}
+  .wrapcard .topmood{font-size:1.6rem;margin-right:8px;vertical-align:-4px}
+  .wrapcard .w-trophy{display:inline-block;background:rgba(202,161,69,.15);border:1px solid rgba(202,161,69,.5);
+    border-radius:999px;padding:4px 13px;margin:3px 4px 0 0;font-size:.85rem}
+
+  .menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+  .mitem{display:flex;align-items:center;gap:11px;background:var(--paper);border:1px solid var(--paper-edge);
+    border-radius:11px;padding:10px 13px;cursor:pointer;transition:.14s}
+  .mitem:hover{border-color:var(--brass)}
+  .mitem .mstamp{width:22px;height:22px;flex:0 0 auto;border-radius:6px;border:2px solid var(--brass);
+    background:#fdfaf0;display:grid;place-items:center;color:transparent;font-size:.8rem;font-weight:700}
+  .mitem.done .mstamp{background:var(--sea);border-color:var(--sea-deep);color:#fff}
+  .mitem.done span{opacity:.55;text-decoration:line-through;text-decoration-color:var(--brass)}
+  .mitem span{font-size:.92rem}
+
+  .quote{margin:34px 2px 10px;padding:22px 24px;border-left:3px solid var(--rose);background:#f6ecdf;
+    border-radius:0 14px 14px 0;font-family:'Fraunces',serif;font-style:italic;font-size:1.06rem;color:#5c4130}
+  .quote small{display:block;margin-top:8px;font-family:'Be Vietnam Pro';font-style:normal;font-size:.82rem;color:var(--muted)}
+  .foot{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:24px;flex-wrap:wrap}
+  .foot small{color:var(--muted);font-size:.78rem}
+  .danger{background:none;border:1px solid #d9b6a9;color:var(--rose);border-radius:999px;
+    font-family:inherit;font-size:.78rem;padding:6px 14px;cursor:pointer}
+  .danger:hover{background:var(--rose);color:#fff;border-color:var(--rose)}
+  .save-flag{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(30px);
+    background:var(--ink);color:#f3ecda;padding:8px 18px;border-radius:999px;font-size:.82rem;
+    box-shadow:var(--shadow);opacity:0;transition:.3s;pointer-events:none;z-index:50}
+  .save-flag.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .save-flag.trophy{background:var(--brass);color:#fff;font-weight:500}
+
+  .modal{position:fixed;inset:0;z-index:60;background:rgba(32,41,63,.45);display:grid;place-items:center;padding:18px}
+  .modal[hidden]{display:none}
+  .modal-box{background:var(--paper);border-radius:16px;padding:20px;max-width:520px;width:100%;box-shadow:var(--shadow)}
+  .modal-box h3{margin:0 0 4px;font-family:'Fraunces',serif;font-weight:500;font-size:1.15rem}
+  .modal-box .sub{color:var(--muted);font-size:.85rem;margin:0 0 10px}
+  .modal-box textarea{margin-top:8px;font-size:.78rem;line-height:1.5;background:#fffdf6;max-height:180px;overflow:auto}
+
+  .fl2{display:block;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:var(--terra);
+    font-weight:700;margin:12px 0 3px}
+  #exp-form input.wide,#month-reflect input.wide,#arc-own{width:100%;font-family:inherit;font-size:1rem;
+    color:var(--ink);background:#fffdf8;border:1px solid var(--edge);border-radius:10px;padding:8px 12px}
+  #arc-pick{width:100%;font-family:inherit;font-size:.98rem;background:#fffdf8;border:1px solid var(--edge);
+    border-radius:10px;padding:8px 12px;cursor:pointer}
+  .ghost-btn.sel{background:#8d6bb0;color:#fff;border-color:#8d6bb0}
+  .ritual.x{border-left-color:#8d6bb0;background:#f6f1fa}
+  .log-sec.x .t{color:#7a5a9e}
+  .alive-row{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+  .alive-label{font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#7a5a9e}
+  .alive-row input[type=range]{flex:1 1 160px;accent-color:#8d6bb0;height:22px}
+  .alive-val{font-family:'Fraunces',serif;font-size:1.3rem;font-weight:600;color:#7a5a9e;min-width:44px;text-align:right}
+  .alive-hint{font-size:.8rem;color:#8a7b92;margin:5px 0 0;font-style:italic}
+
+  /* ===== HÀNH TRÌNH ===== */
+  .peak-card{background:linear-gradient(165deg,#1d2a44 0%,#2b3a5c 48%,#45355e 100%);color:#eef3f8;
+    border-radius:22px;overflow:hidden;margin-bottom:16px;box-shadow:0 20px 44px -26px rgba(20,28,48,.8);position:relative}
+  .peak-top{padding:22px 24px 6px;position:relative;z-index:2}
+  .peak-lv{font-size:.68rem;letter-spacing:.26em;text-transform:uppercase;color:#f0c674}
+  .peak-name{font-family:'Fraunces',serif;font-weight:500;font-size:1.7rem;margin:4px 0 0;line-height:1.1}
+  .peak-alt{font-size:.85rem;color:#b9c6d8;margin:4px 0 0}
+  .peak-bar{height:9px;background:rgba(255,255,255,.14);border-radius:99px;margin:14px 0 6px;overflow:hidden}
+  .peak-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f0c674,#e09a5b);transition:width .6s ease}
+  .peak-next{font-size:.78rem;color:#9fb0c6}
+  .peak-svg{display:block;width:100%;height:auto;margin-top:-10px}
+
+  .today-delta{display:flex;align-items:center;gap:14px;border-radius:16px;padding:16px 18px;margin-bottom:16px;flex-wrap:wrap}
+  .today-delta.up{background:linear-gradient(150deg,#eaf4ea,#dcecd9);border:1px solid #bcd9b6}
+  .today-delta.flat{background:linear-gradient(150deg,#f3eee6,#ece5d8);border:1px solid #ddd0ba}
+  .today-delta .td-ic{font-size:2rem;line-height:1}
+  .today-delta .td-t{flex:1;min-width:170px}
+  .today-delta h4{margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:1.05rem}
+  .today-delta p{margin:3px 0 0;font-size:.88rem;color:#5d5346}
+  .today-delta .td-xp{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:600;color:#6b7f52}
+
+  .xp-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-bottom:16px}
+  .xp-row{background:var(--paper);border:1px solid var(--edge);border-radius:12px;padding:10px 13px}
+  .xp-row b{display:block;font-family:'Fraunces',serif;font-size:1.3rem;font-weight:600;color:var(--ink)}
+  .xp-row span{font-size:.76rem;color:var(--muted)}
+
+  .mind-wrap{background:linear-gradient(160deg,#242037,#17141f);border-radius:20px;overflow:hidden;
+    margin-bottom:16px;box-shadow:var(--shadow)}
+  .mind-wrap svg{display:block;width:100%;height:auto}
+  .mind-cap{text-align:center;font-size:.8rem;color:var(--muted);font-style:italic;margin:-6px 0 18px}
+
+  /* ===== TRỢ LÝ ===== */
+  .ai-box{background:var(--paper);border:1px solid var(--edge);border-radius:18px;overflow:hidden;margin-bottom:16px}
+  .ai-head{display:flex;align-items:center;gap:11px;padding:14px 18px;border-bottom:1px solid var(--edge);
+    background:linear-gradient(150deg,#f3eee6,#ece4d6);flex-wrap:wrap}
+  .ai-head .ai-dot{width:9px;height:9px;border-radius:50%;background:#b9ad9a;flex:0 0 auto}
+  .ai-head .ai-dot.on{background:#5f9c63;box-shadow:0 0 0 3px rgba(95,156,99,.2)}
+  .ai-head h3{margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:1.05rem;flex:1;min-width:140px}
+  .ai-head .ai-mode{font-size:.74rem;color:var(--muted)}
+  .chat{max-height:420px;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:11px;
+    background:repeating-linear-gradient(transparent,transparent 31px,#f5efe4 31px,#f5efe4 32px);background-color:#fffdf8}
+  .msg{max-width:84%;padding:10px 14px;border-radius:15px;font-size:.95rem;line-height:1.6;white-space:pre-wrap}
+  .msg.me{align-self:flex-end;background:#2b3a5c;color:#eef3f8;border-bottom-right-radius:5px}
+  .msg.ai{align-self:flex-start;background:#f3eee6;color:var(--ink);border:1px solid var(--edge);border-bottom-left-radius:5px}
+  .msg.sys{align-self:center;background:none;color:var(--muted);font-style:italic;font-size:.82rem;text-align:center;max-width:100%}
+  .msg.ai.typing{color:var(--muted);font-style:italic}
+  .chat-in{display:flex;gap:9px;padding:12px 14px;border-top:1px solid var(--edge);background:#faf5ec;flex-wrap:wrap}
+  .chat-in textarea{flex:1 1 180px;min-height:42px;max-height:130px;background:#fff;background-image:none;
+    border:1px solid var(--edge);border-radius:12px;padding:9px 12px;font-family:inherit;font-size:.95rem;line-height:1.5}
+  .chat-send{background:#2b3a5c;color:#eef3f8;border:none;border-radius:12px;font-family:inherit;font-weight:600;
+    font-size:.9rem;padding:0 20px;cursor:pointer}
+  .chat-send:hover{background:#1d2a44}
+  .chat-send:disabled{opacity:.45;cursor:default}
+  .ai-starters{display:flex;gap:7px;flex-wrap:wrap;padding:0 14px 12px;background:#faf5ec}
+  .ai-starters button{background:#fff;border:1px solid var(--edge);border-radius:999px;color:var(--ink-soft);
+    font-family:inherit;font-size:.78rem;padding:5px 12px;cursor:pointer}
+  .ai-starters button:hover{border-color:#2b3a5c;color:#2b3a5c}
+
+  .quest-box{background:linear-gradient(150deg,#4a3168,#2c1f45);color:#f3ecdf;border-radius:20px;
+    padding:24px;margin-bottom:16px;position:relative;overflow:hidden}
+  .quest-box::before{content:"";position:absolute;inset:0;opacity:.2;pointer-events:none;
+    background-image:radial-gradient(circle at 88% 10%,#e0bb6a 0,transparent 36%),
+                     radial-gradient(circle at 8% 92%,#8d6bb0 0,transparent 40%)}
+  .qb-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;position:relative}
+  .qb-head h3{font-family:'Fraunces',serif;font-weight:500;font-size:1.28rem;margin:0}
+  .qb-week{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:#e0bb6a}
+  .qb-prog{font-size:.85rem;color:#c7b9d6;margin:4px 0 0;position:relative}
+  .qb-bar{height:7px;background:rgba(255,255,255,.14);border-radius:99px;margin:10px 0 16px;overflow:hidden;position:relative}
+  .qb-bar i{display:block;height:100%;background:linear-gradient(90deg,#e0bb6a,#c98a3d);border-radius:99px;transition:width .4s}
+  .qb-empty{text-align:center;padding:12px 0 4px;position:relative}
+  .qb-empty p{color:#c7b9d6;font-family:'Fraunces',serif;font-style:italic;margin:0 0 14px}
+  .dice-btn{background:#e0bb6a;color:#2c1f45;border:none;border-radius:999px;font-family:inherit;font-weight:700;
+    font-size:1rem;padding:13px 30px;cursor:pointer;box-shadow:0 10px 24px -12px rgba(224,187,106,.7)}
+  .dice-btn:hover{background:#efd08a}
+  .dice-btn:active{transform:scale(.97)}
+  @keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(6deg)}}
+  .rolling{display:inline-block;animation:shake .45s ease-in-out 2}
+  .qcard{background:rgba(255,255,255,.07);border:1px solid rgba(224,187,106,.28);border-radius:14px;
+    padding:14px 16px;margin-bottom:10px;position:relative}
+  .qcard.done{background:rgba(224,187,106,.14);border-color:rgba(224,187,106,.55)}
+  .qcard .qc-kind{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:#e0bb6a}
+  .qcard .qc-text{font-family:'Fraunces',serif;font-size:1.08rem;line-height:1.45;margin:5px 0 0;color:#f6efe3}
+  .qcard.done .qc-text{opacity:.72}
+  .qcard .qc-tools{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+  .qcard .qc-btn{background:rgba(255,255,255,.12);border:1px solid rgba(243,236,223,.35);color:#f3ecdf;
+    border-radius:999px;font-family:inherit;font-size:.8rem;padding:5px 14px;cursor:pointer}
+  .qcard .qc-btn:hover{border-color:#e0bb6a;color:#e0bb6a}
+  .qcard .qc-btn.go{background:#e0bb6a;color:#2c1f45;border-color:#e0bb6a;font-weight:600}
+  .qcard .qc-done{color:#e0bb6a;font-size:.82rem;font-weight:600;margin-top:9px;display:block}
+  .xp-photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .xp-photos img{width:88px;height:88px;object-fit:cover;border-radius:9px;border:2px solid var(--edge);cursor:pointer}
+  .xp-photos img.big{width:100%;height:auto;max-height:70vh;object-fit:contain;background:#2a2140;border-color:#2a2140}
+  .lab-rule{background:linear-gradient(150deg,#3d2f57,#2a2140);color:#f3ecdf;border-radius:18px;padding:22px 24px;
+    margin-bottom:18px;position:relative;overflow:hidden}
+  .lab-rule::before{content:"";position:absolute;inset:0;opacity:.16;pointer-events:none;
+    background-image:radial-gradient(circle at 88% 12%,#e0bb6a 0,transparent 34%)}
+  .lab-rule h3{font-family:'Fraunces',serif;font-weight:500;font-size:1.2rem;margin:0 0 8px;position:relative}
+  .lab-rule ol{margin:0;padding-left:20px;position:relative;font-size:.93rem;color:#e6dccd}
+  .lab-rule li{margin:4px 0}
+  .lab-rule .rule-note{margin:12px 0 0;font-size:.88rem;color:#c7b9d6;font-style:italic;position:relative}
+
+  .dice{background:linear-gradient(150deg,#6d4b8f,#4a3168);color:#f3ecdf;border-radius:18px;padding:24px;
+    margin-bottom:16px;text-align:center;position:relative;overflow:hidden}
+  .dice::before{content:"";position:absolute;inset:0;opacity:.18;pointer-events:none;
+    background-image:radial-gradient(circle at 15% 85%,#e0bb6a 0,transparent 38%)}
+  .dice .d-kind{font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;color:#e0bb6a;position:relative}
+  .dice .d-text{font-family:'Fraunces',serif;font-size:1.4rem;line-height:1.4;margin:10px 0 0;position:relative}
+  .dice .d-tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px;position:relative}
+  .dice .ghost-btn{border-color:rgba(243,236,223,.45);color:#efe4d6}
+  .dice .ghost-btn:hover{border-color:#e0bb6a;color:#e0bb6a}
+  .dice select{width:auto;min-width:190px;background:rgba(255,255,255,.1);color:#f3ecdf;border-color:rgba(224,187,106,.4)}
+  .dice select option{color:#2a2140}
+
+  .chk-group{background:var(--paper);border:1px solid var(--edge);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+  .chk-group summary{cursor:pointer;font-family:'Fraunces',serif;font-weight:600;font-size:1.02rem;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none}
+  .chk-group summary::-webkit-details-marker{display:none}
+  .chk-group summary .cg-p{font-family:'Be Vietnam Pro',sans-serif;font-size:.78rem;font-weight:500;color:var(--muted)}
+  .chk-sub{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--terra);font-weight:700;margin:12px 0 5px}
+  .chk{display:flex;align-items:flex-start;gap:9px;padding:5px 0;cursor:pointer;font-size:.94rem;line-height:1.45}
+  .chk input{margin-top:4px;accent-color:#8d6bb0;flex:0 0 auto;width:16px;height:16px}
+  .chk.done span{text-decoration:line-through;opacity:.5}
+  .chk-bar{height:6px;background:#ece3d6;border-radius:99px;margin-top:8px;overflow:hidden}
+  .chk-bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a227,#8d6bb0);border-radius:99px}
+  .chk-reset{font-size:.76rem;color:var(--muted);font-style:italic;margin:6px 0 0}
+
+  .exp-log{background:var(--paper);border:1px solid var(--edge);border-left:3px solid #8d6bb0;border-radius:12px;
+    padding:14px 16px;margin-bottom:10px;position:relative}
+  .exp-log .el-d{font-size:.74rem;color:var(--muted)}
+  .exp-log .el-t{font-family:'Fraunces',serif;font-size:1.06rem;line-height:1.5;margin:3px 0 6px}
+  .exp-log .el-q{font-size:.9rem;color:var(--ink-soft);margin:3px 0}
+  .exp-log .el-q b{color:#7a5a9e;font-weight:600}
+  .exp-log .el-badge{display:inline-flex;gap:6px;align-items:center;background:#f2ecf7;color:#7a5a9e;
+    border-radius:999px;padding:2px 10px;font-size:.76rem;font-weight:600;margin-top:6px}
+  .exp-log .del{position:absolute;top:12px;right:12px;background:none;border:none;color:#d8ccbb;cursor:pointer;font-size:.95rem}
+  .exp-log .del:hover{color:#b0526a}
+  .arc-card{background:linear-gradient(150deg,#fdf6e8,#f7edda);border:1px solid #e8d9b8;border-radius:16px;padding:18px 20px;margin-bottom:16px}
+  .arc-card h3{margin:0 0 3px;font-family:'Fraunces',serif;font-weight:600;font-size:1.1rem}
+
+  @media (max-width:560px){
+    .cover{padding:26px 20px 24px}
+    .card{padding:16px}
+    .grid.m,.grid.q{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="cover">
+    <p class="eyebrow">Nhật ký hành trình · sống, không chỉ trôi qua</p>
+    <h1>This&nbsp;<em>Life</em></h1>
+    <p class="tag">Một cuộc đời thú vị được dệt từ những lần đổi bối cảnh, những điều mới thử, lòng biết ơn — và những người mình gặp trên đường. Đây là sổ tay ghi lại chuyến du ngoạn của mình.</p>
+    <div class="meter">
+      <div><b id="m-moments">0</b><span>Trang nhật ký</span></div>
+      <div><b id="m-streak">0</b><span>Chuỗi ngày 🔥</span></div>
+      <div><b id="m-grats">0</b><span>Điều biết ơn</span></div>
+      <div><b id="m-conns">0</b><span>Kết nối</span></div>
+      <div><b id="m-exp">0</b><span>Thử nghiệm 🎲</span></div>
+      <div><b id="m-trophies">0</b><span>Cúp 🏆</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true"  data-tab="today">Hôm nay</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="archive">Đọc lại</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="wrapped">Wrap 🎁</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="trail">Hành trình ⛰️</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="lab">Thử nghiệm 🎲</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="letters">Thư ✉️</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="week">Mỗi tuần</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="month">Mỗi tháng</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="quarter">Mỗi quý</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="year">Cả năm</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="menu">Life Menu</button>
+  </nav>
+
+  <main>
+    <!-- TODAY -->
+    <section class="panel on" id="today" role="tabpanel">
+      <div class="memory" id="memory-card" hidden>
+        <div class="mem-head">
+          <span class="mem-title" id="memory-title">✨ Nhìn lại</span>
+          <button class="ghost-btn" id="memory-shuffle">Trang ngẫu nhiên ↺</button>
+        </div>
+        <div id="memory-body"></div>
+      </div>
+
+      <p class="lede">Nghi thức khép lại một ngày: một khoảnh khắc khác biệt, ba điều biết ơn, ba lời khẳng định, ba suy nghĩ, một kết nối. Không cần đủ cả — viết được dòng nào quý dòng đó.</p>
+
+      <div class="card">
+        <p class="prompt-q" id="today-date">Hôm nay</p>
+        <div class="chip-hint">
+          <span class="chip" id="daily-suggest">…</span>
+          <button class="ghost-btn" id="reshuffle">Gợi ý khác ↺</button>
+        </div>
+        <textarea id="today-input" rows="2" placeholder="Hôm nay có gì hơi khác hôm qua? (một con đường mới, một món lạ, một cuộc gọi cũ…)"></textarea>
+
+        <div class="mood-row">
+          <span class="mlabel">Hôm nay của mình:</span>
+          <span id="mood-btns"></span>
+        </div>
+
+        <div class="ritual g">
+          <div class="r-head"><span class="r-icon">🙏</span><span class="r-name">3 điều mình biết ơn hôm nay</span></div>
+          <div class="three" id="grat-lines">
+            <div class="line3"><span class="num">1</span><input data-g="0" placeholder="Điều mình biết ơn…"></div>
+            <div class="line3"><span class="num">2</span><input data-g="1" placeholder="Điều thứ hai…"></div>
+            <div class="line3"><span class="num">3</span><input data-g="2" placeholder="Điều thứ ba…"></div>
+          </div>
+        </div>
+
+        <div class="ritual a">
+          <div class="r-head"><span class="r-icon">🌱</span><span class="r-name">3 lời khẳng định về mình</span>
+            <span class="r-hint">viết ở thì hiện tại: "mình là…", "mình đang…"</span></div>
+          <div class="three" id="aff-lines">
+            <div class="line3"><span class="num">1</span><input data-a="0" placeholder="Mình là…"></div>
+            <div class="line3"><span class="num">2</span><input data-a="1" placeholder="Mình đang…"></div>
+            <div class="line3"><span class="num">3</span><input data-a="2" placeholder="Mình xứng đáng…"></div>
+          </div>
+        </div>
+
+        <div class="ritual r">
+          <div class="r-head"><span class="r-icon">💭</span><span class="r-name">3 suy nghĩ về ngày hôm nay</span>
+            <span class="r-hint">điều đọng lại, điều học được, điều muốn làm khác đi</span></div>
+          <div class="three" id="ref-lines">
+            <div class="line3"><span class="num">1</span><input data-r="0" placeholder="Điều đọng lại…"></div>
+            <div class="line3"><span class="num">2</span><input data-r="1" placeholder="Điều mình học được…"></div>
+            <div class="line3"><span class="num">3</span><input data-r="2" placeholder="Ngày mai mình muốn…"></div>
+          </div>
+        </div>
+
+        <div class="ritual x">
+          <div class="r-head"><span class="r-icon">🎲</span><span class="r-name">Trải nghiệm hôm nay</span>
+            <span class="r-hint">bỏ trống cũng được — nhưng câu hỏi vẫn đứng đó mỗi ngày</span></div>
+          <div class="three">
+            <div class="line3"><span class="num">✨</span><input id="exp-mem" placeholder="Hôm nay mình có trải nghiệm gì đáng nhớ không?"></div>
+            <div class="line3"><span class="num">🌟</span><input id="exp-first" placeholder="Hôm nay mình có làm gì lần đầu tiên không?"></div>
+            <div class="line3"><span class="num">🌀</span><input id="exp-odd" placeholder="Hôm nay mình có cảm thấy gì khác thường không?"></div>
+          </div>
+          <div class="alive-row">
+            <span class="alive-label">ALIVE SCORE hôm nay</span>
+            <input type="range" id="alive-range" min="0" max="10" step="1" value="0">
+            <span class="alive-val" id="alive-val">–</span>
+          </div>
+          <p class="alive-hint" id="alive-hint">Kéo để chấm: hôm nay mình cảm thấy <b>sống</b> đến mức nào?</p>
+        </div>
+
+        <div class="ritual c">
+          <div class="r-head"><span class="r-icon">🤝</span><span class="r-name">Kết nối của ngày</span>
+            <span class="r-hint">hôm nay gặp ai, cuộc trò chuyện nào đáng nhớ</span></div>
+          <input class="wide" id="conn-input" placeholder="Hôm nay mình đã kết nối với…">
+        </div>
+
+        <div class="photo-row">
+          <button class="ghost-btn" id="add-photo">📷 Thêm ảnh của ngày (tối đa 3)</button>
+          <input type="file" id="photo-input" accept="image/*" multiple hidden>
+          <div class="thumbs" id="draft-thumbs"></div>
+        </div>
+
+        <div class="row-actions">
+          <button class="btn" id="save-today" disabled>Lưu trang hôm nay</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCHIVE -->
+    <section class="panel" id="archive" role="tabpanel">
+      <p class="lede">Nơi đọc lại từng trang đã viết — trang mới nhất ở trên cùng. Chọn tháng để lật về một quãng thời gian, và xem tổng kết của chương đó.</p>
+      <div class="arch-bar">
+        <select id="month-filter" aria-label="Lọc theo tháng"><option value="all">Tất cả các tháng</option></select>
+        <span class="count" id="log-count"></span>
+      </div>
+      <div id="month-summary"></div>
+      <div id="log-list"></div>
+    </section>
+
+    <!-- WRAPPED -->
+    <section class="panel" id="wrapped" role="tabpanel">
+      <p class="lede">Spotify có Wrapped cuối năm — mình có Wrap mỗi tuần, mỗi tháng, mỗi quý. Chọn quãng thời gian, xem lại mình đã sống thế nào.</p>
+      <div class="wrap-bar">
+        <select id="wrap-period">
+          <option value="thisweek">Tuần này</option>
+          <option value="lastweek">Tuần trước</option>
+          <option value="thismonth">Tháng này</option>
+          <option value="lastmonth">Tháng trước</option>
+          <option value="thisquarter">Quý này</option>
+          <option value="thisyear">Cả năm nay</option>
+        </select>
+        <button class="ghost-btn" id="wrap-copy">Sao chép bản chữ</button>
+      </div>
+      <div id="wrap-card"></div>
+
+      <div class="section-h"><h2>Tủ cúp 🏆</h2><span class="count" id="trophy-count"></span></div>
+      <p class="sub" style="margin:-6px 2px 12px;color:var(--muted);font-size:.86rem">Mỗi cột mốc của hành trình mở khóa một chiếc cúp. Cúp mờ là phần thưởng đang chờ mình phía trước.</p>
+      <div class="trophy-grid" id="trophy-grid"></div>
+    </section>
+
+    <!-- LETTERS -->
+    <section class="panel" id="letters" role="tabpanel">
+      <p class="lede">Viết một lá thư cho chính mình ở chặng sau của chuyến du ngoạn — niêm phong lại, và chỉ mở được khi đến ngày. Như gửi bưu thiếp cho tương lai.</p>
+      <div class="card">
+        <h3>Viết thư cho mình của tương lai</h3>
+        <textarea id="letter-input" rows="4" placeholder="Gửi mình của ngày ấy… (mình đang nghĩ gì, mong gì, muốn nhắc mình điều gì)"></textarea>
+        <div class="date-row">
+          <label for="letter-date">Niêm phong đến ngày:</label>
+          <input type="date" id="letter-date">
+        </div>
+        <div class="row-actions">
+          <button class="btn" id="letter-save" disabled>✉️ Niêm phong lá thư</button>
+        </div>
+      </div>
+      <div class="section-h"><h2>Hòm thư</h2><span class="count" id="letter-count"></span></div>
+      <div id="letter-list"></div>
+    </section>
+
+    <!-- WEEK -->
+    <section class="panel" id="week" role="tabpanel">
+      <p class="lede">Mỗi tuần, dành ra 2–4 tiếng như một lịch hẹn không được hủy — một cuộc hẹn với cuộc đời. Luân phiên qua bốn hướng bên dưới, mỗi tuần chọn một là đủ. (Nhiệm vụ xúc xắc nằm ở tab <b>Thử nghiệm 🎲</b>.)</p>
+      <p class="weekly-count" id="weekly-count">Mình đã có 0 cuộc hẹn với cuộc đời.</p>
+      <div id="cats"></div>
+      <div class="card">
+        <h3>Cuộc hẹn tuần này của mình là…</h3>
+        <textarea id="week-note" rows="2" placeholder="Kể thoải mái — không giới hạn độ dài. Ví dụ: chiều thứ Bảy đi một khu phố mình chưa từng đến, và nó thế nào…"></textarea>
+        <div class="photo-row" id="week-photos"></div>
+        <div class="row-actions">
+          <button class="ghost-btn" id="week-reset">✓ Hoàn tất tuần này · mở tuần mới</button>
+        </div>
+      </div>
+      <div class="section-h"><h2>Những cuộc hẹn đã qua</h2><span class="count" id="wk-count"></span></div>
+      <div id="wk-list"></div>
+    </section>
+
+    <!-- MONTH -->
+    <section class="panel" id="month" role="tabpanel">
+      <p class="lede">Mỗi tháng, một “mini adventure” đủ đặc biệt để nhớ mà không cần nghỉ làm nhiều — một chủ đề để nhuộm màu, và ảnh để minh họa cho chương đó.</p>
+      <div class="grid m" id="months"></div>
+    </section>
+
+    <!-- QUARTER -->
+    <section class="panel" id="quarter" role="tabpanel">
+      <p class="lede">Ba tháng một lần, làm một việc tạo cảm giác “đây là một chương mới” — viết thoải mái, gắn ảnh kỷ niệm cho từng quý.</p>
+      <div class="grid q" id="quarters"></div>
+    </section>
+
+    <!-- YEAR -->
+    <section class="panel" id="year" role="tabpanel">
+      <p class="lede">Cái làm thời gian trôi chậm lại chính là sự mới mẻ — và một năm nhìn lại được bằng mắt.</p>
+      <div class="card">
+        <div class="section-h" style="margin-top:0"><h2 id="pixels-title">Year in Pixels</h2><span class="count" id="px-count"></span></div>
+        <p class="sub">Mỗi ô là một ngày, màu là tâm trạng hôm đó. Cả năm của mình — như một bức tranh.</p>
+        <div class="pixels-wrap"><div class="pixels" id="pixels"></div></div>
+        <div class="legend" id="px-legend"></div>
+      </div>
+      <div class="card">
+        <div class="section-h" style="margin-top:0"><h2>12 điều lần đầu tiên</h2><span class="count" id="ft-count"></span></div>
+        <p class="sub" style="margin:-4px 0 10px">Bấm vào chữ để sửa thành điều của riêng mình.</p>
+        <ul class="clist" id="firsttimes"></ul>
+      </div>
+      <div class="card">
+        <h3>1–2 chuyến lớn trong năm</h3>
+        <p class="sub">Những cột mốc lớn của hành trình.</p>
+        <ul class="clist" id="bigtrips"></ul>
+      </div>
+    </section>
+
+    <!-- MENU -->
+    <section class="panel" id="trail" role="tabpanel">
+      <p class="lede">Mỗi ngày mình hoặc đi ngang, hoặc nhích lên một chút. Không ngày nào là tụt lại — nhưng cũng không ngày nào tự leo hộ mình.</p>
+
+      <div class="peak-card">
+        <div class="peak-top">
+          <div class="peak-lv" id="pk-lv">Chặng 1</div>
+          <h2 class="peak-name" id="pk-name">Chân núi</h2>
+          <p class="peak-alt" id="pk-alt">0 m · 0 XP</p>
+          <div class="peak-bar"><i id="pk-bar" style="width:0%"></i></div>
+          <p class="peak-next" id="pk-next"></p>
+        </div>
+        <div id="pk-svg"></div>
+      </div>
+
+      <div class="today-delta flat" id="td-box">
+        <div class="td-ic" id="td-ic">🏞️</div>
+        <div class="td-t"><h4 id="td-title">Hôm nay mình đang đi ngang</h4>
+          <p id="td-sub">Đi ngang cũng là đang ở trên đường. Nhưng nếu muốn nhích lên, viết một dòng ở tab Hôm nay là đủ.</p></div>
+        <div class="td-xp" id="td-xp">+0</div>
+      </div>
+
+      <div class="xp-rows" id="xp-rows"></div>
+
+      <div class="section-h"><h2>Bản đồ trải nghiệm</h2><span class="count" id="mind-count"></span></div>
+      <div class="mind-wrap" id="mind-svg"></div>
+      <p class="mind-cap">Mỗi chấm sáng là một vùng đời mình đã chạm tới. Vùng nào lớn là nơi mình đang sống nhiều nhất.</p>
+
+      <div class="section-h"><h2>Trợ lý đồng hành</h2></div>
+      <div class="ai-box">
+        <div class="ai-head">
+          <span class="ai-dot" id="ai-dot"></span>
+          <h3>Người đi cùng</h3>
+          <span class="ai-mode" id="ai-mode">chế độ ngoại tuyến</span>
+          <button class="ghost-btn" id="ai-setup">⚙️ Kết nối ChatGPT</button>
+          <button class="ghost-btn" id="ai-clear">Xóa hội thoại</button>
+        </div>
+        <div class="chat" id="chat"></div>
+        <div class="ai-starters" id="ai-starters">
+          <button data-st="today">Nói về hôm nay của mình</button>
+          <button data-st="classify">Phân loại trải nghiệm gần đây</button>
+          <button data-st="pattern">Mình đang có pattern gì?</button>
+          <button data-st="next">Tuần tới mình nên thử gì?</button>
+        </div>
+        <div class="chat-in">
+          <textarea id="chat-text" rows="1" placeholder="Kể cho trợ lý nghe điều gì đó…"></textarea>
+          <button class="chat-send" id="chat-send" disabled>Gửi</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="lab" role="tabpanel">
+      <p class="lede">Một cuộc đời rộng hơn không đến từ việc cố vui hơn, mà từ việc mình liên tục bước ra khỏi đường mòn. Đây là phòng thí nghiệm của mình.</p>
+
+      <div class="quest-box">
+        <div class="qb-head">
+          <h3>Nhiệm vụ tuần này</h3>
+          <span class="qb-week" id="qb-week">…</span>
+        </div>
+        <p class="qb-prog" id="qb-prog"></p>
+        <div class="qb-bar"><i id="qb-bar" style="width:0%"></i></div>
+        <div id="qb-body"></div>
+        <div class="d-tools" style="justify-content:center;margin-top:14px">
+          <select id="dice-level">
+            <option value="all">🎲 Mọi mức độ</option>
+            <option value="easy">🌤️ Dễ — làm ngay trong ngày</option>
+            <option value="medium">🧗 Vừa — cần thu xếp một chút</option>
+            <option value="social">🤝 Xã hội — có người khác</option>
+            <option value="scary">😳 Hơi đáng sợ</option>
+            <option value="deep">🌊 Sâu — nhìn lại cuộc sống</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card hidden" id="exp-form">
+        <h3 style="margin:0 0 3px;font-family:'Fraunces',serif;font-weight:500">Ghi lại thử nghiệm</h3>
+        <p class="sub" style="color:var(--muted);font-size:.86rem;margin:0 0 10px" id="exp-form-sub"></p>
+        <label class="fl2">Mình đã làm gì?</label>
+        <input class="wide" id="ef-what" placeholder="Việc mình vừa làm…">
+        <label class="fl2">Trước khi làm, mình cảm thấy thế nào?</label>
+        <input class="wide" id="ef-before" placeholder="Hồi hộp, ngại, tò mò…">
+        <label class="fl2">Trong lúc / sau khi làm, mình cảm thấy thế nào?</label>
+        <input class="wide" id="ef-after" placeholder="Thật ra thì…">
+        <label class="fl2">Có muốn làm lại không?</label>
+        <div class="d-tools" style="justify-content:flex-start;margin:4px 0 0" id="ef-again">
+          <button class="ghost-btn" data-again="Có" type="button">Có</button>
+          <button class="ghost-btn" data-again="Không" type="button">Không</button>
+          <button class="ghost-btn" data-again="Có nhưng cần chỉnh" type="button">Có nhưng cần chỉnh</button>
+        </div>
+        <div class="alive-row">
+          <span class="alive-label">Alive score</span>
+          <input type="range" id="ef-alive" min="0" max="10" step="1" value="5">
+          <span class="alive-val" id="ef-alive-val">5</span>
+        </div>
+        <div class="photo-row" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px">
+          <button class="ghost-btn" id="ef-add-photo" type="button">📷 Thêm ảnh (tối đa 3)</button>
+          <input type="file" id="ef-photo-input" accept="image/*" multiple hidden>
+          <div class="thumbs" id="ef-thumbs" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+        </div>
+        <div class="row-actions" style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px">
+          <button class="ghost-btn" id="ef-cancel">Hủy</button>
+          <button class="btn" id="ef-save">Lưu thử nghiệm</button>
+        </div>
+      </div>
+
+
+      <div class="lab-rule">
+        <h3>Luật chơi</h3>
+        <ol>
+          <li>Mỗi tuần hoặc mỗi tháng, quay ngẫu nhiên vài việc trong danh sách.</li>
+          <li>Làm xong thì ghi lại: mình đã làm gì, trước khi làm thấy thế nào, trong lúc và sau khi làm thấy thế nào, có muốn làm lại không.</li>
+          <li>Chấm một ALIVE SCORE trên 10.</li>
+        </ol>
+        <p class="rule-note">Không cần việc nào cũng vui. Một trải nghiệm ngượng nghịu, thất vọng hay kỳ lạ vẫn là một trải nghiệm có giá trị.</p>
+      </div>
+
+      <div class="arc-card">
+        <h3>🌱 Cung đường 3–6 tháng</h3>
+        <p style="color:var(--muted);font-size:.86rem;margin:0 0 10px">Chọn <b>một thứ thôi</b>. Câu hỏi cuối chặng không phải "mình có vui hơn chưa?" mà là "ba tháng vừa rồi, mình có khác đi một chút không?"</p>
+        <select id="arc-pick"></select>
+        <input class="wide" id="arc-own" placeholder="…hoặc tự viết cung đường của mình" style="margin-top:8px">
+        <div class="row-actions" style="display:flex;justify-content:flex-end;margin-top:10px">
+          <button class="ghost-btn" id="arc-save">Chốt cung đường này</button>
+        </div>
+        <p id="arc-current" style="margin:10px 0 0;font-family:'Fraunces',serif;font-style:italic;color:var(--ink-soft)"></p>
+      </div>
+
+      <div class="section-h"><h2>Checklist theo nhịp</h2></div>
+      <p class="chk-reset">Các ô tự làm mới khi sang ngày / tuần / tháng / năm mới — không tích được hết cũng không sao.</p>
+      <div id="chk-wrap"></div>
+
+      <div class="section-h"><h2>Những thử nghiệm đã làm</h2><span id="exp-count" style="font-size:.8rem;color:var(--muted)"></span></div>
+      <div id="exp-list"></div>
+
+      <div class="card" id="month-reflect">
+        <h3 style="margin:0 0 3px;font-family:'Fraunces',serif;font-weight:500">Nhìn lại cuối tháng</h3>
+        <p class="sub" style="color:var(--muted);font-size:.86rem;margin:0 0 10px">Năm câu này đáng giá hơn mọi lời khuyên. Trả lời khi hết tháng.</p>
+        <div id="reflect-lines"></div>
+        <div class="alive-row">
+          <span class="alive-label">Alive score tháng này</span>
+          <input type="range" id="mr-alive" min="0" max="10" step="1" value="5">
+          <span class="alive-val" id="mr-alive-val">5</span>
+        </div>
+        <label class="fl2">Nếu tháng sau chỉ thay đổi một thứ, đó sẽ là gì?</label>
+        <input class="wide" id="mr-one" placeholder="Một thứ thôi…">
+      </div>
+    </section>
+
+    <section class="panel" id="menu" role="tabpanel">
+      <p class="lede">Khi có chút thời gian rảnh mà không biết làm gì — thay vì lại nằm lướt điện thoại, hãy chọn một món từ thực đơn này. Giữ khoảng 70% có kế hoạch, 30% ngẫu hứng.</p>
+      <div class="menu-grid" id="menu-grid"></div>
+    </section>
+  </main>
+
+  <blockquote class="quote">
+    Đừng chỉ săn những trải nghiệm “đẹp để đăng”. Nhiều khoảnh khắc sống sâu nhất lại không photogenic: một cuộc trò chuyện thật lòng, một ngày đi cùng bố mẹ, làm một điều mình từng hơi sợ, hay ngồi một mình đủ lâu để hiểu mình muốn sống thế nào.
+    <small>Một cuộc đời thú vị không phải lúc nào cũng náo nhiệt — nó có sự tò mò, hiện diện, kết nối, biết ơn và tự do.</small>
+  </blockquote>
+
+  <div class="foot">
+    <small>Mọi thứ được lưu tự động ngay trên thiết bị này.</small>
+    <div style="display:flex;gap:8px">
+      <button class="ghost-btn" id="export">⬇ Tải bản sao lưu</button>
+      <button class="ghost-btn" id="import-btn">⬆ Khôi phục từ bản sao lưu</button>
+      <button class="danger" id="wipe">Xóa toàn bộ hành trình</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="ai-modal" hidden>
+  <div class="modal-box">
+    <h3>Kết nối ChatGPT</h3>
+    <p class="sub">Trợ lý vẫn chạy được khi chưa kết nối, nhưng sẽ chỉ hỏi theo kịch bản có sẵn. Nối API của OpenAI vào thì nó trò chuyện thật sự, nhớ được những gì mình đã viết.</p>
+    <label class="fl2">API key của OpenAI</label>
+    <input class="wide" id="ai-key" type="password" placeholder="sk-...">
+    <label class="fl2">Model</label>
+    <input class="wide" id="ai-model" placeholder="gpt-4o-mini">
+    <p style="font-size:.82rem;color:var(--muted);margin:10px 0 0">
+      Key được lưu <b>chỉ trong bộ nhớ máy này</b>, không nằm trong file đẩy lên GitHub, không gửi đi đâu ngoài OpenAI.
+      Lấy key tại <b>platform.openai.com → API keys</b>. Model rẻ và đủ dùng: <b>gpt-4o-mini</b>.
+    </p>
+    <div class="row-actions">
+      <button class="ghost-btn" id="ai-forget" style="margin-right:auto">Gỡ kết nối</button>
+      <button class="ghost-btn" id="ai-cancel">Đóng</button>
+      <button class="btn" id="ai-save">Lưu</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="restore-modal" hidden>
+  <div class="modal-box">
+    <h3>Khôi phục từ bản sao lưu</h3>
+    <p class="sub">Dán toàn bộ đoạn sao lưu m đã copy trước đó vào ô dưới. Dữ liệu hiện tại trên máy này sẽ được thay bằng bản sao lưu.</p>
+    <textarea id="restore-text" rows="6" placeholder='Dán đoạn bắt đầu bằng {"app":"This Life"... vào đây'></textarea>
+    <p id="restore-info" style="font-size:.85rem;color:var(--muted);margin:8px 0 0"></p>
+    <div class="row-actions">
+      <button class="ghost-btn" id="restore-cancel">Đóng</button>
+      <button class="btn" id="restore-go" disabled>Khôi phục</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="backup-modal" hidden>
+  <div class="modal-box">
+    <h3>Bản sao lưu hành trình</h3>
+    <p class="sub">Bấm "Sao chép", rồi dán vào Ghi chú (Notes), email cho chính mình, hoặc một file bất kỳ để cất giữ. Nếu định dùng để chuyển sang địa chỉ khác, nên sao lưu <b>không kèm ảnh</b> — đoạn ngắn hơn nhiều nên copy không bị đứt.</p>
+    <label class="sub" style="display:flex;gap:7px;align-items:center;cursor:pointer">
+      <input type="checkbox" id="backup-photos"> Kèm cả ảnh (bản sao sẽ nặng hơn nhiều)
+    </label>
+    <textarea id="backup-text" rows="6" readonly></textarea>
+    <div class="row-actions">
+      <button class="ghost-btn" id="backup-close">Đóng</button>
+      <button class="btn" id="backup-copy">Sao chép</button>
+    </div>
+  </div>
+</div>
+
+<div class="save-flag" id="saveflag">Đã lưu ✓</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="core/config.js"></script>
+<script src="core/life.js"></script>
+<script src="core/embed.js"></script>
+<script>window.storage=Life.kvStore("tl",{db:"this-life-db",mainKey:"this-life-journey-v1"});</script>
+<script>
+if(!window.storage){
+  (function(){
+    const DB="this-life-db";
+    function openDB(){
+      return new Promise((res,rej)=>{
+        const q=indexedDB.open(DB,1);
+        q.onupgradeneeded=()=>{q.result.createObjectStore("kv");};
+        q.onsuccess=()=>res(q.result);
+        q.onerror=()=>rej(q.error);
+      });
+    }
+    function req(r){return new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+    async function store(mode){const db=await openDB();return db.transaction("kv",mode).objectStore("kv");}
+    window.storage={
+      async get(key){
+        const v=await req((await store("readonly")).get(key));
+        return v===undefined?null:{key,value:v};
+      },
+      async set(key,value){
+        await req((await store("readwrite")).put(value,key));
+        return {key,value};
+      },
+      async delete(key){
+        await req((await store("readwrite")).delete(key));
+        return {key,deleted:true};
+      },
+      async list(prefix){
+        const keys=await req((await store("readonly")).getAllKeys());
+        const ks=(keys||[]).map(String).filter(k=>!prefix||k.startsWith(prefix));
+        return {keys:ks};
+      }
+    };
+  })();
+}
+
+</script>
+<script>
+(function(){
+  "use strict";
+  const KEY="this-life-journey-v1";
+  const $=(s,r=document)=>r.querySelector(s);
+  const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+  const DAILY_TIPS=[
+    "Đi bộ 20–30 phút ở một con đường mình chưa từng đi.",
+    "Ăn sáng hoặc làm việc ở một quán mới.",
+    "Tắt điện thoại, ngồi ban công uống trà và nghe trọn một album.",
+    "Thử nấu một món mình chưa từng nấu.",
+    "Gọi cho một người lâu rồi chưa nói chuyện.",
+    "Chụp một bức ảnh về điều đẹp nhất trong ngày.",
+    "Học hoặc xem một thứ hoàn toàn ngoài lĩnh vực công việc.",
+    "Thay vì món quen, thử đồ ăn của một quốc gia khác.",
+    "Đi làm bằng một tuyến đường khác thường ngày.",
+    "Ngồi yên 10 phút không màn hình, chỉ quan sát xung quanh."
+  ];
+  const MOODS=[
+    {k:"great",e:"😄",label:"Tuyệt vời",c:"#dfa233"},
+    {k:"good",e:"🙂",label:"Dễ chịu",c:"#3f7d78"},
+    {k:"ok",e:"😐",label:"Bình thường",c:"#9a9a7a"},
+    {k:"low",e:"😔",label:"Chùng xuống",c:"#8a7ba8"},
+    {k:"hard",e:"😫",label:"Mệt mỏi",c:"#a8583f"}
+  ];
+  const moodByKey=k=>MOODS.find(m=>m.k===k);
+  const CATS=[
+    {k:"explore",name:"Khám phá",ideas:"Khu phố lạ, chợ địa phương, bảo tàng, triển lãm, bookstore, quán concept lạ, ngắm hoàng hôn ở một nơi mới."},
+    {k:"learn",name:"Học một kỹ năng",ideas:"Gốm, cắm hoa, vẽ, làm bánh, chụp ảnh, nhảy, bơi, pha cà phê, một câu ngoại ngữ."},
+    {k:"connect",name:"Kết nối",ideas:"Ăn tối với bạn, rủ người thân đi chơi, một workshop, gặp một người mới, tổ chức buổi nấu ăn hoặc board game."},
+    {k:"break",name:"Phá thói quen",ideas:"Xem phim một mình, dậy sớm ngắm bình minh, đi tàu/xe buýt đến nơi ngẫu nhiên, thử điều mình từng nghĩ “không giống mình”."}
+  ];
+  const catName=k=>(CATS.find(c=>c.k===k)||{}).name||k;
+  const THEMES=["Thiên nhiên","Nghệ thuật","Ẩm thực","Kết nối","Can đảm","Một phiên bản khác của mình"];
+  const FIRSTS=[
+    "Lần đầu học làm gốm","Lần đầu đi concert một mình","Lần đầu ngủ trong lều",
+    "Lần đầu thử một món ẩm thực lạ","Lần đầu đi tàu đến một tỉnh ngẫu nhiên","Lần đầu chụp ảnh film",
+    "Lần đầu học nhảy","Lần đầu tham gia thiện nguyện","Lần đầu ngắm bình minh ở biển",
+    "Lần đầu tự tổ chức một bữa tối cho bạn bè","Lần đầu tắt mạng xã hội ba ngày","Lần đầu làm một điều từng hơi sợ"
+  ];
+  const XP={
+    easy:["Ăn sáng ở một nơi chưa từng đến","Đi bộ một tiếng không điểm đến",
+      "Mua một cuốn sách chỉ vì bìa khiến mình tò mò","Đi xem hoàng hôn một mình",
+      "Thử một món chưa từng ăn","Đi cà phê nhưng không mang laptop",
+      "Viết một tấm thiệp tay cho ai đó","Chụp 20 tấm ảnh về một ngày rất bình thường",
+      "Vào hiệu sách và mua cuốn người khác giới thiệu","Một tối hoàn toàn không mạng xã hội",
+      "Xem một bộ phim thuộc thể loại mình không bao giờ xem","Đi làm bằng đường khác",
+      "Tự mua hoa cho nhà","Thử nấu món của một nước khác","Ngồi công viên đọc sách thay vì ngồi quán",
+      "Nghe trọn một album hoàn toàn mới","Ngồi ở một chỗ mình chưa từng ngồi",
+      "Không cầm điện thoại 30 phút sau khi về nhà","Ngồi im 10 phút không giải trí gì",
+      "Hỏi ai đó một câu mình thật sự tò mò"],
+    medium:["Đi ăn một mình ở một nhà hàng tử tế","Đi xem phim rạp một mình",
+      "Tham gia một buổi làm gốm","Học nhảy","Thử leo núi nhân tạo","Thử boxing",
+      "Học bơi tốt hơn","Đi trekking","Tham gia một câu lạc bộ chạy","Học chụp ảnh",
+      "Học một nhạc cụ","Tham gia lớp làm bánh","Học vẽ","Học cắm hoa","Thử một lớp yoga mới",
+      "Đi làm tình nguyện","Tham gia một câu lạc bộ sách","Đi một buổi trao đổi ngôn ngữ",
+      "Dự một buổi gặp gỡ mà mình không quen ai","Khám phá một khu trong thành phố mình chưa từng đến",
+      "Đi nghe nhạc sống","Thử một môn thể thao mới","Đi một chuyến trong ngày","Đi bảo tàng hoặc triển lãm"],
+    social:["Rủ một đồng nghiệp mình quý đi ăn riêng","Nhắn cho một người bạn cũ lâu chưa nói chuyện",
+      "Hỏi một người mới về câu chuyện cuộc đời họ","Khen thật lòng một người lạ",
+      "Chủ động giới thiệu bản thân ở một sự kiện","Rủ ba người đi dã ngoại",
+      "Tổ chức một buổi chơi board game","Đi chơi cùng người mình chưa từng đi riêng",
+      "Nói chuyện với người ngồi cạnh trên một chuyến đi",
+      "Hỏi một người lớn tuổi: điều gì họ tiếc nhất ở tuổi mình",
+      "Bắt chuyện với người mình bình thường chỉ chào xã giao",
+      "Tổ chức một bữa ăn nhỏ ở nhà"],
+    scary:["Đi một chuyến một mình","Đăng ký một lớp không có ai quen","Đi xem nhạc sống một mình",
+      "Đi một sự kiện mà mình thấy 'không thuộc về'","Thử một kiểu tóc mới",
+      "Mặc bộ đồ mình thích nhưng thường ngại","Làm một việc mình nghĩ mình sẽ rất dở",
+      "Đăng ký một cuộc chạy","Đi cắm trại","Thử lặn biển","Học lướt sóng","Đi zipline",
+      "Đi một chuyến bằng xe máy","Đi một chuyến chỉ đặt vé và phòng, không lên lịch trình",
+      "Nói 'có' với một lời rủ bất ngờ nếu nó an toàn","Làm điều mình sợ bị đánh giá",
+      "Hỏi một câu mà bình thường mình ngại hỏi"],
+    deep:["Một cuối tuần hoàn toàn không làm việc","24 giờ không mạng xã hội",
+      "Một ngày sống như khách du lịch ở chính thành phố mình",
+      "Một ngày chỉ làm thứ mình thực sự muốn",
+      "Viết: nếu không cần gây ấn tượng với ai, mình muốn sống thế nào?",
+      "Viết: nếu giữ nguyên cuộc sống này thêm 5 năm, mình cảm thấy sao?",
+      "Thử làm việc ít hơn trong một tuần nếu có thể",
+      "Tính xem một giờ của mình đang có giá bao nhiêu",
+      "Liệt kê 5 thứ mình đang đổi thời gian lấy tiền nhưng không còn muốn đổi nữa",
+      "Lập kế hoạch một năm để lấy lại thêm thời gian sống",
+      "Có nửa ngày không laptop","Có một ngày không lên lịch trước"]
+  };
+  const XP_LABEL={easy:"🌤️ Dễ",medium:"🧗 Vừa",social:"🤝 Xã hội",scary:"😳 Hơi đáng sợ",deep:"🌊 Sâu"};
+  const ARCS=["Chạy 10K","Học nhảy","Học chụp ảnh và làm một cuốn nhật ký ảnh","Học một ngôn ngữ",
+    "Học làm gốm","Học guitar hoặc piano","Tập leo núi","Làm một cuốn nhật ký du lịch",
+    "Làm một dự án sáng tạo cá nhân","Đi tình nguyện đều đặn","Chuẩn bị cho một chuyến đi một mình",
+    "Học nấu ăn nghiêm túc","Làm một dự án viết","Xây một nhóm bạn mới",
+    "Thử một thử nghiệm nghề nghiệp / thu nhập để giảm giờ làm"];
+  const CHECKS={
+    daily:{title:"Mỗi ngày",hint:"Không cần làm hết — mỗi ngày chọn 2–4 mục.",groups:[
+      ["Giữ mình tỉnh khỏi lối mòn",["Làm một việc khác thói quen thường ngày","Đi một con đường khác",
+        "Ăn một món chưa từng gọi","Nghe một album / podcast hoàn toàn mới",
+        "Không cầm điện thoại 30 phút sau khi về nhà","Ra ngoài đi bộ 20 phút không mục đích",
+        "Ngồi ở một nơi mình chưa từng ngồi","Nói chuyện với người mình thường chỉ chào xã giao",
+        "Hỏi ai đó một câu mình thật sự tò mò","Làm một việc nhỏ mình hơi ngại"]],
+      ["Nuôi đời sống bên trong",["Đọc 10–20 trang sách ngoài công việc",
+        "Viết 5 phút: hôm nay có gì làm mình thấy sống?","Ghi lại một suy nghĩ lạ xuất hiện trong ngày",
+        "Ghi lại một điều mình đang tò mò","Ngồi im 10 phút không giải trí",
+        "Chụp một bức ảnh về thứ mình thấy đẹp hôm nay","Ghi lại một khoảnh khắc nhỏ muốn nhớ"]],
+      ["Bảo vệ năng lượng",["Có ít nhất 30 phút không việc / mạng xã hội / năng suất",
+        "Đi ngủ đủ giờ","Vận động cơ thể","Không biến mọi khoảng trống thành lướt điện thoại"]]
+    ]},
+    weekly:{title:"Mỗi tuần",hint:"Mục tiêu: mỗi tuần có ít nhất một thứ không đoán trước được.",groups:[
+      ["Một trải nghiệm mới",["Đi một quán chưa từng đến","Ăn một nền ẩm thực chưa từng thử",
+        "Đi xem phim một mình","Đi bảo tàng / triển lãm","Đi một khu phố mình ít đến",
+        "Thử một lớp học mới","Thử một môn thể thao mới","Đi một buổi workshop",
+        "Đi trekking / đạp xe","Đi một chuyến ngắn trong ngày","Nấu một món hoàn toàn mới",
+        "Đi nghe nhạc sống","Dự một sự kiện mình không quen ai"]],
+      ["Một kết nối mới",["Chủ động bắt chuyện với người mới","Rủ một người không quá thân đi ăn / cà phê",
+        "Nhắn lại cho người lâu rồi chưa nói chuyện","Đi đâu đó một mình nhưng có môi trường xã hội",
+        "Tham gia một nhóm / lớp sinh hoạt định kỳ","Đi cùng một người mình chưa từng đi riêng"]],
+      ["Một việc hơi đáng sợ",["Làm điều mình sợ bị đánh giá","Đi một nơi một mình",
+        "Hỏi một câu bình thường mình ngại hỏi","Thử một phong cách quần áo khác",
+        "Đăng ký một hoạt động dù chưa có bạn đi cùng","Nói 'có' với một lời rủ bất ngờ"]],
+      ["Một buổi không năng suất",["Có nửa ngày không laptop","Không làm thêm việc sau giờ làm",
+        "Không ép bản thân phải tận dụng thời gian","Làm một thứ chỉ vì nó vui"]]
+    ]},
+    monthly:{title:"Mỗi tháng",hint:"Cố có 1 kỷ niệm lớn + 1 người mới + 1 điều mới học được.",groups:[
+      ["Kỷ niệm",["Đi một nơi chưa từng đến","Có một ngày phiêu lưu trọn vẹn","Đi một chuyến qua đêm",
+        "Thử một trải nghiệm mình sẽ nhớ sau một năm","Đi một buổi hòa nhạc / sự kiện",
+        "Làm một điều bột phát","Có một ngày không lên lịch trước"]],
+      ["Xã hội",["Làm quen ít nhất một người mới","Gặp một nhóm ngoài vòng quen thuộc",
+        "Tổ chức một buổi ăn / dã ngoại nhỏ","Đi một sự kiện cộng đồng",
+        "Kết nối sâu hơn với một người mình thấy thú vị"]],
+      ["Trưởng thành",["Học một kỹ năng mới","Hoàn thành một dự án nhỏ",
+        "Đọc một cuốn sách khiến mình đổi góc nhìn","Thử một sở thích ít nhất 3 lần trước khi đánh giá",
+        "Làm một việc mình từng nghĩ 'đó không phải kiểu người như mình'"]]
+    ]},
+    yearly:{title:"Cả năm",hint:"Không cần danh sách khổng lồ — chỉ cần một năm có chuyển động.",groups:[
+      ["Một năm rộng hơn",["Đi ít nhất một nơi thật sự mới","Có một chuyến đi dài hơn 3–4 ngày",
+        "Học một kỹ năng đến mức thấy rõ tiến bộ","Có một dự án kéo dài 3–6 tháng",
+        "Làm quen với một nhóm người mới","Làm điều mình của năm trước không nghĩ mình sẽ làm",
+        "Thử một hoạt động hơi mạo hiểm","Có ít nhất một khoảng nghỉ dài khỏi công việc",
+        "Tạo ra thứ gì đó không vì tiền","Có một trải nghiệm khiến mình hơi sợ nhưng tự hào sau đó",
+        "Thay đổi một phần lớn trong nếp sinh hoạt","Xem lại mối quan hệ giữa công việc / tiền / thời gian"]]
+    ]}
+  };
+  const REFLECT_Q=["Việc gì làm mình cảm thấy sống nhất?","Việc gì tưởng sẽ vui nhưng hóa ra không?",
+    "Người nào làm tháng này thú vị hơn?","Điều gì mình muốn làm nhiều hơn?",
+    "Điều gì đang hút quá nhiều thời gian mà không cho lại nhiều?"];
+
+  const MENU=[
+    "Ngồi cà phê không mang laptop","Đọc một cuốn sách ngoài chuyên môn","Đi bộ ngắm phố về đêm",
+    "Nấu một món của nước khác","Viết thư tay cho một người","Đạp xe quanh Hồ Tây",
+    "Ghé một triển lãm nhỏ","Nghe trọn một album mới","Thử một quán ăn địa phương lạ",
+    "Học một mẹo nấu ăn mới","Vẽ nguệch ngoạc 15 phút","Chụp bộ ảnh một chủ đề",
+    "Ngồi thiền / hít thở 10 phút","Xem hoàng hôn ở nơi mới","Gọi video cho người thân",
+    "Ghi lại một kỷ niệm tuổi thơ của bố mẹ","Tự làm một buổi 'tourist day' tại Hà Nội","Thử một môn thể thao mới",
+    "Đi chợ hoa sáng sớm","Làm một việc tốt cho người lạ","Một ngày không laptop",
+    "Trồng một cái cây nhỏ","Học 5 câu của một ngoại ngữ","Đi trekking nhẹ ngoại ô",
+    "Thử vẽ/tô màu như hồi bé","Viết ra 3 điều biết ơn","Ghé một tiệm sách cũ",
+    "Nấu bữa tối theo chủ đề một quốc gia","Đi xem một buổi biểu diễn sống","Tự thưởng một buổi chiều lười thảnh thơi"
+  ];
+
+  const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const fmtDate=(iso)=>{
+    const d=new Date(iso+"T00:00:00");const D=["Chủ nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"];
+    return `${D[d.getDay()]}, ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
+  };
+  const fmtShort=(iso)=>{const d=new Date(iso+"T00:00:00");return `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;};
+  const iso=d=>d.toISOString().slice(0,10);
+
+  function seed(){
+    return {
+      createdAt: todayKey(),
+      daily: [],
+      weekly: {count:0, note:"", cats:{explore:false,learn:false,connect:false,break:false}},
+      weeks: [],
+      months: Array.from({length:12},(_,i)=>({label:"Tháng "+(i+1),theme:"",note:"",done:false})),
+      quarters: Array.from({length:4},(_,i)=>({label:"Quý "+(i+1),note:"",done:false})),
+      firsts: FIRSTS.map(t=>({text:t,done:false})),
+      bigtrips: [{text:"",done:false},{text:"",done:false}],
+      menu: MENU.map(t=>({text:t,done:false})),
+      letters: [],
+      monthNotes: {},
+      trophies: [],
+      experiments: [],
+      checks: {},
+      arc: {text:"",started:""},
+      quests: {week:"",items:[],swaps:0},
+      chat: [],
+      reflect: {}
+    };
+  }
+
+  let state=seed();
+  let tip=Math.floor(Math.random()*DAILY_TIPS.length);
+  const draft={moment:"",grat:["","",""],aff:["","",""],ref:["","",""],conn:"",mood:"",photos:[],
+    expMem:"",expFirst:"",expOdd:"",alive:0};
+
+  async function load(){
+    try{
+      const r=await window.storage.get(KEY);
+      if(r&&r.value){ state=Object.assign(seed(),JSON.parse(r.value)); }
+    }catch(e){ /* first run */ }
+  }
+  let saveTimer=null;
+  function scheduleSave(){
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(async()=>{
+      try{ await window.storage.set(KEY,JSON.stringify(state)); flag("Đã lưu ✓"); }
+      catch(e){ console.error("save failed",e); }
+    },450);
+    checkTrophies();
+  }
+  let flagTimer=null;
+  function flag(msg,isTrophy){
+    const f=$("#saveflag");
+    f.textContent=msg;f.classList.toggle("trophy",!!isTrophy);f.classList.add("show");
+    clearTimeout(flagTimer);
+    flagTimer=setTimeout(()=>f.classList.remove("show"),isTrophy?2600:1100);
+  }
+
+  // ---------- generic photo storage ----------
+  async function getPhotoSet(key){
+    try{const r=await window.storage.get(key);return r&&r.value?JSON.parse(r.value):[];}
+    catch(e){return[];}
+  }
+  async function setPhotoSet(key,arr){
+    try{
+      if(arr.length)await window.storage.set(key,JSON.stringify(arr));
+      else await window.storage.delete(key);
+    }catch(e){/* delete on empty may fail if absent */}
+  }
+  function compressImage(file){
+    return new Promise((res,rej)=>{
+      const reader=new FileReader();
+      reader.onerror=()=>rej(new Error("read"));
+      reader.onload=()=>{
+        const img=new Image();
+        img.onload=()=>{
+          try{
+            const max=900;let w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+            if(!w||!h)return rej(new Error("decode"));
+            if(w>=h&&w>max){h=Math.round(h*max/w);w=max}
+            else if(h>w&&h>max){w=Math.round(w*max/h);h=max}
+            const c=document.createElement("canvas");c.width=w;c.height=h;
+            c.getContext("2d").drawImage(img,0,0,w,h);
+            res(c.toDataURL("image/jpeg",0.72));
+          }catch(err){rej(err);}
+        };
+        img.onerror=()=>rej(new Error("decode"));
+        img.src=reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  // mount a persistent photo widget bound to a storage key (used by week/month/quarter)
+  function mountPhotoUI(container,key,max,label){
+    container.innerHTML="";
+    const btn=document.createElement("button");btn.className="ghost-btn";btn.type="button";
+    btn.textContent="📷 "+(label||("Thêm ảnh (tối đa "+max+")"));
+    const input=document.createElement("input");input.type="file";input.accept="image/*";input.multiple=true;input.hidden=true;
+    const thumbs=document.createElement("div");thumbs.className="thumbs";
+    container.append(btn,input,thumbs);
+    let photos=[];
+    function paint(){
+      thumbs.innerHTML="";
+      photos.forEach((src,i)=>{
+        const d=document.createElement("div");d.className="pthumb";
+        const im=document.createElement("img");im.src=src;im.loading="lazy";d.appendChild(im);
+        const b=document.createElement("button");b.textContent="✕";b.title="Bỏ ảnh này";b.type="button";
+        b.addEventListener("click",async()=>{photos.splice(i,1);await setPhotoSet(key,photos);paint();flag("Đã lưu ✓");});
+        d.appendChild(b);thumbs.appendChild(d);
+      });
+      btn.disabled=photos.length>=max;
+      btn.style.opacity=photos.length>=max?".45":"";
+    }
+    btn.addEventListener("click",()=>input.click());
+    input.addEventListener("change",async e=>{
+      const files=[...e.target.files].slice(0,max-photos.length);
+      let failed=0;
+      for(const f of files){
+        try{ photos.push(await compressImage(f)); }catch(err){ failed++; }
+      }
+      e.target.value="";
+      if(failed)alert("Có "+failed+" ảnh không đọc được định dạng. Thử chọn ảnh khác nhé.");
+      await setPhotoSet(key,photos);
+      paint();flag("Đã lưu ✓");
+    });
+    getPhotoSet(key).then(arr=>{photos=arr;paint();});
+    return {getCount:()=>photos.length};
+  }
+  async function paintPhotoGallery(container,key){
+    const arr=await getPhotoSet(key);
+    arr.forEach(src=>{
+      const im=document.createElement("img");im.src=src;im.loading="lazy";im.alt="Ảnh kỷ niệm";
+      im.addEventListener("click",()=>im.classList.toggle("big"));
+      container.appendChild(im);
+    });
+  }
+  async function loadPhotos(id,container){
+    await paintPhotoGallery(container,"tl-photos:"+id);
+  }
+
+  // ---------- meters & streak ----------
+  function calcStreak(){
+    const dates=new Set(state.daily.map(e=>e.date));
+    if(!dates.size)return 0;
+    let d=new Date(todayKey()+"T00:00:00");
+    if(!dates.has(iso(d)))d.setDate(d.getDate()-1); // hôm nay chưa viết vẫn giữ chuỗi tới hôm qua
+    let n=0;
+    while(dates.has(iso(d))){n++;d.setDate(d.getDate()-1);}
+    return n;
+  }
+  function meters(){
+    $("#m-moments").textContent=state.daily.length;
+    $("#m-streak").textContent=calcStreak();
+    $("#m-grats").textContent=state.daily.reduce((n,e)=>n+((e.grat||[]).filter(x=>x&&x.trim()).length),0);
+    $("#m-conns").textContent=state.daily.filter(e=>e.conn&&e.conn.trim()).length;
+    $("#m-exp").textContent=(state.experiments||[]).length;
+    $("#m-trophies").textContent=computeTrophies().filter(t=>t.got).length;
+  }
+
+  // ---------- trophies ----------
+  function computeTrophies(){
+    const pages=state.daily.length;
+    const grat=state.daily.reduce((n,e)=>n+((e.grat||[]).filter(x=>x&&x.trim()).length),0);
+    const conns=state.daily.filter(e=>e.conn&&e.conn.trim()).length;
+    const streak=calcStreak();
+    const weeks=state.weekly.count;
+    const monthsDone=state.months.filter(m=>m.done).length;
+    const quartersDone=state.quarters.filter(q=>q.done).length;
+    const firstsDone=state.firsts.filter(f=>f.done).length;
+    const letters=state.letters.length;
+    const photos=state.daily.filter(e=>e.photoCount).length;
+    return [
+      {icon:"✍️",name:"Trang đầu tiên",desc:"Viết trang nhật ký đầu tiên",got:pages>=1},
+      {icon:"🔥",name:"Mồi lửa",desc:"3 ngày viết liên tiếp",got:streak>=3},
+      {icon:"🔥",name:"Tuần rực lửa",desc:"7 ngày liên tiếp",got:streak>=7},
+      {icon:"🌋",name:"Không gì cản nổi",desc:"30 ngày liên tiếp",got:streak>=30},
+      {icon:"📖",name:"Người kể chuyện",desc:"30 trang nhật ký",got:pages>=30},
+      {icon:"📚",name:"Biên niên sử gia",desc:"100 trang nhật ký",got:pages>=100},
+      {icon:"🙏",name:"Trái tim biết ơn",desc:"30 điều biết ơn",got:grat>=30},
+      {icon:"💛",name:"Kho báu biết ơn",desc:"365 điều biết ơn",got:grat>=365},
+      {icon:"🤝",name:"Người kết nối",desc:"10 ngày có kết nối",got:conns>=10},
+      {icon:"💞",name:"Vòng tròn ấm áp",desc:"50 ngày có kết nối",got:conns>=50},
+      {icon:"📷",name:"Nhiếp ảnh gia đời mình",desc:"10 trang có ảnh",got:photos>=10},
+      {icon:"🗓️",name:"Cuộc hẹn đầu tiên",desc:"Hoàn tất 1 cuộc hẹn với cuộc đời",got:weeks>=1},
+      {icon:"🥇",name:"Người giữ lời hẹn",desc:"10 cuộc hẹn với cuộc đời",got:weeks>=10},
+      {icon:"👑",name:"52 tuần trọn vẹn",desc:"52 cuộc hẹn với cuộc đời",got:weeks>=52},
+      {icon:"🏅",name:"Chương đầu tiên",desc:"Hoàn thành 1 mini adventure tháng",got:monthsDone>=1},
+      {icon:"🎖️",name:"Nửa cuốn tiểu thuyết",desc:"6 tháng có mini adventure",got:monthsDone>=6},
+      {icon:"🏆",name:"Năm 12 chương",desc:"Đủ 12 tháng mini adventure",got:monthsDone>=12},
+      {icon:"🚀",name:"Chương mới",desc:"Hoàn thành 1 trải nghiệm quý",got:quartersDone>=1},
+      {icon:"🌟",name:"Lần đầu tiên",desc:"Làm được 1 điều lần đầu",got:firstsDone>=1},
+      {icon:"✨",name:"12/12 lần đầu",desc:"Hoàn thành cả danh sách lần đầu tiên",got:firstsDone>=12},
+      {icon:"✉️",name:"Người gửi thư thời gian",desc:"Niêm phong 1 lá thư cho tương lai",got:letters>=1}
+    ];
+  }
+  function checkTrophies(){
+    const got=computeTrophies().filter(t=>t.got).map(t=>t.name);
+    const prev=new Set(state.trophies||[]);
+    const fresh=got.filter(n=>!prev.has(n));
+    if(fresh.length){
+      state.trophies=got;
+      flag("🏆 Mở khóa: "+fresh[0]+(fresh.length>1?" +"+(fresh.length-1):""),true);
+      renderTrophies();
+    }else if(got.length!==(state.trophies||[]).length){
+      state.trophies=got;
+    }
+  }
+  function renderTrophies(){
+    const list=computeTrophies();
+    const grid=$("#trophy-grid");grid.innerHTML="";
+    $("#trophy-count").textContent=list.filter(t=>t.got).length+" / "+list.length;
+    list.sort((a,b)=>(b.got?1:0)-(a.got?1:0));
+    list.forEach(t=>{
+      const d=document.createElement("div");d.className="trophy "+(t.got?"got":"locked");
+      d.innerHTML=`<span class="t-icon">${t.icon}</span><div class="t-name">${t.name}</div><div class="t-desc">${t.desc}</div>`;
+      grid.appendChild(d);
+    });
+  }
+
+  // ---------- wrap ----------
+  function startOfWeek(d){const x=new Date(d);const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x;}
+  function wrapRange(kind){
+    const now=new Date(todayKey()+"T00:00:00");
+    let s,e,title;
+    if(kind==="thisweek"){s=startOfWeek(now);e=new Date(s);e.setDate(e.getDate()+6);title="Tuần này";}
+    else if(kind==="lastweek"){e=startOfWeek(now);e.setDate(e.getDate()-1);s=new Date(e);s.setDate(s.getDate()-6);title="Tuần trước";}
+    else if(kind==="thismonth"){s=new Date(now.getFullYear(),now.getMonth(),1);e=new Date(now.getFullYear(),now.getMonth()+1,0);title="Tháng "+(now.getMonth()+1);}
+    else if(kind==="lastmonth"){s=new Date(now.getFullYear(),now.getMonth()-1,1);e=new Date(now.getFullYear(),now.getMonth(),0);title="Tháng "+(s.getMonth()+1);}
+    else if(kind==="thisquarter"){const q=Math.floor(now.getMonth()/3);s=new Date(now.getFullYear(),q*3,1);e=new Date(now.getFullYear(),q*3+3,0);title="Quý "+(q+1);}
+    else{s=new Date(now.getFullYear(),0,1);e=new Date(now.getFullYear(),11,31);title="Năm "+now.getFullYear();}
+    return {s:iso(s),e:iso(e),title};
+  }
+  let wrapText="";
+  function renderWrap(){
+    const kind=$("#wrap-period").value;
+    const {s,e,title}=wrapRange(kind);
+    const entries=state.daily.filter(x=>x.date>=s&&x.date<=e);
+    const grat=entries.reduce((n,x)=>n+((x.grat||[]).filter(v=>v&&v.trim()).length),0);
+    const conns=entries.filter(x=>x.conn&&x.conn.trim());
+    const photos=entries.reduce((n,x)=>n+(x.photoCount||0),0);
+    const moodCounts={};entries.forEach(x=>{if(x.mood)moodCounts[x.mood]=(moodCounts[x.mood]||0)+1;});
+    const topMoodKey=Object.keys(moodCounts).sort((a,b)=>moodCounts[b]-moodCounts[a])[0];
+    const topMood=topMoodKey?moodByKey(topMoodKey):null;
+    const weekRecs=(state.weeks||[]).filter(w=>w.closedAt>=s&&w.closedAt<=e);
+    const moments=entries.filter(x=>(x.moment||"").trim()).slice(-3).reverse().map(x=>x.moment.trim());
+    const learnings=[];
+    entries.slice().reverse().some(x=>{
+      (x.ref||[]).filter(v=>v&&v.trim()).forEach(v=>{if(learnings.length<3)learnings.push(v.trim());});
+      return learnings.length>=3;
+    });
+    const newTrophies=computeTrophies().filter(t=>t.got).slice(0,5);
+    const xps=(state.experiments||[]).filter(x=>x.date>=s&&x.date<=e);
+    const xpPhotos=xps.reduce((n,x)=>n+(x.photoCount||0),0);
+    const aliveDays=entries.filter(x=>x.alive>0);
+    const avgAlive=aliveDays.length?(aliveDays.reduce((n,x)=>n+x.alive,0)/aliveDays.length).toFixed(1):null;
+    const bestXp=xps.slice().sort((a,b)=>(b.alive||0)-(a.alive||0)).slice(0,3);
+    const firsts=entries.filter(x=>(x.expFirst||"").trim()).slice(-3).reverse().map(x=>x.expFirst.trim());
+    const xpKinds={};xps.forEach(x=>{if(x.kind)xpKinds[x.kind]=(xpKinds[x.kind]||0)+1;});
+
+    const card=$("#wrap-card");
+    if(!entries.length&&!weekRecs.length&&!xps.length){
+      card.innerHTML='<p class="empty">Quãng thời gian này chưa có trang nào — viết vài trang rồi quay lại mở quà nhé 🎁</p>';
+      wrapText="";
+      return;
+    }
+    card.innerHTML=`<div class="wrapcard">
+      <div class="w-eyebrow">This Life · Wrap</div>
+      <h3>${title} của mình</h3>
+      <div class="bignum">
+        <div><b>${entries.length}</b><span>Trang đã viết</span></div>
+        <div><b>${grat}</b><span>Điều biết ơn</span></div>
+        <div><b>${conns.length}</b><span>Kết nối</span></div>
+        <div><b>${photos}</b><span>Ảnh kỷ niệm</span></div>
+        <div><b>${weekRecs.length}</b><span>Hẹn với cuộc đời</span></div>
+        <div><b>${xps.length}</b><span>Trải nghiệm 🎲</span></div>
+        ${avgAlive?`<div><b>${avgAlive}</b><span>Alive trung bình</span></div>`:""}
+      </div>
+      ${topMood?`<div class="w-sec"><div class="t">Cảm giác phần nhiều</div>
+        <p><span class="topmood">${topMood.e}</span>${topMood.label} — ${moodCounts[topMoodKey]}/${entries.length} ngày</p></div>`:""}
+      ${moments.length?`<div class="w-sec"><div class="t">Khoảnh khắc gần nhất</div>
+        <ul>${moments.map(m=>"<li>"+escHtml(m)+"</li>").join("")}</ul></div>`:""}
+      ${learnings.length?`<div class="w-sec"><div class="t">Điều đọng lại & học được</div>
+        <ul>${learnings.map(m=>"<li>"+escHtml(m)+"</li>").join("")}</ul></div>`:""}
+      ${weekRecs.length?`<div class="w-sec"><div class="t">Những cuộc hẹn đã đi</div>
+        <ul>${weekRecs.slice(-3).map(w=>"<li>"+escHtml((w.note||"").trim()||w.cats.map(catName).join(", "))+"</li>").join("")}</ul></div>`:""}
+      ${xps.length?`<div class="w-sec"><div class="t">Mình đã dám làm ${xps.length} việc mới</div>
+        <ul>${bestXp.map(x=>"<li>"+escHtml(x.what)+" — alive "+x.alive+"/10"+(x.photoCount?" 📷":"")+"</li>").join("")}</ul>
+        ${Object.keys(xpKinds).length?'<p style="margin:8px 0 0">'+Object.keys(xpKinds).map(k=>'<span class="w-trophy">'+(XP_LABEL[k]||k)+" × "+xpKinds[k]+"</span>").join("")+"</p>":""}
+        ${xpPhotos?'<p style="margin:6px 0 0;opacity:.85">📷 '+xpPhotos+" ảnh trải nghiệm</p>":""}</div>`:""}
+      ${firsts.length?`<div class="w-sec"><div class="t">Những lần đầu tiên</div>
+        <ul>${firsts.map(m=>"<li>"+escHtml(m)+"</li>").join("")}</ul></div>`:""}
+      ${newTrophies.length?`<div class="w-sec"><div class="t">Trên kệ cúp</div>
+        ${newTrophies.map(t=>'<span class="w-trophy">'+t.icon+" "+t.name+"</span>").join("")}</div>`:""}
+    </div>`;
+
+    wrapText=["🎁 This Life Wrap — "+title,
+      "Trang đã viết: "+entries.length,
+      "Điều biết ơn: "+grat,
+      "Kết nối: "+conns.length,
+      "Ảnh kỷ niệm: "+photos,
+      "Hẹn với cuộc đời: "+weekRecs.length,
+      topMood?("Cảm giác phần nhiều: "+topMood.e+" "+topMood.label):"",
+      "Trải nghiệm mới: "+xps.length,
+      avgAlive?("Alive trung bình: "+avgAlive+"/10"):"",
+      moments.length?("Khoảnh khắc: "+moments.join(" · ")):"",
+      bestXp.length?("Dám làm: "+bestXp.map(x=>x.what).join(" · ")):"",
+      firsts.length?("Lần đầu tiên: "+firsts.join(" · ")):"",
+      learnings.length?("Học được: "+learnings.join(" · ")):""
+    ].filter(Boolean).join("\n");
+  }
+  $("#wrap-period").addEventListener("change",renderWrap);
+  $("#wrap-copy").addEventListener("click",async()=>{
+    if(!wrapText)return;
+    try{await navigator.clipboard.writeText(wrapText);flag("Đã sao chép Wrap ✓");}
+    catch(e){alert(wrapText);}
+  });
+
+  // ---------- shared entry renderer ----------
+  function entryNode(e,opts){
+    opts=opts||{};
+    const d=document.createElement("div");d.className="log-entry";
+    const mood=moodByKey(e.mood);
+    d.innerHTML=`<span class="d">${fmtDate(e.date)}${mood?'<span class="mood-tag">'+mood.e+'</span>':''}</span>`+
+      (opts.deletable?`<button class="del" data-id="${e.id}" title="Xóa">✕</button>`:"");
+    const moment=(e.moment!==undefined?e.moment:e.text)||"";
+    if(moment.trim()){
+      const p=document.createElement("p");p.className="moment";p.textContent=moment;d.appendChild(p);
+    }
+    const secs=[["g","🙏 Biết ơn",e.grat],["a","🌱 Khẳng định",e.aff],["r","💭 Suy nghĩ",e.ref]];
+    secs.forEach(([cls,title,arr])=>{
+      const items=(arr||[]).filter(x=>x&&x.trim());
+      if(!items.length)return;
+      const s=document.createElement("div");s.className="log-sec "+cls;
+      const t=document.createElement("div");t.className="t";t.textContent=title;s.appendChild(t);
+      const ul=document.createElement("ul");
+      items.forEach(x=>{const li=document.createElement("li");li.textContent=x;ul.appendChild(li);});
+      s.appendChild(ul);d.appendChild(s);
+    });
+    const expItems=[["✨ Đáng nhớ",e.expMem],["🌟 Lần đầu tiên",e.expFirst],["🌀 Khác thường",e.expOdd]]
+      .filter(x=>x[1]&&x[1].trim());
+    if(expItems.length||e.alive){
+      const s=document.createElement("div");s.className="log-sec x";
+      const t=document.createElement("div");t.className="t";
+      t.textContent="🎲 Trải nghiệm"+(e.alive?" · alive "+e.alive+"/10":"");s.appendChild(t);
+      const ul=document.createElement("ul");
+      expItems.forEach(x=>{const li=document.createElement("li");li.textContent=x[0]+": "+x[1];ul.appendChild(li);});
+      if(expItems.length)s.appendChild(ul);
+      d.appendChild(s);
+    }
+    if(e.conn&&e.conn.trim()){
+      const s=document.createElement("div");s.className="log-sec c";
+      const t=document.createElement("div");t.className="t";t.textContent="🤝 Kết nối";s.appendChild(t);
+      const p=document.createElement("p");p.textContent=e.conn;s.appendChild(p);
+      d.appendChild(s);
+    }
+    if(e.photoCount){
+      const ph=document.createElement("div");ph.className="log-photos";
+      d.appendChild(ph);
+      loadPhotos(e.id,ph);
+    }
+    return d;
+  }
+
+  // ---------- memory lane ----------
+  function pickMemory(){
+    const today=todayKey();
+    const old=state.daily.filter(e=>e.date<today);
+    if(!old.length)return null;
+    const now=new Date(today+"T00:00:00");
+    const mmdd=today.slice(5);
+    const anniv=old.filter(e=>e.date.slice(5)===mmdd);
+    if(anniv.length){
+      const e=anniv[anniv.length-1];
+      const yrs=now.getFullYear()-(+e.date.slice(0,4));
+      return {e,label:yrs===1?"📮 Ngày này năm ngoái":"📮 Ngày này "+yrs+" năm trước"};
+    }
+    const daysAgo=e=>Math.round((now-new Date(e.date+"T00:00:00"))/86400000);
+    const near=(target,tol,label)=>{
+      const cands=old.filter(e=>Math.abs(daysAgo(e)-target)<=tol);
+      return cands.length?{e:cands[cands.length-1],label}:null;
+    };
+    return near(365,7,"📮 Khoảng một năm trước")
+        || near(90,5,"📮 Ba tháng trước")
+        || near(30,3,"📮 Một tháng trước")
+        || near(7,1,"📮 Tuần trước")
+        || {e:old[Math.floor(Math.random()*old.length)],label:"📖 Một trang ngẫu nhiên"};
+  }
+  function renderMemory(random){
+    const card=$("#memory-card");
+    const today=todayKey();
+    const old=state.daily.filter(e=>e.date<today);
+    if(!old.length){card.hidden=true;return;}
+    card.hidden=false;
+    const pick=random?{e:old[Math.floor(Math.random()*old.length)],label:"📖 Một trang ngẫu nhiên"}:pickMemory();
+    $("#memory-title").textContent=pick.label;
+    const body=$("#memory-body");body.innerHTML="";
+    body.appendChild(entryNode(pick.e,{deletable:false}));
+  }
+  $("#memory-shuffle").addEventListener("click",()=>renderMemory(true));
+
+  // ---------- today ----------
+  function renderToday(){
+    $("#today-date").textContent="Hôm nay · "+fmtDate(todayKey());
+    $("#daily-suggest").textContent=DAILY_TIPS[tip];
+  }
+  function renderMoodBtns(){
+    const wrap=$("#mood-btns");wrap.innerHTML="";
+    MOODS.forEach(m=>{
+      const b=document.createElement("button");
+      b.className="mood-btn"+(draft.mood===m.k?" on":"");
+      b.style.setProperty("--mc",m.c);
+      b.textContent=m.e;b.title=m.label;b.type="button";
+      b.addEventListener("click",()=>{
+        draft.mood=draft.mood===m.k?"":m.k;
+        renderMoodBtns();refreshSaveBtn();
+      });
+      wrap.appendChild(b);
+    });
+  }
+  function draftHasContent(){
+    return draft.moment.trim()||draft.grat.some(x=>x.trim())||draft.aff.some(x=>x.trim())||
+      draft.ref.some(x=>x.trim())||draft.conn.trim()||draft.mood||draft.photos.length>0||
+      draft.expMem.trim()||draft.expFirst.trim()||draft.expOdd.trim()||draft.alive>0;
+  }
+  function refreshSaveBtn(){ $("#save-today").disabled=!draftHasContent(); }
+
+  $("#today-input").addEventListener("input",e=>{ draft.moment=e.target.value; refreshSaveBtn(); });
+  $("#conn-input").addEventListener("input",e=>{ draft.conn=e.target.value; refreshSaveBtn(); });
+  ["g","a","r"].forEach(k=>{
+    const map={g:"grat",a:"aff",r:"ref"};
+    $$(`input[data-${k}]`).forEach(inp=>{
+      inp.addEventListener("input",e=>{ draft[map[k]][+e.target.dataset[k]]=e.target.value; refreshSaveBtn(); });
+    });
+  });
+  $("#reshuffle").addEventListener("click",()=>{ tip=(tip+1)%DAILY_TIPS.length; $("#daily-suggest").textContent=DAILY_TIPS[tip]; });
+
+  // daily draft photos (kept as draft until page is saved)
+  function renderDraftPhotos(){
+    const t=$("#draft-thumbs");t.innerHTML="";
+    draft.photos.forEach((src,i)=>{
+      const d=document.createElement("div");d.className="pthumb";
+      const im=document.createElement("img");im.src=src;d.appendChild(im);
+      const b=document.createElement("button");b.textContent="✕";b.title="Bỏ ảnh này";b.type="button";
+      b.addEventListener("click",()=>{draft.photos.splice(i,1);renderDraftPhotos();refreshSaveBtn();});
+      d.appendChild(b);t.appendChild(d);
+    });
+    $("#add-photo").disabled=draft.photos.length>=3;
+    $("#add-photo").style.opacity=draft.photos.length>=3?".45":"";
+  }
+  $("#add-photo").addEventListener("click",()=>$("#photo-input").click());
+  $("#photo-input").addEventListener("change",async e=>{
+    const files=[...e.target.files].slice(0,3-draft.photos.length);
+    let failed=0;
+    for(const f of files){
+      try{ draft.photos.push(await compressImage(f)); }catch(err){ failed++; }
+    }
+    e.target.value="";
+    if(failed)alert("Có "+failed+" ảnh không đọc được định dạng. Thử chọn ảnh khác nhé.");
+    renderDraftPhotos();refreshSaveBtn();
+  });
+
+  $("#save-today").addEventListener("click",async()=>{
+    if(!draftHasContent())return;
+    const id=Date.now();
+    const photoCount=draft.photos.length;
+    state.daily.push({
+      id,date:todayKey(),
+      moment:draft.moment.trim(),
+      grat:draft.grat.map(x=>x.trim()),
+      aff:draft.aff.map(x=>x.trim()),
+      ref:draft.ref.map(x=>x.trim()),
+      conn:draft.conn.trim(),
+      mood:draft.mood,
+      expMem:draft.expMem.trim(),
+      expFirst:draft.expFirst.trim(),
+      expOdd:draft.expOdd.trim(),
+      alive:draft.alive,
+      photoCount
+    });
+    if(photoCount){
+      try{ await window.storage.set("tl-photos:"+id,JSON.stringify(draft.photos)); }
+      catch(e){ console.error("photo save failed",e); }
+    }
+    draft.moment="";draft.grat=["","",""];draft.aff=["","",""];draft.ref=["","",""];
+    const justSaved=state.daily[state.daily.length-1];
+    renderTrail();
+    try{aiNudge(justSaved);}catch(e){}
+    draft.conn="";draft.mood="";draft.photos=[];
+    draft.expMem="";draft.expFirst="";draft.expOdd="";draft.alive=0;
+    $("#today-input").value="";$("#conn-input").value="";
+    $("#exp-mem").value="";$("#exp-first").value="";$("#exp-odd").value="";
+    $("#alive-range").value=0;$("#alive-val").textContent="–";
+    $$("#grat-lines input,#aff-lines input,#ref-lines input").forEach(i=>i.value="");
+    renderMoodBtns();renderDraftPhotos();refreshSaveBtn();
+    renderToday();renderArchive();renderMemory();renderPixels();renderWrap();meters();scheduleSave();
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+
+  // ---------- archive ----------
+  let monthSel="all";
+  function renderMonthSummary(entries){
+    const box=$("#month-summary");
+    if(monthSel==="all"){box.innerHTML="";return;}
+    const [y,mo]=monthSel.split("-");
+    const gratCount=entries.reduce((n,e)=>n+((e.grat||[]).filter(x=>x&&x.trim()).length),0);
+    const connCount=entries.filter(e=>e.conn&&e.conn.trim()).length;
+    const moodCounts={};
+    entries.forEach(e=>{if(e.mood)moodCounts[e.mood]=(moodCounts[e.mood]||0)+1;});
+    const moodline=MOODS.filter(m=>moodCounts[m.k]).map(m=>m.e+"×"+moodCounts[m.k]).join("  ");
+    const theme=(state.months[+mo-1]&&state.months[+mo-1].theme)||"";
+    const highlight=state.monthNotes[monthSel]||"";
+    box.innerHTML=`<div class="msum">
+      <h3>Chương Tháng ${+mo}/${y}</h3>
+      <p class="theme">${theme?("Chủ đề: "+escHtml(theme)):"Chưa đặt chủ đề cho tháng này"}</p>
+      <div class="stats">
+        <div><b>${entries.length}</b><span>Trang</span></div>
+        <div><b>${gratCount}</b><span>Điều biết ơn</span></div>
+        <div><b>${connCount}</b><span>Kết nối</span></div>
+      </div>
+      ${moodline?'<div class="moodline">'+moodline+'</div>':''}
+      <label for="hl-input">Khoảnh khắc đắt giá nhất tháng</label>
+      <input id="hl-input" placeholder="Điều mình muốn nhớ nhất về chương này…" value="${escAttr(highlight)}">
+    </div>`;
+    $("#hl-input").addEventListener("input",e=>{
+      state.monthNotes[monthSel]=e.target.value;scheduleSave();
+    });
+  }
+  function renderArchive(){
+    const sel=$("#month-filter");
+    const months=[...new Set(state.daily.map(e=>e.date.slice(0,7)))].sort().reverse();
+    sel.innerHTML='<option value="all">Tất cả các tháng</option>'+
+      months.map(m=>{const [y,mo]=m.split("-");return `<option value="${m}">Tháng ${+mo}/${y}</option>`;}).join("");
+    if(monthSel!=="all"&&!months.includes(monthSel))monthSel="all";
+    sel.value=monthSel;
+
+    const entries=state.daily.filter(e=>monthSel==="all"||e.date.slice(0,7)===monthSel);
+    renderMonthSummary(entries);
+    const list=$("#log-list");
+    $("#log-count").textContent=entries.length?entries.length+" trang":"";
+    if(!entries.length){
+      list.innerHTML='<p class="empty">'+(state.daily.length?
+        "Tháng này chưa có trang nào.":
+        "Trang đầu tiên đang chờ. Sang tab Hôm nay để viết nhé ✍️")+'</p>';
+      return;
+    }
+    list.innerHTML="";
+    entries.slice().reverse().forEach(e=>list.appendChild(entryNode(e,{deletable:true})));
+  }
+  $("#month-filter").addEventListener("change",e=>{ monthSel=e.target.value; renderArchive(); });
+  $("#log-list").addEventListener("click",async e=>{
+    const b=e.target.closest(".del"); if(!b)return;
+    if(!confirm("Xóa trang nhật ký này?"))return;
+    const id=+b.dataset.id; state.daily=state.daily.filter(x=>x.id!==id);
+    try{ await window.storage.delete("tl-photos:"+id); }catch(err){}
+    renderArchive();renderMemory();renderPixels();renderWrap();meters();scheduleSave();
+  });
+
+  // ---------- letters ----------
+  function defaultLetterDate(){const d=new Date();d.setDate(d.getDate()+30);return iso(d);}
+  function minLetterDate(){const d=new Date();d.setDate(d.getDate()+1);return iso(d);}
+  function initLetterForm(){
+    const inp=$("#letter-date");
+    inp.min=minLetterDate();
+    if(!inp.value)inp.value=defaultLetterDate();
+  }
+  $("#letter-input").addEventListener("input",e=>{ $("#letter-save").disabled=!e.target.value.trim(); });
+  $("#letter-save").addEventListener("click",()=>{
+    const text=$("#letter-input").value.trim();
+    let openAt=$("#letter-date").value;
+    if(!text)return;
+    if(!openAt||openAt<=todayKey())openAt=defaultLetterDate();
+    state.letters.push({id:Date.now(),writtenAt:todayKey(),openAt,text,opened:false});
+    $("#letter-input").value="";$("#letter-save").disabled=true;
+    renderLetters();scheduleSave();
+  });
+  function renderLetters(){
+    initLetterForm();
+    const list=$("#letter-list");
+    const letters=state.letters.slice().sort((a,b)=>a.openAt<b.openAt?-1:1);
+    $("#letter-count").textContent=letters.length?letters.length+" lá thư":"";
+    if(!letters.length){
+      list.innerHTML='<p class="empty">Hòm thư đang trống. Viết lá thư đầu tiên cho mình của tương lai đi ✉️</p>';
+      return;
+    }
+    list.innerHTML="";
+    const today=todayKey();
+    letters.forEach(l=>{
+      const el=document.createElement("div");
+      if(!l.opened&&l.openAt>today){
+        el.className="letter sealed";
+        el.innerHTML=`<button class="del" data-lid="${l.id}" title="Xóa">✕</button>
+          <div class="seal">✉️</div>
+          <div class="l-meta">Niêm phong · mở ngày ${fmtShort(l.openAt)}</div>
+          <p class="sub" style="margin:6px 0 0">Viết ngày ${fmtShort(l.writtenAt)} · nội dung đang được giữ kín</p>`;
+      }else if(!l.opened){
+        el.className="letter sealed";
+        el.innerHTML=`<button class="del" data-lid="${l.id}" title="Xóa">✕</button>
+          <div class="seal">📬</div>
+          <div class="l-meta">Đến ngày mở rồi!</div>
+          <p class="sub" style="margin:6px 0 0">Viết ngày ${fmtShort(l.writtenAt)} — mình của quá khứ có điều muốn nói</p>
+          <div class="l-open"><button class="btn" data-open="${l.id}">Mở thư ✉️</button></div>`;
+      }else{
+        el.className="letter";
+        el.innerHTML=`<button class="del" data-lid="${l.id}" title="Xóa">✕</button>
+          <div class="l-meta">✉️ Viết ${fmtShort(l.writtenAt)} · mở ${fmtShort(l.openAt)}</div>
+          <p class="l-body"></p>`;
+        el.querySelector(".l-body").textContent=l.text;
+      }
+      list.appendChild(el);
+    });
+  }
+  $("#letter-list").addEventListener("click",e=>{
+    const open=e.target.closest("[data-open]");
+    if(open){
+      const l=state.letters.find(x=>x.id===+open.dataset.open);
+      if(l){l.opened=true;renderLetters();scheduleSave();}
+      return;
+    }
+    const del=e.target.closest(".del");
+    if(del){
+      if(!confirm("Xóa lá thư này? Nếu đang niêm phong, nội dung sẽ mất luôn."))return;
+      state.letters=state.letters.filter(x=>x.id!==+del.dataset.lid);
+      renderLetters();scheduleSave();
+    }
+  });
+
+  // ---------- week ----------
+  function renderWeek(){
+    $("#weekly-count").textContent=`Mình đã có ${state.weekly.count} cuộc hẹn với cuộc đời.`;
+    const wrap=$("#cats");wrap.innerHTML="";
+    CATS.forEach(c=>{
+      const on=state.weekly.cats[c.k];
+      const el=document.createElement("div");el.className="cat"+(on?" on":"");
+      el.innerHTML=`<div class="top">
+          <button class="stamp ${on?'on':''}" data-cat="${c.k}"></button>
+          <span class="name">${c.name}</span></div>
+        <p class="ideas">${c.ideas}</p>`;
+      wrap.appendChild(el);
+    });
+    $("#week-note").value=state.weekly.note;
+  }
+  function mountWeekPhotos(){
+    mountPhotoUI($("#week-photos"),"wk-photos:current",5,"Ảnh của cuộc hẹn tuần này (tối đa 5)");
+  }
+  function renderWeekHistory(){
+    const list=$("#wk-list");
+    const recs=(state.weeks||[]).slice().reverse();
+    $("#wk-count").textContent=recs.length?recs.length+" tuần":"";
+    if(!recs.length){
+      list.innerHTML='<p class="empty">Chưa có cuộc hẹn nào được lưu — hoàn tất tuần đầu tiên để mở màn nhé 🗓️</p>';
+      return;
+    }
+    list.innerHTML="";
+    recs.forEach(w=>{
+      const d=document.createElement("div");d.className="wk-rec";
+      d.innerHTML=`<span class="d">Khép tuần · ${fmtShort(w.closedAt)}</span>
+        <div class="cats">${w.cats.length?w.cats.map(catName).join(" · "):""}</div>`;
+      if((w.note||"").trim()){
+        const p=document.createElement("p");p.textContent=w.note;d.appendChild(p);
+      }
+      if(w.photoCount){
+        const ph=document.createElement("div");ph.className="log-photos";d.appendChild(ph);
+        paintPhotoGallery(ph,"wk-photos:"+w.id);
+      }
+      list.appendChild(d);
+    });
+  }
+  $("#cats").addEventListener("click",e=>{
+    const b=e.target.closest(".stamp"); if(!b)return;
+    const k=b.dataset.cat; state.weekly.cats[k]=!state.weekly.cats[k];
+    if(state.weekly.cats[k])b.classList.add("pressed");
+    renderWeek();scheduleSave();
+  });
+  $("#week-note").addEventListener("input",e=>{ state.weekly.note=e.target.value; scheduleSave(); });
+  $("#week-reset").addEventListener("click",async()=>{
+    const curPhotos=await getPhotoSet("wk-photos:current");
+    const any=Object.values(state.weekly.cats).some(Boolean)||state.weekly.note.trim()||curPhotos.length;
+    if(any){
+      state.weekly.count++;
+      const id=Date.now();
+      state.weeks=state.weeks||[];
+      state.weeks.push({
+        id,closedAt:todayKey(),
+        note:state.weekly.note.trim(),
+        cats:Object.keys(state.weekly.cats).filter(k=>state.weekly.cats[k]),
+        photoCount:curPhotos.length
+      });
+      if(curPhotos.length){
+        await setPhotoSet("wk-photos:"+id,curPhotos);
+        await setPhotoSet("wk-photos:current",[]);
+      }
+    }
+    state.weekly.cats={explore:false,learn:false,connect:false,break:false};
+    state.weekly.note="";
+    renderWeek();mountWeekPhotos();renderWeekHistory();renderWrap();meters();scheduleSave();
+  });
+
+  // ---------- month ----------
+  function renderMonths(){
+    const wrap=$("#months");wrap.innerHTML="";
+    state.months.forEach((m,i)=>{
+      const c=document.createElement("div");c.className="cell"+(m.done?" stamped":"");
+      c.innerHTML=`<div class="head"><span class="label">${m.label}</span>
+          <button class="stamp ${m.done?'on':''}" data-mi="${i}"></button></div>
+        <input class="theme-in" data-mt="${i}" placeholder="Chủ đề của tháng…" value="${escAttr(m.theme)}">
+        <div class="theme-pills">${THEMES.map(t=>`<button data-pill="${i}">${t}</button>`).join("")}</div>
+        <textarea data-mn="${i}" rows="2" placeholder="Mini adventure tháng này — viết thoải mái, không giới hạn…"></textarea>
+        <div class="photo-row" data-mp="${i}"></div>`;
+      wrap.appendChild(c);
+      c.querySelector("textarea").value=m.note;
+      mountPhotoUI(c.querySelector(`[data-mp="${i}"]`),"mo-photos:"+i,5,"Ảnh của tháng (tối đa 5)");
+    });
+  }
+  $("#months").addEventListener("click",e=>{
+    const st=e.target.closest(".stamp"); const pill=e.target.closest("[data-pill]");
+    if(st){ const i=+st.dataset.mi; state.months[i].done=!state.months[i].done; if(state.months[i].done)st.classList.add("pressed"); renderMonths();renderWrap();scheduleSave(); }
+    else if(pill){ const i=+pill.dataset.pill; state.months[i].theme=pill.textContent;
+      $(`.theme-in[data-mt="${i}"]`).value=pill.textContent; scheduleSave(); }
+  });
+  $("#months").addEventListener("input",e=>{
+    if(e.target.dataset.mt!==undefined){ state.months[+e.target.dataset.mt].theme=e.target.value; scheduleSave(); }
+    if(e.target.dataset.mn!==undefined){ state.months[+e.target.dataset.mn].note=e.target.value; scheduleSave(); }
+  });
+
+  // ---------- quarter ----------
+  function renderQuarters(){
+    const wrap=$("#quarters");wrap.innerHTML="";
+    state.quarters.forEach((q,i)=>{
+      const c=document.createElement("div");c.className="cell"+(q.done?" stamped":"");
+      c.innerHTML=`<div class="head"><span class="label">${q.label}</span>
+          <button class="stamp ${q.done?'on':''}" data-qi="${i}"></button></div>
+        <textarea data-qn="${i}" rows="3" placeholder="Một chương mới: chuyến 2–3 ngày, khóa học ngắn, project chỉ để vui… Viết thoải mái, không giới hạn."></textarea>
+        <div class="photo-row" data-qp="${i}"></div>`;
+      wrap.appendChild(c);
+      c.querySelector("textarea").value=q.note;
+      mountPhotoUI(c.querySelector(`[data-qp="${i}"]`),"qt-photos:"+i,5,"Ảnh của quý (tối đa 5)");
+    });
+  }
+  $("#quarters").addEventListener("click",e=>{
+    const st=e.target.closest(".stamp"); if(!st)return;
+    const i=+st.dataset.qi; state.quarters[i].done=!state.quarters[i].done;
+    if(state.quarters[i].done)st.classList.add("pressed"); renderQuarters();renderWrap();scheduleSave();
+  });
+  $("#quarters").addEventListener("input",e=>{
+    if(e.target.dataset.qn!==undefined){ state.quarters[+e.target.dataset.qn].note=e.target.value; scheduleSave(); }
+  });
+
+  // ---------- pixels ----------
+  function renderPixels(){
+    const year=new Date().getFullYear();
+    $("#pixels-title").textContent="Year in Pixels · "+year;
+    const byDate={};
+    state.daily.forEach(e=>{ if(e.date.slice(0,4)==""+year) byDate[e.date]=e; });
+    $("#px-count").textContent=Object.keys(byDate).length+" ngày có màu";
+    const grid=$("#pixels");grid.innerHTML="";
+    grid.appendChild(cellEl("plabel",""));
+    for(let d=1;d<=31;d++){
+      const l=cellEl("plabel",(d===1||d%5===0)?""+d:"");
+      l.style.justifyContent="center";
+      grid.appendChild(l);
+    }
+    for(let m=1;m<=12;m++){
+      grid.appendChild(cellEl("plabel","T"+m));
+      const dim=new Date(year,m,0).getDate();
+      for(let d=1;d<=31;d++){
+        const px=document.createElement("div");
+        if(d>dim){px.className="px none";grid.appendChild(px);continue;}
+        const dk=year+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+        const e=byDate[dk];
+        px.className="px"+(e?(e.mood?"":" written"):"");
+        if(e&&e.mood){const mo=moodByKey(e.mood);if(mo){px.style.background=mo.c;px.style.borderColor=mo.c;}}
+        px.title=fmtShort(dk)+(e?(e.mood?" · "+(moodByKey(e.mood)||{}).label:" · đã viết"):"");
+        grid.appendChild(px);
+      }
+    }
+    const leg=$("#px-legend");
+    leg.innerHTML=MOODS.map(m=>`<span><i style="background:${m.c}"></i>${m.e} ${m.label}</span>`).join("")+
+      '<span><i style="background:#d8caab"></i>Đã viết (chưa chọn mood)</span>';
+  }
+  function cellEl(cls,txt){const el=document.createElement("div");el.className=cls;el.textContent=txt;return el;}
+
+  // ---------- year lists ----------
+  function renderYear(){
+    const ft=$("#firsttimes");ft.innerHTML="";
+    state.firsts.forEach((f,i)=>{
+      const li=document.createElement("li");li.className=f.done?"done":"";
+      li.innerHTML=`<button class="stamp ${f.done?'on':''}" data-fi="${i}"></button>
+        <div class="body"><input class="txt-inline" data-ft="${i}" value="${escAttr(f.text)}"></div>`;
+      ft.appendChild(li);
+    });
+    $("#ft-count").textContent=state.firsts.filter(x=>x.done).length+" / 12";
+    const bt=$("#bigtrips");bt.innerHTML="";
+    state.bigtrips.forEach((t,i)=>{
+      const li=document.createElement("li");li.className=t.done?"done":"";
+      li.innerHTML=`<button class="stamp ${t.done?'on':''}" data-bi="${i}"></button>
+        <div class="body"><input class="txt-inline" data-bt="${i}" placeholder="Chuyến đi lớn ${i+1}…" value="${escAttr(t.text)}"></div>`;
+      bt.appendChild(li);
+    });
+  }
+  $("#year").addEventListener("click",e=>{
+    const st=e.target.closest(".stamp"); if(!st)return;
+    if(st.dataset.fi!==undefined){ const i=+st.dataset.fi; state.firsts[i].done=!state.firsts[i].done; if(state.firsts[i].done)st.classList.add("pressed"); }
+    if(st.dataset.bi!==undefined){ const i=+st.dataset.bi; state.bigtrips[i].done=!state.bigtrips[i].done; if(state.bigtrips[i].done)st.classList.add("pressed"); }
+    renderYear();renderWrap();meters();scheduleSave();
+  });
+  $("#year").addEventListener("input",e=>{
+    if(e.target.dataset.ft!==undefined){ state.firsts[+e.target.dataset.ft].text=e.target.value; scheduleSave(); }
+    if(e.target.dataset.bt!==undefined){ state.bigtrips[+e.target.dataset.bt].text=e.target.value; scheduleSave(); }
+  });
+
+  // ---------- menu ----------
+  // ---------- trải nghiệm hằng ngày ----------
+  $("#exp-mem").addEventListener("input",e=>{draft.expMem=e.target.value;refreshSaveBtn();});
+  $("#exp-first").addEventListener("input",e=>{draft.expFirst=e.target.value;refreshSaveBtn();});
+  $("#exp-odd").addEventListener("input",e=>{draft.expOdd=e.target.value;refreshSaveBtn();});
+  $("#alive-range").addEventListener("input",e=>{
+    draft.alive=+e.target.value;
+    $("#alive-val").textContent=draft.alive?draft.alive+"/10":"–";
+    const msg=["Kéo để chấm: hôm nay mình cảm thấy sống đến mức nào?",
+      "Một ngày rất mờ. Ghi lại cũng là một cách tử tế với mình.",
+      "Ngày trôi qua thôi. Không sao cả.","Bình thường — phần lớn ngày là như vậy.",
+      "Có chút gì đó nhen lên.","Nửa tỉnh nửa trôi.","Ổn — có một khoảnh khắc thật.",
+      "Ngày có sức sống.","Hôm nay mình có mặt thật sự.","Rất sống. Nhớ xem hôm nay có gì.",
+      "Trọn vẹn. Ngày đáng viết dài."][draft.alive]||"";
+    $("#alive-hint").textContent=msg;
+    refreshSaveBtn();
+  });
+
+  // ================= PHÒNG THÍ NGHIỆM =================
+  const periodKey={
+    daily:()=>todayKey(),
+    weekly:()=>{const d=new Date();const on=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+      const dn=on.getUTCDay()||7;on.setUTCDate(on.getUTCDate()+4-dn);
+      const y0=new Date(Date.UTC(on.getUTCFullYear(),0,1));
+      return on.getUTCFullYear()+"-W"+Math.ceil((((on-y0)/86400000)+1)/7);},
+    monthly:()=>todayKey().slice(0,7),
+    yearly:()=>todayKey().slice(0,4)
+  };
+  function chkState(kind){
+    state.checks=state.checks||{};
+    const pk=periodKey[kind]();
+    if(!state.checks[kind]||state.checks[kind].period!==pk)state.checks[kind]={period:pk,items:{}};
+    return state.checks[kind];
+  }
+  function renderChecks(){
+    const wrap=$("#chk-wrap");wrap.innerHTML="";
+    Object.keys(CHECKS).forEach(kind=>{
+      const def=CHECKS[kind], st=chkState(kind);
+      let total=0,done=0;
+      def.groups.forEach(g=>g[1].forEach((_,i)=>{total++;}));
+      Object.keys(st.items).forEach(k=>{if(st.items[k])done++;});
+      const pct=total?Math.round(done/total*100):0;
+      const d=document.createElement("details");d.className="chk-group";
+      if(kind==="daily")d.open=true;
+      let html=`<summary><span>${def.title}</span><span class="cg-p">${done}/${total}</span></summary>
+        <div class="chk-bar"><i style="width:${pct}%"></i></div>
+        <p class="chk-reset">${def.hint}</p>`;
+      def.groups.forEach((g,gi)=>{
+        html+=`<div class="chk-sub">${g[0]}</div>`;
+        g[1].forEach((txt,ii)=>{
+          const key=gi+"-"+ii, on=!!st.items[key];
+          html+=`<label class="chk${on?" done":""}"><input type="checkbox" data-kind="${kind}" data-key="${key}"${on?" checked":""}><span>${txt}</span></label>`;
+        });
+      });
+      d.innerHTML=html;wrap.appendChild(d);
+    });
+  }
+  $("#chk-wrap").addEventListener("change",e=>{
+    const cb=e.target.closest("input[type=checkbox]");if(!cb)return;
+    const st=chkState(cb.dataset.kind);
+    st.items[cb.dataset.key]=cb.checked;
+    renderChecks();scheduleSave();
+  });
+
+  // ---------- nhiệm vụ tuần ----------
+  function weekKey(){return periodKey.weekly();}
+  function weekLabel(){
+    const d=new Date(), day=(d.getDay()||7)-1;
+    const mon=new Date(d);mon.setDate(d.getDate()-day);
+    const sun=new Date(mon);sun.setDate(mon.getDate()+6);
+    const f=x=>x.getDate()+"/"+(x.getMonth()+1);
+    return f(mon)+" – "+f(sun);
+  }
+  function questState(){
+    state.quests=state.quests||{week:"",items:[],swaps:0};
+    if(state.quests.week!==weekKey())state.quests={week:weekKey(),items:[],swaps:0};
+    return state.quests;
+  }
+  function pickQuests(k,exclude){
+    const lv=$("#dice-level")?$("#dice-level").value:"all";
+    const pool=[];
+    Object.keys(XP).forEach(key=>{if(lv==="all"||lv===key)XP[key].forEach(t=>pool.push({k:key,t}));});
+    const doneSet=new Set((state.experiments||[]).map(x=>x.what));
+    (exclude||[]).forEach(t=>doneSet.add(t));
+    let fresh=pool.filter(x=>!doneSet.has(x.t));
+    if(fresh.length<k)fresh=pool.filter(x=>!(exclude||[]).includes(x.t));
+    const out=[];
+    for(let i=0;i<k&&fresh.length;i++){
+      const j=Math.floor(Math.random()*fresh.length);
+      const pk=fresh.splice(j,1)[0];
+      out.push({id:Date.now()+"-"+i+"-"+Math.random().toString(36).slice(2,5),
+        text:pk.t,kind:pk.k,done:false,expId:null});
+    }
+    return out;
+  }
+  function rollWeek(){
+    const q=questState();
+    const btn=$("#roll-week");
+    if(btn){const ic=btn.querySelector(".dice-ic");if(ic)ic.classList.add("rolling");}
+    setTimeout(()=>{
+      q.items=pickQuests(3,[]);
+      renderQuests();scheduleSave();
+      flag("🎲 Ba nhiệm vụ của tuần "+weekLabel()+" đã hiện ra");
+    },520);
+  }
+  function renderQuests(){
+    const q=questState();
+    $("#qb-week").textContent="Tuần "+weekLabel();
+    const body=$("#qb-body");
+    const done=q.items.filter(x=>x.done).length;
+    const pct=q.items.length?Math.round(done/q.items.length*100):0;
+    $("#qb-bar").style.width=pct+"%";
+    if(!q.items.length){
+      $("#qb-prog").textContent="Chưa xóc xúc xắc cho tuần này.";
+      body.innerHTML=`<div class="qb-empty">
+        <p>Ba nhiệm vụ đang nằm trong xúc xắc. Xóc một cái xem tuần này đời mình lệch đi đâu.</p>
+        <button class="dice-btn" id="roll-week"><span class="dice-ic">🎲</span> Xóc xúc xắc tuần này</button></div>`;
+      $("#roll-week").addEventListener("click",rollWeek);
+      return;
+    }
+    $("#qb-prog").textContent=done===q.items.length
+      ? "🎉 Xong cả ba nhiệm vụ tuần này. Tuần sau xúc xắc lại lăn."
+      : "Đã làm "+done+"/"+q.items.length+" nhiệm vụ"+(q.swaps<2?" · còn "+(2-q.swaps)+" lần đổi":"");
+    body.innerHTML="";
+    q.items.forEach(it=>{
+      const d=document.createElement("div");d.className="qcard"+(it.done?" done":"");
+      d.innerHTML=`<div class="qc-kind">${XP_LABEL[it.kind]||"Thử nghiệm"}</div>
+        <p class="qc-text"></p>
+        ${it.done?'<span class="qc-done">✓ Đã làm — chạm để đọc lại</span>'
+          :`<div class="qc-tools">
+             <button class="qc-btn go" data-qgo="${it.id}">✍️ Mình đã làm việc này</button>
+             ${q.swaps<2?`<button class="qc-btn" data-qswap="${it.id}">↺ Đổi nhiệm vụ khác</button>`:""}
+           </div>`}`;
+      d.querySelector(".qc-text").textContent=it.text;
+      if(it.done)d.style.cursor="pointer";
+      if(it.done)d.addEventListener("click",()=>{
+        const el=$("#exp-list");
+        if(el){gotoTabLab();el.scrollIntoView({behavior:"smooth",block:"start"});}
+      });
+      body.appendChild(d);
+    });
+  }
+  function gotoTabLab(){
+    $$(".tab").forEach(x=>x.setAttribute("aria-selected",x.dataset.tab==="lab"?"true":"false"));
+    $$(".panel").forEach(p=>p.classList.toggle("on",p.id==="lab"));
+  }
+  $("#qb-body").addEventListener("click",e=>{
+    const go=e.target.closest("[data-qgo]");
+    if(go){openExpForm(go.dataset.qgo);return;}
+    const sw=e.target.closest("[data-qswap]");
+    if(sw){
+      const q=questState();
+      if(q.swaps>=2)return;
+      const idx=q.items.findIndex(x=>x.id===sw.dataset.qswap);
+      if(idx<0)return;
+      const nw=pickQuests(1,q.items.map(x=>x.text));
+      if(!nw.length)return;
+      q.items[idx]=nw[0];q.swaps++;
+      renderQuests();scheduleSave();
+      flag("↺ Đã đổi sang nhiệm vụ khác");
+    }
+  });
+  $("#dice-level").addEventListener("change",()=>{
+    const q=questState();
+    if(!q.items.length)return;
+    flag("Mức độ mới sẽ áp dụng khi đổi nhiệm vụ hoặc xóc tuần sau");
+  });
+
+  // ---------- form ghi lại ----------
+  let efAgain="", efQuestId=null;
+  const efDraft={photos:[]};
+  function openExpForm(questId){
+    efQuestId=questId||null;
+    const q=questState();
+    const it=questId?q.items.find(x=>x.id===questId):null;
+    $("#exp-form").classList.remove("hidden");
+    $("#ef-what").value=it?it.text:"";
+    $("#exp-form-sub").textContent=it?("Nhiệm vụ: "+it.text):"Ghi lại một trải nghiệm mình vừa có.";
+    $("#ef-before").value="";$("#ef-after").value="";
+    efAgain="";$$("#ef-again .ghost-btn").forEach(b=>b.classList.remove("sel"));
+    $("#ef-alive").value=5;$("#ef-alive-val").textContent="5";
+    efDraft.photos=[];renderEfThumbs();
+    $("#exp-form").scrollIntoView({behavior:"smooth",block:"center"});
+    setTimeout(()=>$(it?"#ef-before":"#ef-what").focus(),320);
+  }
+  function renderEfThumbs(){
+    const box=$("#ef-thumbs");box.innerHTML="";
+    efDraft.photos.forEach((src,i)=>{
+      const d=document.createElement("div");
+      d.style.cssText="position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;border:2px solid var(--edge)";
+      const im=document.createElement("img");im.src=src;im.style.cssText="width:100%;height:100%;object-fit:cover;display:block";
+      const b=document.createElement("button");b.textContent="✕";b.type="button";
+      b.style.cssText="position:absolute;top:2px;right:2px;width:18px;height:18px;border:none;border-radius:50%;background:rgba(40,30,50,.75);color:#fff;font-size:.65rem;cursor:pointer;line-height:1";
+      b.addEventListener("click",()=>{efDraft.photos.splice(i,1);renderEfThumbs();});
+      d.appendChild(im);d.appendChild(b);box.appendChild(d);
+    });
+    const btn=$("#ef-add-photo");
+    btn.disabled=efDraft.photos.length>=3;btn.style.opacity=efDraft.photos.length>=3?".45":"";
+  }
+  $("#ef-add-photo").addEventListener("click",()=>$("#ef-photo-input").click());
+  $("#ef-photo-input").addEventListener("change",async e=>{
+    const files=[...e.target.files].slice(0,3-efDraft.photos.length);
+    let failed=0;
+    for(const f of files){try{efDraft.photos.push(await compressImage(f));}catch(err){failed++;}}
+    e.target.value="";
+    if(failed)alert("Có "+failed+" ảnh không đọc được định dạng. Thử ảnh khác nhé.");
+    renderEfThumbs();
+  });
+  $("#ef-again").addEventListener("click",e=>{
+    const b=e.target.closest("[data-again]");if(!b)return;
+    efAgain=b.dataset.again;
+    $$("#ef-again .ghost-btn").forEach(x=>x.classList.toggle("sel",x===b));
+  });
+  $("#ef-alive").addEventListener("input",e=>{$("#ef-alive-val").textContent=e.target.value;});
+  $("#ef-cancel").addEventListener("click",()=>{$("#exp-form").classList.add("hidden");efQuestId=null;});
+  $("#ef-save").addEventListener("click",async()=>{
+    const what=$("#ef-what").value.trim();
+    if(!what){$("#ef-what").focus();return;}
+    const id=Date.now();
+    const q=questState();
+    const it=efQuestId?q.items.find(x=>x.id===efQuestId):null;
+    state.experiments=state.experiments||[];
+    state.experiments.push({id,date:todayKey(),week:weekKey(),what,
+      before:$("#ef-before").value.trim(),after:$("#ef-after").value.trim(),
+      again:efAgain,alive:+$("#ef-alive").value,kind:it?it.kind:"",
+      photoCount:efDraft.photos.length});
+    if(efDraft.photos.length){
+      try{await window.storage.set("tl-xp:"+id,JSON.stringify(efDraft.photos));}catch(e){}
+    }
+    if(it){it.done=true;it.expId=id;}
+    efDraft.photos=[];efQuestId=null;
+    $("#exp-form").classList.add("hidden");
+    renderQuests();renderExps();renderWrap();renderTrail();meters();scheduleSave();
+    const doneN=q.items.filter(x=>x.done).length;
+    flag(it&&doneN===q.items.length?"🎉 Trọn ba nhiệm vụ tuần này!":"🎲 Đã ghi lại trải nghiệm thứ "+state.experiments.length);
+  });
+
+  function renderExps(){
+    const list=$("#exp-list"), xs=(state.experiments||[]).slice().reverse();
+    $("#exp-count").textContent=xs.length?xs.length+" lần":"";
+    if(!xs.length){list.innerHTML='<p class="empty">Chưa có thử nghiệm nào. Quay một cái ở trên rồi đi làm thử xem 🎲</p>';return;}
+    list.innerHTML="";
+    xs.forEach(x=>{
+      const d=document.createElement("div");d.className="exp-log";
+      d.innerHTML=`<button class="del" data-xid="${x.id}" title="Xóa">✕</button>
+        <div class="el-d">${fmtDate(x.date)}${x.kind&&XP_LABEL[x.kind]?" · "+XP_LABEL[x.kind]:""}</div>
+        <p class="el-t"></p>
+        ${x.before?'<p class="el-q"><b>Trước:</b> <span class="b4"></span></p>':""}
+        ${x.after?'<p class="el-q"><b>Sau:</b> <span class="af"></span></p>':""}
+        <span class="el-badge">${x.again?"↻ "+x.again+" · ":""}alive ${x.alive}/10</span>
+        ${x.photoCount?'<div class="xp-photos" data-xp="'+x.id+'"></div>':""}`;
+      d.querySelector(".el-t").textContent=x.what;
+      if(x.before)d.querySelector(".b4").textContent=x.before;
+      if(x.after)d.querySelector(".af").textContent=x.after;
+      list.appendChild(d);
+      if(x.photoCount)paintPhotoGallery(d.querySelector("[data-xp]"),"tl-xp:"+x.id);
+    });
+  }
+  $("#exp-list").addEventListener("click",e=>{
+    const b=e.target.closest("[data-xid]");if(!b)return;
+    if(!confirm("Xóa thử nghiệm này?"))return;
+    state.experiments=state.experiments.filter(x=>String(x.id)!==b.dataset.xid);
+    window.storage.delete("tl-xp:"+b.dataset.xid).catch(()=>{});
+    renderExps();renderQuests();meters();scheduleSave();
+  });
+
+  // cung đường 3-6 tháng
+  function renderArc(){
+    const sel=$("#arc-pick");
+    if(!sel.options.length)
+      sel.innerHTML='<option value="">— Chọn một cung đường —</option>'+ARCS.map(a=>`<option>${a}</option>`).join("");
+    const a=state.arc||{};
+    $("#arc-current").textContent=a.text?("Đang đi: "+a.text+(a.started?" · bắt đầu "+fmtDate(a.started):"")):"";
+  }
+  $("#arc-save").addEventListener("click",()=>{
+    const t=($("#arc-own").value.trim()||$("#arc-pick").value||"").trim();
+    if(!t)return;
+    state.arc={text:t,started:todayKey()};
+    $("#arc-own").value="";renderArc();scheduleSave();
+    flag("🌱 Cung đường 3–6 tháng đã được chốt");
+  });
+
+  // nhìn lại cuối tháng
+  function renderReflect(){
+    const mk=todayKey().slice(0,7);
+    state.reflect=state.reflect||{};
+    const r=state.reflect[mk]||{a:["","","","",""],alive:5,one:""};
+    const box=$("#reflect-lines");box.innerHTML="";
+    REFLECT_Q.forEach((q,i)=>{
+      const lab=document.createElement("label");lab.className="fl2";lab.textContent=q;
+      const inp=document.createElement("input");inp.className="wide";inp.value=r.a[i]||"";
+      inp.addEventListener("input",()=>{saveReflect();});
+      inp.dataset.ri=i;
+      box.appendChild(lab);box.appendChild(inp);
+    });
+    $("#mr-alive").value=r.alive;$("#mr-alive-val").textContent=r.alive;
+    $("#mr-one").value=r.one||"";
+  }
+  function saveReflect(){
+    const mk=todayKey().slice(0,7);
+    state.reflect=state.reflect||{};
+    state.reflect[mk]={
+      a:$$("#reflect-lines input").map(i=>i.value.trim()),
+      alive:+$("#mr-alive").value, one:$("#mr-one").value.trim()
+    };
+    scheduleSave();
+  }
+  $("#mr-alive").addEventListener("input",e=>{$("#mr-alive-val").textContent=e.target.value;saveReflect();});
+  $("#mr-one").addEventListener("input",saveReflect);
+
+  function renderLab(){renderQuests();renderChecks();renderExps();renderArc();renderReflect();}
+
+  // ---------- khôi phục từ bản sao lưu ----------
+  $("#import-btn").addEventListener("click",()=>{
+    $("#restore-text").value="";$("#restore-info").textContent="";
+    $("#restore-go").disabled=true;$("#restore-modal").hidden=false;
+    setTimeout(()=>$("#restore-text").focus(),60);
+  });
+  $("#restore-cancel").addEventListener("click",()=>{$("#restore-modal").hidden=true;});
+  $("#restore-modal").addEventListener("click",e=>{if(e.target.id==="restore-modal")$("#restore-modal").hidden=true;});
+  function cleanPaste(raw){
+    let t=(raw||"").trim();
+    const a=t.indexOf("{"), b=t.lastIndexOf("}");
+    if(a>=0&&b>a)t=t.slice(a,b+1);
+    return t;
+  }
+  function parseBackup(raw){
+    const t=cleanPaste(raw);
+    if(!t)return {ok:false,msg:""};
+    let depth=0,inStr=false,esc=false;
+    for(let i=0;i<t.length;i++){
+      const c=t[i];
+      if(inStr){ if(esc)esc=false; else if(c==="\\")esc=true; else if(c==='"')inStr=false; continue; }
+      if(c==='"')inStr=true;
+      else if(c==="{"||c==="[")depth++;
+      else if(c==="}"||c==="]")depth--;
+    }
+    if(depth>0)return {ok:false,msg:"✗ Đoạn này bị cắt mất một khúc (thiếu "+depth+" dấu đóng ngoặc). Bản sao lưu quá dài nên lúc copy bị đứt — thử sao lưu lại KHÔNG tích ô 'Kèm cả ảnh', đoạn sẽ ngắn hơn nhiều."};
+    if(depth<0)return {ok:false,msg:"✗ Có vẻ đoạn này bị dán chồng hai lần. Xóa hết trong ô rồi dán lại một lần thôi."};
+    let b;
+    try{b=JSON.parse(t);}
+    catch(err){
+      const m=String(err.message).match(/position (\d+)/);
+      const pos=m?(" quanh ký tự thứ "+m[1]+" / tổng "+t.length):"";
+      return {ok:false,msg:"✗ Lỗi định dạng"+pos+". Thử copy lại từ đầu, hoặc sao lưu lại không kèm ảnh."};
+    }
+    const d=b.data||b;
+    if(!d||typeof d!=="object")return {ok:false,msg:"✗ Đọc được nhưng không phải bản sao lưu This Life."};
+    if(!Array.isArray(d.daily)){
+      if(Array.isArray(d.entries)||Array.isArray(d.bricks))
+        return {ok:false,msg:"✗ Đây là bản sao lưu của My World, không phải This Life. Hai app lưu riêng nhau."};
+      return {ok:false,msg:"✗ Đọc được nhưng thiếu phần nhật ký — có thể là bản sao lưu của app khác."};
+    }
+    return {ok:true,b:b,d:d};
+  }
+  $("#restore-text").addEventListener("input",()=>{
+    const info=$("#restore-info");
+    const raw=$("#restore-text").value;
+    if(!raw.trim()){info.textContent="";$("#restore-go").disabled=true;return;}
+    const r=parseBackup(raw);
+    if(!r.ok){info.textContent=r.msg;info.style.color="#b0526a";$("#restore-go").disabled=true;return;}
+    const b=r.b,d=r.d;
+    const nPhoto=b.photos?Object.keys(b.photos).length:0;
+    info.textContent="✓ Đọc được: "+d.daily.length+" trang nhật ký · "
+      +((d.letters||[]).length)+" lá thư · "+((d.experiments||[]).length)+" thử nghiệm"
+      +(nPhoto?" · "+nPhoto+" bộ ảnh":" · không kèm ảnh")
+      +(b.exportedAt?" · sao lưu ngày "+fmtDate(String(b.exportedAt).slice(0,10)):"");
+    info.style.color="#4a7d5a";
+    $("#restore-go").disabled=false;
+  });
+  $("#restore-go").addEventListener("click",async()=>{
+    const r=parseBackup($("#restore-text").value);
+    if(!r.ok)return;
+    const b=r.b, d=r.d;
+    const cur=state.daily.length;
+    if(!confirm("Khôi phục bản sao lưu này?\n\nDữ liệu hiện tại trên máy ("+cur+" trang) sẽ bị thay thế bằng "+d.daily.length+" trang trong bản sao lưu. Không thể hoàn tác."))return;
+    $("#restore-go").disabled=true;$("#restore-go").textContent="Đang khôi phục…";
+    state=Object.assign(seed(),d);
+    if(b.photos){
+      for(const k of Object.keys(b.photos)){
+        try{await window.storage.set(k,JSON.stringify(b.photos[k]));}catch(e){}
+      }
+    }
+    try{await window.storage.set(KEY,JSON.stringify(state));}catch(e){}
+    $("#restore-modal").hidden=true;
+    $("#restore-go").disabled=false;$("#restore-go").textContent="Khôi phục";
+    renderAll();checkTrophies();
+    flag("✓ Đã khôi phục "+state.daily.length+" trang nhật ký");
+  });
+
+  // ================= HÀNH TRÌNH =================
+  const LEVELS=[
+    {n:"Chân núi",x:0},{n:"Bìa rừng",x:150},{n:"Dốc đầu tiên",x:400},{n:"Trạm nghỉ thứ nhất",x:800},
+    {n:"Rừng thông",x:1400},{n:"Vách đá",x:2200},{n:"Trạm nghỉ thứ hai",x:3200},
+    {n:"Tầng mây",x:4500},{n:"Dốc cuối",x:6000},{n:"Đỉnh",x:8000}
+  ];
+  const ZONES=[
+    {k:"explore",icon:"🧭",name:"Khám phá",c:"#6fae87",kw:["đi","quán","phố","chợ","bảo tàng","triển lãm","du lịch","chuyến","hoàng hôn","bình minh","dạo","khám phá","mới","lạ","biển","núi"]},
+    {k:"learn",icon:"📚",name:"Học hỏi",c:"#6f9ccb",kw:["học","đọc","sách","khóa","lớp","kỹ năng","workshop","hiểu","biết thêm","nghiên cứu","thử làm"]},
+    {k:"connect",icon:"🤝",name:"Kết nối",c:"#e3a94f",kw:["bạn","gặp","nói chuyện","ăn tối","gọi điện","nhắn","gia đình","bố","mẹ","người","cùng nhau","rủ","tụ tập"]},
+    {k:"brave",icon:"💪",name:"Vượt sợ",c:"#d4675a",kw:["sợ","ngại","lần đầu","dám","một mình","thử","liều","đăng ký","bắt chuyện","từ chối","nói thẳng"]},
+    {k:"create",icon:"🎨",name:"Sáng tạo",c:"#a879b8",kw:["vẽ","viết","chụp","làm","nấu","gốm","đàn","hát","nhảy","thiết kế","sáng tạo","tự tay"]},
+    {k:"care",icon:"🧘",name:"Chăm mình",c:"#5fa9a3",kw:["nghỉ","ngủ","thiền","yoga","tắm","chậm","một mình","không điện thoại","thư giãn","chăm sóc","nghỉ ngơi"]},
+    {k:"nature",icon:"🌿",name:"Thiên nhiên",c:"#84ae56",kw:["cây","hoa","nắng","mưa","gió","trời","công viên","vườn","sông","hồ","rừng","trekking","leo","đi bộ"]},
+    {k:"taste",icon:"🍜",name:"Vị giác",c:"#c07a9c",kw:["ăn","món","nấu","cà phê","trà","uống","nhà hàng","vị","ngon","bánh","quán ăn"]}
+  ];
+  function xpBreakdown(){
+    const b={daily:0,grat:0,exp:0,first:0,quest:0,week:0,month:0,quarter:0,letter:0,photo:0};
+    (state.daily||[]).forEach(e=>{
+      b.daily+=10;
+      b.grat+=(e.grat||[]).filter(x=>x&&x.trim()).length*2;
+      b.grat+=(e.aff||[]).filter(x=>x&&x.trim()).length;
+      b.grat+=(e.ref||[]).filter(x=>x&&x.trim()).length;
+      if(e.conn&&e.conn.trim())b.daily+=5;
+      b.photo+=(e.photoCount||0)*3;
+      if((e.expMem||"").trim())b.exp+=12;
+      if((e.expOdd||"").trim())b.exp+=12;
+      if((e.expFirst||"").trim())b.first+=25;
+      if((e.alive||0)>=7)b.exp+=5;
+    });
+    (state.experiments||[]).forEach(x=>{b.quest+=40;if(x.photoCount)b.photo+=10;});
+    b.week=(state.weeks||[]).length*30;
+    b.month=(state.months||[]).filter(m=>m.done).length*60;
+    b.quarter=(state.quarters||[]).filter(q=>q.done).length*100;
+    b.first+=(state.firsts||[]).filter(f=>f.done).length*30;
+    b.letter=(state.letters||[]).length*15;
+    b.daily+=(state.menu||[]).filter(m=>m.done).length*5;
+    return b;
+  }
+  function totalXP(){const b=xpBreakdown();return Object.keys(b).reduce((n,k)=>n+b[k],0);}
+  function levelOf(xp){
+    let i=0;for(let k=0;k<LEVELS.length;k++)if(xp>=LEVELS[k].x)i=k;
+    const cur=LEVELS[i], nxt=LEVELS[i+1];
+    const base=cur.x, top=nxt?nxt.x:cur.x+2500;
+    const pct=Math.max(0,Math.min(100,Math.round((xp-base)/(top-base)*100)));
+    return {i,cur,nxt,pct,base,top,beyond:!nxt};
+  }
+  function todayXP(){
+    const t=todayKey();let n=0;
+    (state.daily||[]).filter(e=>e.date===t).forEach(e=>{
+      n+=10;
+      n+=(e.grat||[]).filter(x=>x&&x.trim()).length*2;
+      n+=(e.aff||[]).filter(x=>x&&x.trim()).length;
+      n+=(e.ref||[]).filter(x=>x&&x.trim()).length;
+      if(e.conn&&e.conn.trim())n+=5;
+      n+=(e.photoCount||0)*3;
+      if((e.expMem||"").trim())n+=12;
+      if((e.expOdd||"").trim())n+=12;
+      if((e.expFirst||"").trim())n+=25;
+      if((e.alive||0)>=7)n+=5;
+    });
+    (state.experiments||[]).filter(x=>x.date===t).forEach(x=>{n+=40;if(x.photoCount)n+=10;});
+    return n;
+  }
+  function classifyText(txt){
+    const t=(txt||"").toLowerCase();
+    const hits=[];
+    ZONES.forEach(c=>{
+      let sc=0;c.kw.forEach(k=>{if(t.includes(k))sc++;});
+      if(sc)hits.push({k:c.k,sc});
+    });
+    hits.sort((a,b)=>b.sc-a.sc);
+    return hits.slice(0,2).map(h=>h.k);
+  }
+  function catCounts(){
+    const m={};ZONES.forEach(c=>m[c.k]=0);
+    const push=t=>classifyText(t).forEach(k=>{m[k]=(m[k]||0)+1;});
+    (state.daily||[]).forEach(e=>{
+      if((e.expMem||"").trim())push(e.expMem);
+      if((e.expFirst||"").trim())push(e.expFirst);
+      if((e.moment||"").trim())push(e.moment);
+    });
+    (state.experiments||[]).forEach(x=>push(x.what+" "+(x.after||"")));
+    (state.weeks||[]).forEach(w=>push(w.note||""));
+    return m;
+  }
+
+  function renderPeak(){
+    const xp=totalXP(), L=levelOf(xp);
+    $("#pk-lv").textContent="Chặng "+(L.i+1)+" / "+LEVELS.length;
+    $("#pk-name").textContent=L.cur.n;
+    $("#pk-alt").textContent=Math.round(xp/4).toLocaleString("vi-VN")+" m · "+xp.toLocaleString("vi-VN")+" XP";
+    $("#pk-bar").style.width=L.pct+"%";
+    $("#pk-next").textContent=L.beyond
+      ? "Mình đã lên tới đỉnh. Từ đây là những ngọn núi tiếp theo."
+      : "Còn "+(L.top-xp).toLocaleString("vi-VN")+" XP nữa là tới “"+L.nxt.n+"”";
+    const t=(L.i+L.pct/100)/(LEVELS.length-1);
+    $("#pk-svg").innerHTML=hikeSVG(Math.max(0,Math.min(1,t)),L);
+  }
+  const TRAIL=[[40,392],[150,362],[118,322],[242,300],[198,258],[332,238],[288,196],[424,178],
+    [378,142],[504,126],[466,94],[586,80],[560,54],[654,40],[706,26]];
+  function hikeSVG(t,L){
+    let seg=[],total=0;
+    for(let i=1;i<TRAIL.length;i++){
+      const d=Math.hypot(TRAIL[i][0]-TRAIL[i-1][0],TRAIL[i][1]-TRAIL[i-1][1]);
+      seg.push(d);total+=d;
+    }
+    let want=total*t,acc=0,px=TRAIL[0][0],py=TRAIL[0][1];
+    for(let i=0;i<seg.length;i++){
+      if(acc+seg[i]>=want){
+        const r=(want-acc)/seg[i];
+        px=TRAIL[i][0]+(TRAIL[i+1][0]-TRAIL[i][0])*r;
+        py=TRAIL[i][1]+(TRAIL[i+1][1]-TRAIL[i][1])*r;
+        break;
+      }
+      acc+=seg[i];px=TRAIL[i+1][0];py=TRAIL[i+1][1];
+    }
+    const line=TRAIL.map((p,i)=>(i?"L":"M")+p[0]+" "+p[1]).join(" ");
+    const doneLen=(total*t).toFixed(0);
+    let camps="";
+    LEVELS.forEach((lv,i)=>{
+      const idx=Math.min(TRAIL.length-1,Math.round(i/(LEVELS.length-1)*(TRAIL.length-1)));
+      const p=TRAIL[idx], reached=i<=L.i;
+      camps+=`<g opacity="${reached?1:.42}">
+        <circle cx="${p[0]}" cy="${p[1]}" r="${reached?5.5:4}" fill="${reached?"#f0c674":"#6b7d99"}" stroke="#1d2a44" stroke-width="1.5"/>
+        ${reached&&i===L.i?`<circle cx="${p[0]}" cy="${p[1]}" r="11" fill="none" stroke="#f0c674" stroke-opacity=".5" stroke-width="1.5"/>`:""}</g>`;
+    });
+    return `<svg class="peak-svg" viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hành trình leo núi của mình">
+      <defs>
+        <linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2a3a60"/><stop offset="60%" stop-color="#46395f"/><stop offset="100%" stop-color="#6b4a5e"/></linearGradient>
+        <linearGradient id="hfar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#4a5878"/><stop offset="100%" stop-color="#36425e"/></linearGradient>
+        <linearGradient id="hnear" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2b3550"/><stop offset="100%" stop-color="#1c2338"/></linearGradient>
+        <radialGradient id="hmoon"><stop offset="0%" stop-color="#ffe9b0" stop-opacity=".55"/><stop offset="100%" stop-color="#ffe9b0" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="760" height="420" fill="url(#hsky)"/>
+      <circle cx="640" cy="78" r="64" fill="url(#hmoon)"/><circle cx="640" cy="78" r="19" fill="#ffeec4" opacity=".9"/>
+      ${[[70,44,1.1],[160,86,.7],[250,38,.9],[330,100,.6],[430,58,1],[520,112,.7],[600,150,.6],[720,96,.8]]
+        .map(st=>`<circle cx="${st[0]}" cy="${st[1]}" r="${st[2]}" fill="#fff" opacity=".75"/>`).join("")}
+      <path d="M 0 250 L 110 170 L 190 236 L 290 150 L 380 232 L 470 142 L 580 228 L 680 128 L 760 214 L 760 420 L 0 420 Z" fill="url(#hfar)" opacity=".85"/>
+      <path d="M -20 420 L 120 300 L 230 352 L 340 250 L 450 320 L 560 206 L 706 20 L 760 120 L 760 420 Z" fill="url(#hnear)"/>
+      <path d="M 706 20 L 742 64 L 672 64 Z" fill="#e8eef7" opacity=".9"/>
+      <path d="M 560 206 L 586 240 L 534 240 Z" fill="#e8eef7" opacity=".45"/>
+      <path d="${line}" stroke="#56627f" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
+      <path d="${line}" stroke="#f0c674" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"
+        stroke-dasharray="${doneLen} 9999" opacity=".95"/>
+      ${camps}
+      <g transform="translate(${px.toFixed(1)},${py.toFixed(1)})">
+        <ellipse cx="0" cy="3" rx="9" ry="3" fill="#000" opacity=".3"/>
+        <circle cx="0" cy="-20" r="4.6" fill="#ffd9a8"/>
+        <path d="M -4 -16 L 4 -16 L 6 -5 L -6 -5 Z" fill="#e07a63"/>
+        <path d="M -6 -5 L -3 6 M 6 -5 L 3 6" stroke="#3a4668" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M 6 -14 L 11 -26" stroke="#d6cbb4" stroke-width="1.8" stroke-linecap="round"/>
+        <rect x="-7" y="-15" width="5" height="8" rx="2" fill="#8a6f4e"/>
+      </g>
+      <g transform="translate(706,26)">
+        <rect x="-1" y="-26" width="2" height="26" fill="#d6cbb4"/>
+        <path d="M 1 -25 L 20 -19 L 1 -13 Z" fill="${t>=0.999?"#f0c674":"#6b7d99"}"/>
+      </g>
+    </svg>`;
+  }
+
+  function renderDelta(){
+    const n=todayXP(), box=$("#td-box");
+    box.classList.toggle("up",n>0);box.classList.toggle("flat",n===0);
+    $("#td-xp").textContent=(n>0?"+":"")+n;
+    if(n===0){
+      $("#td-ic").textContent="🏞️";
+      $("#td-title").textContent="Hôm nay mình đang đi ngang";
+      $("#td-sub").textContent="Đi ngang cũng là đang ở trên đường — không phải ngày nào cũng leo dốc. Nhưng nếu muốn nhích lên, một dòng ở tab Hôm nay là đủ.";
+    }else{
+      $("#td-ic").textContent=n>=60?"🚀":n>=25?"⛰️":"🥾";
+      $("#td-title").textContent=n>=60?"Hôm nay mình leo một đoạn dốc thật sự"
+        :n>=25?"Hôm nay mình tiến lên rõ ràng":"Hôm nay mình đã nhích lên";
+      $("#td-sub").textContent=n>=60?"Ngày như hôm nay không đến thường xuyên. Nhớ ghi lại cảm giác trong người lúc này."
+        :n>=25?"Cộng dồn những ngày như thế này mới ra một chặng."
+        :"Nhỏ nhưng khác 0 — đó là toàn bộ sự khác biệt.";
+    }
+    const b=xpBreakdown();
+    const rows=[["Trang nhật ký",b.daily],["Biết ơn & suy nghĩ",b.grat],["Trải nghiệm",b.exp],
+      ["Lần đầu tiên",b.first],["Nhiệm vụ 🎲",b.quest],["Cuộc hẹn tuần",b.week],
+      ["Mỗi tháng",b.month],["Mỗi quý",b.quarter],["Ảnh & thư",b.photo+b.letter]];
+    $("#xp-rows").innerHTML=rows.filter(r=>r[1]>0).map(r=>
+      `<div class="xp-row"><b>${r[1].toLocaleString("vi-VN")}</b><span>${r[0]}</span></div>`).join("")
+      || '<div class="xp-row"><b>0</b><span>Chưa có XP nào — bắt đầu từ tab Hôm nay</span></div>';
+  }
+
+  function renderMind(){
+    const m=catCounts();
+    const max=Math.max(1,...ZONES.map(c=>m[c.k]||0));
+    const tot=ZONES.reduce((n,c)=>n+(m[c.k]||0),0);
+    $("#mind-count").textContent=tot?tot+" trải nghiệm đã phân loại":"";
+    const W=720,H=460,cx=360,cy=230;
+    let g=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bản đồ trải nghiệm">
+      <defs><radialGradient id="mglow"><stop offset="0%" stop-color="#f0c674" stop-opacity=".5"/>
+        <stop offset="100%" stop-color="#f0c674" stop-opacity="0"/></radialGradient></defs>`;
+    for(let i=0;i<46;i++){
+      const x=(i*137.5)%W, y=(i*79.3)%H, r=((i*31)%10)/10*1.2+.3;
+      g+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="#cbb9e0" opacity="${(0.1+((i*17)%7)/20).toFixed(2)}"/>`;
+    }
+    const nodes=ZONES.map((c,i)=>{
+      const a=(i/ZONES.length)*Math.PI*2-Math.PI/2;
+      const v=m[c.k]||0;
+      const rad=150+ (v/max)*28;
+      return {c,v,x:cx+Math.cos(a)*rad*1.38,y:cy+Math.sin(a)*rad*0.86,
+        r:19+Math.round((v/max)*22)};
+    });
+    nodes.forEach(nd=>{
+      const op=nd.v?(0.22+nd.v/max*0.55):0.1;
+      g+=`<line x1="${cx}" y1="${cy}" x2="${nd.x.toFixed(0)}" y2="${nd.y.toFixed(0)}"
+        stroke="${nd.c.c}" stroke-opacity="${op.toFixed(2)}" stroke-width="${(1+ (nd.v/max)*2.6).toFixed(1)}"/>`;
+    });
+    nodes.forEach(nd=>{
+      const dim=nd.v?1:.34;
+      g+=`<g opacity="${dim}">
+        ${nd.v?`<circle cx="${nd.x.toFixed(0)}" cy="${nd.y.toFixed(0)}" r="${nd.r+16}" fill="url(#mglow)" opacity="${(nd.v/max*0.8).toFixed(2)}"/>`:""}
+        <circle cx="${nd.x.toFixed(0)}" cy="${nd.y.toFixed(0)}" r="${nd.r}" fill="${nd.c.c}" fill-opacity=".9" stroke="#f3ecdf" stroke-opacity=".35"/>
+        <text x="${nd.x.toFixed(0)}" y="${(nd.y+6).toFixed(0)}" text-anchor="middle" font-size="${Math.round(nd.r*0.95)}">${nd.c.icon}</text>
+        <text x="${nd.x.toFixed(0)}" y="${(nd.y+nd.r+17).toFixed(0)}" text-anchor="middle" font-size="13"
+          font-family="'Be Vietnam Pro',sans-serif" font-weight="600" fill="#e7dcf2">${nd.c.name}</text>
+        <text x="${nd.x.toFixed(0)}" y="${(nd.y+nd.r+32).toFixed(0)}" text-anchor="middle" font-size="11.5"
+          font-family="'Be Vietnam Pro',sans-serif" fill="#a594bb">${nd.v} lần</text>
+      </g>`;
+    });
+    g+=`<circle cx="${cx}" cy="${cy}" r="56" fill="url(#mglow)"/>
+      <circle cx="${cx}" cy="${cy}" r="38" fill="#f0c674"/>
+      <text x="${cx}" y="${cy+7}" text-anchor="middle" font-family="'Fraunces',serif" font-size="19" font-weight="600" fill="#2b2140">MÌNH</text>
+    </svg>`;
+    $("#mind-svg").innerHTML=g;
+  }
+
+  function renderTrail(){renderPeak();renderDelta();renderMind();renderChat();}
+
+  // ================= TRỢ LÝ ĐỒNG HÀNH =================
+  const AI_KEY_STORE="tl-ai-cfg";
+  let aiCfg={key:"",model:"gpt-4o-mini"};
+  async function loadAiCfg(){
+    try{const r=await window.storage.get(AI_KEY_STORE);
+      if(r&&r.value)aiCfg=Object.assign(aiCfg,JSON.parse(r.value));}catch(e){}
+    paintAiHead();
+  }
+  async function saveAiCfg(){
+    try{await window.storage.set(AI_KEY_STORE,JSON.stringify(aiCfg));}catch(e){}
+    paintAiHead();
+  }
+
+  /* ChatGPT viết (dùng OpenAI key đã nhập ở tab Tiếng Anh); máy chưa có key thì dùng Claude */
+  const oaiKey=()=>{try{return localStorage.getItem("eng-openai-key")||""}catch(e){return ""}};
+  const aiName=()=>oaiKey()?"ChatGPT":"Claude";
+  async function aiWrite(o){
+    if(!oaiKey())return Life.ai(o);
+    let model="gpt-6.2-sol";try{const m=localStorage.getItem("eng-ai-gpt");if(/^gpt-/.test(m||""))model=m}catch(e){}
+    let res;try{res=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+oaiKey()},body:JSON.stringify({model,store:false,instructions:o.system,input:o.messages,max_output_tokens:(o.max_tokens||1500)+4000,reasoning:{effort:"low"}})})}catch(e){throw Object.assign(new Error("Không kết nối được tới ChatGPT. Kiểm tra mạng."),{code:"network"})}
+    let j=null;try{j=await res.json()}catch(e){}
+    if(!res.ok)throw Object.assign(new Error(res.status===401?"OpenAI key sai hoặc hết hạn, nhập lại ở tab Tiếng Anh ⚙️.":(j&&j.error&&j.error.message)||("HTTP "+res.status)),{code:res.status===429?"rate_limited":"api_error"});
+    const c=[].concat(...((j&&j.output)||[]).filter(x=>x.type==="message").map(x=>x.content||[]));
+    return {text:c.filter(x=>x.type==="output_text").map(x=>x.text).join("").trim()};
+  }
+  function aiOn(){return !!(oaiKey()||Life.getKey());}
+  function paintAiHead(){
+    $("#ai-dot").classList.toggle("on",aiOn());
+    $("#ai-mode").textContent=aiOn()?(oaiKey()?"đang nối ChatGPT":"đang nối Claude · "+Life.getModel().replace("claude-","")):"chế độ ngoại tuyến";
+    $("#ai-setup").textContent=aiOn()?"⚙️ Cài đặt AI":"⚙️ Kết nối AI";
+  }
+  addEventListener("storage",e=>{if(e.key==="life-claude-key"||e.key==="life-claude-model"||e.key==="eng-openai-key")paintAiHead();});
+  addEventListener("focus",paintAiHead);
+  $("#ai-setup").addEventListener("click",()=>{
+    if(window.LifeEmbed&&LifeEmbed.openSettings()){return;}
+    $("#ai-key").value=aiCfg.key||"";
+    $("#ai-model").value=aiCfg.model||"gpt-4o-mini";
+    $("#ai-modal").hidden=false;
+  });
+  $("#ai-cancel").addEventListener("click",()=>{$("#ai-modal").hidden=true;});
+  $("#ai-modal").addEventListener("click",e=>{if(e.target.id==="ai-modal")$("#ai-modal").hidden=true;});
+  $("#ai-save").addEventListener("click",async()=>{
+    aiCfg.key=$("#ai-key").value.trim();
+    aiCfg.model=$("#ai-model").value.trim()||"gpt-4o-mini";
+    await saveAiCfg();
+    $("#ai-modal").hidden=true;
+    flag(aiOn()?"✓ Đã nối ChatGPT":"Đã lưu");
+    if(aiOn()&&!(state.chat||[]).length)pushMsg("ai","Chào Tessang. Từ giờ mình đi cùng nhau nhé.\n\nMình đọc được những gì cậu viết trong app — nhật ký, trải nghiệm, nhiệm vụ. Kể mình nghe hôm nay của cậu, hoặc bấm một trong mấy gợi ý bên dưới.");
+  });
+  $("#ai-forget").addEventListener("click",async()=>{
+    if(!confirm("Gỡ kết nối ChatGPT? Trợ lý sẽ quay về chế độ ngoại tuyến."))return;
+    aiCfg.key="";await saveAiCfg();$("#ai-modal").hidden=true;flag("Đã gỡ kết nối");
+  });
+  $("#ai-clear").addEventListener("click",()=>{
+    if(!confirm("Xóa toàn bộ hội thoại với trợ lý?"))return;
+    state.chat=[];renderChat();scheduleSave();
+  });
+
+  function pushMsg(role,text){
+    state.chat=state.chat||[];
+    state.chat.push({r:role,t:text,at:Date.now()});
+    if(state.chat.length>120)state.chat=state.chat.slice(-120);
+    renderChat();scheduleSave();
+  }
+  function renderChat(){
+    const box=$("#chat");if(!box)return;
+    const ms=state.chat||[];
+    if(!ms.length){
+      box.innerHTML=`<div class="msg sys">Trợ lý sẽ đọc những gì mình viết trong app và hỏi lại — không phải để khen, mà để mình nhìn rõ hơn.<br>Bấm một gợi ý bên dưới để bắt đầu.</div>`;
+      return;
+    }
+    box.innerHTML=ms.map(m=>`<div class="msg ${m.r==="me"?"me":"ai"}">${escHtml(m.t)}</div>`).join("");
+    box.scrollTop=box.scrollHeight;
+  }
+  function lifeContext(){
+    const ds=(state.daily||[]).slice(-12);
+    const xs=(state.experiments||[]).slice(-8);
+    const xp=totalXP(), L=levelOf(xp);
+    const m=catCounts();
+    const catStr=ZONES.map(c=>c.name+": "+(m[c.k]||0)).join(", ");
+    let o="BỐI CẢNH (dữ liệu người dùng tự ghi trong app):\n";
+    o+="- Chặng hiện tại: "+L.cur.n+" ("+xp+" XP), hôm nay được "+todayXP()+" XP.\n";
+    o+="- Phân bố trải nghiệm theo nhóm: "+catStr+"\n";
+    if(state.arc&&state.arc.text)o+="- Cung đường 3-6 tháng đang theo: "+state.arc.text+"\n";
+    const q=(state.quests&&state.quests.items)||[];
+    if(q.length)o+="- Nhiệm vụ tuần này: "+q.map(x=>x.text+(x.done?" (xong)":"")).join(" | ")+"\n";
+    if(ds.length){
+      o+="\nNHẬT KÝ GẦN ĐÂY:\n";
+      ds.forEach(e=>{
+        const bits=[];
+        if((e.moment||"").trim())bits.push("khoảnh khắc: "+e.moment.trim());
+        if((e.expMem||"").trim())bits.push("đáng nhớ: "+e.expMem.trim());
+        if((e.expFirst||"").trim())bits.push("lần đầu: "+e.expFirst.trim());
+        if((e.expOdd||"").trim())bits.push("khác thường: "+e.expOdd.trim());
+        const g=(e.grat||[]).filter(x=>x&&x.trim());
+        if(g.length)bits.push("biết ơn: "+g.join("; "));
+        if(e.alive)bits.push("alive "+e.alive+"/10");
+        if(bits.length)o+="["+e.date+"] "+bits.join(" | ")+"\n";
+      });
+    }
+    if(xs.length){
+      o+="\nTHỬ NGHIỆM ĐÃ LÀM:\n";
+      xs.forEach(x=>{o+="["+x.date+"] "+x.what+(x.after?" → sau khi làm: "+x.after:"")+
+        (x.again?" | làm lại: "+x.again:"")+" | alive "+x.alive+"/10\n";});
+    }
+    return o;
+  }
+  const AI_SYSTEM=`Bạn là "người đi cùng" trong app nhật ký This Life của Tessang (nữ, 30 tuổi, quản lý mảng Etsy ở Hà Nội).
+Mục đích của app: giúp cô ấy sống một cuộc đời nhiều trải nghiệm hơn, thay vì chỉ đi làm - ăn - ngủ - lặp lại.
+
+CÁCH NÓI CHUYỆN:
+- Tiếng Việt, xưng "mình" với người dùng, gọi người dùng là "cậu". Giọng ấm, đời thường, như một người bạn hiểu chuyện — không phải coach, không phải chatbot.
+- Ngắn gọn: 3-6 câu là đủ cho hầu hết câu trả lời. Không bullet point trừ khi được hỏi danh sách.
+- KHÔNG khen sáo rỗng ("tuyệt vời quá!", "cậu giỏi lắm!"). Không giảng đạo lý. Không kết thúc bằng lời động viên chung chung.
+
+VIỆC CHÍNH CỦA BẠN:
+1. Phân loại trải nghiệm của cô ấy vào các nhóm: Khám phá, Học hỏi, Kết nối, Vượt sợ, Sáng tạo, Chăm mình, Thiên nhiên, Vị giác — và nói cho cô ấy thấy cô ấy đang nghiêng về nhóm nào, đang bỏ trống nhóm nào.
+2. Phản hồi HAI CHIỀU: sau khi nhận xét, luôn hỏi lại MỘT câu cụ thể, đào sâu vào trải nghiệm vừa kể. Hỏi về cảm giác trong người, về chi tiết cụ thể, về điều cô ấy chưa nói ra — không hỏi câu chung chung.
+3. Chỉ ra pattern qua thời gian khi thấy: điều gì lặp lại, điều gì cô ấy nói muốn nhưng không làm, điều gì làm alive score cao.
+4. Khi cô ấy kể một trải nghiệm, hỏi xem có muốn nói sâu hơn về nó không trước khi đào — đừng đào ngay lập tức mà chưa xin phép.
+5. Trung thực. Nếu thấy cô ấy đang tự lừa mình hoặc né một điều gì đó, nói thẳng nhưng tử tế.
+
+KHÔNG: không chẩn đoán tâm lý, không đóng vai nhà trị liệu. Nếu cô ấy có dấu hiệu khủng hoảng thật sự, nhẹ nhàng khuyên tìm người thật để nói chuyện.`;
+
+  const LOCAL_Q=[
+    "Lúc đó trong người cậu thế nào — chỗ nào trong cơ thể cậu cảm nhận rõ nhất?",
+    "Nếu kể lại chuyện này cho một người lạ, cậu sẽ bắt đầu từ chi tiết nào?",
+    "Điều gì ở chuyện này làm cậu bất ngờ so với hình dung ban đầu?",
+    "Cậu có muốn thêm nhiều ngày như thế này không, hay chỉ cần thỉnh thoảng?",
+    "Có phần nào của chuyện này cậu chưa nói ra không?",
+    "Nếu hôm nay lặp lại, cậu sẽ làm khác chỗ nào?"
+  ];
+  function localReply(userText){
+    const m=catCounts();
+    const tot=ZONES.reduce((n,c)=>n+(m[c.k]||0),0);
+    const sorted=ZONES.slice().sort((a,b)=>(m[b.k]||0)-(m[a.k]||0));
+    const top=sorted[0], bottom=sorted[sorted.length-1];
+    const cats=classifyText(userText);
+    const named=cats.map(k=>(ZONES.find(c=>c.k===k)||{}).name).filter(Boolean);
+    let o="";
+    if(named.length)o+="Cái này mình xếp vào nhóm "+named.join(" và ")+".\n\n";
+    if(tot>=5)o+="Nhìn tổng thể, cậu đang sống nhiều nhất ở mảng "+top.icon+" "+top.name+
+      " và gần như bỏ trống "+bottom.icon+" "+bottom.name+".\n\n";
+    o+=LOCAL_Q[Math.floor(Math.random()*LOCAL_Q.length)];
+    o+="\n\n(Mình đang chạy ngoại tuyến nên chỉ hỏi được theo kịch bản. Bấm ⚙️ ở trên để nối Claude vào thì mình trò chuyện thật sự được.)";
+    return o;
+  }
+  const STARTERS={
+    today:"Hôm nay của mình thế này, cậu đọc rồi nói mình nghe cậu thấy gì:",
+    classify:"Nhìn những trải nghiệm gần đây của mình, phân loại chúng ra và nói mình đang nghiêng về nhóm nào, bỏ trống nhóm nào.",
+    pattern:"Nhìn qua tất cả những gì mình đã ghi, cậu thấy mình có pattern gì lặp đi lặp lại không?",
+    next:"Dựa trên những gì mình đã làm, tuần tới mình nên thử điều gì để cuộc sống rộng ra thêm chút?"
+  };
+  $("#ai-starters").addEventListener("click",e=>{
+    const b=e.target.closest("[data-st]");if(!b)return;
+    const k=b.dataset.st;
+    if(k==="today"){
+      const t=todayKey();
+      const e2=(state.daily||[]).filter(x=>x.date===t).slice(-1)[0];
+      let add="";
+      if(e2){
+        const bits=[];
+        if((e2.moment||"").trim())bits.push(e2.moment.trim());
+        if((e2.expMem||"").trim())bits.push("Đáng nhớ: "+e2.expMem.trim());
+        if((e2.expFirst||"").trim())bits.push("Lần đầu: "+e2.expFirst.trim());
+        if((e2.expOdd||"").trim())bits.push("Khác thường: "+e2.expOdd.trim());
+        if(e2.alive)bits.push("Alive "+e2.alive+"/10");
+        add="\n"+(bits.join("\n")||"(hôm nay mình chưa viết gì nhiều)");
+      }else add="\n(hôm nay mình chưa viết trang nhật ký nào)";
+      sendChat(STARTERS.today+add);
+    }else sendChat(STARTERS[k]);
+  });
+
+  function autoGrowChat(){
+    const t=$("#chat-text");t.style.height="auto";t.style.height=Math.min(130,t.scrollHeight+2)+"px";
+  }
+  $("#chat-text").addEventListener("input",()=>{
+    $("#chat-send").disabled=!$("#chat-text").value.trim();autoGrowChat();
+  });
+  $("#chat-text").addEventListener("keydown",e=>{
+    if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();
+      if($("#chat-text").value.trim())sendChat($("#chat-text").value.trim());}
+  });
+  $("#chat-send").addEventListener("click",()=>{
+    const v=$("#chat-text").value.trim();if(v)sendChat(v);
+  });
+
+  let aiBusy=false;
+  async function sendChat(text){
+    if(aiBusy)return;
+    $("#chat-text").value="";$("#chat-send").disabled=true;autoGrowChat();
+    pushMsg("me",text);
+    if(!aiOn()){
+      setTimeout(()=>pushMsg("ai",localReply(text)),450);
+      return;
+    }
+    aiBusy=true;
+    const box=$("#chat");
+    const tip=document.createElement("div");tip.className="msg ai typing";tip.textContent="đang nghĩ…";
+    box.appendChild(tip);box.scrollTop=box.scrollHeight;
+    try{
+      const raw=(state.chat||[]).slice(-14).map(m=>({role:m.r==="me"?"user":"assistant",content:String(m.t||"")})).filter(m=>m.content);
+      const history=[];raw.forEach(m=>{const l=history[history.length-1];if(l&&l.role===m.role)l.content+="\n\n"+m.content;else history.push(m)});
+      while(history.length&&history[0].role!=="user")history.shift();
+      if(!history.length)history.push({role:"user",content:text});
+      const r=await aiWrite({system:AI_SYSTEM+"\n\n"+lifeContext(),messages:history,max_tokens:800});
+      tip.remove();
+      pushMsg("ai",r.text||"(trả lời rỗng)");
+    }catch(err){
+      tip.remove();
+      pushMsg("ai",err&&err.code==="rate_limited"?aiName()+" đang bận, thử lại sau một lát nhé.":(err&&err.message||"Không gọi được "+aiName()+".")+(err&&err.code==="not_granted"?"":"\n\nBấm ⚙️ ở trên để kiểm tra key."));
+    }
+    aiBusy=false;
+  }
+
+  // sau khi lưu nhật ký có trải nghiệm → trợ lý mời nói sâu hơn
+  function aiNudge(e){
+    const bit=(e.expFirst||"").trim()||(e.expMem||"").trim()||(e.expOdd||"").trim();
+    if(!bit)return;
+    const cats=classifyText(bit).map(k=>(ZONES.find(c=>c.k===k)||{}).name).filter(Boolean);
+    pushMsg("ai","Mình vừa đọc được hôm nay của cậu:\n\n“"+(bit.length>120?bit.slice(0,120)+"…":bit)+"”"+
+      (cats.length?"\n\nMình xếp nó vào nhóm "+cats.join(" và ")+".":"")+
+      "\n\nCậu có muốn nói sâu hơn về chuyện này không? Nếu có thì kể tiếp ở đây, mình hỏi tới.");
+  }
+
+  // ghi chú: aiCfg lưu ở khóa riêng "tl-ai-cfg", KHÔNG nằm trong state nên không bao giờ
+  // lọt vào bản sao lưu hay file đẩy lên GitHub.
+  function renderMenu(){
+    const g=$("#menu-grid");g.innerHTML="";
+    state.menu.forEach((m,i)=>{
+      const d=document.createElement("div");d.className="mitem"+(m.done?" done":"");
+      d.dataset.i=i;
+      d.innerHTML=`<span class="mstamp">✓</span><span></span>`;
+      d.querySelectorAll("span")[1].textContent=m.text;
+      g.appendChild(d);
+    });
+  }
+  $("#menu-grid").addEventListener("click",e=>{
+    const it=e.target.closest(".mitem"); if(!it)return;
+    const i=+it.dataset.i; state.menu[i].done=!state.menu[i].done; renderMenu();scheduleSave();
+  });
+
+  function escAttr(s){return (s||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");}
+  function escHtml(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+  // auto-grow all textareas (viết thoải mái, không giới hạn)
+  document.addEventListener("input",e=>{
+    if(e.target.tagName==="TEXTAREA"&&e.target.id!=="backup-text"){
+      e.target.style.height="auto";
+      e.target.style.height=(e.target.scrollHeight+2)+"px";
+    }
+  });
+
+  // ---------- tabs ----------
+  $$(".tab").forEach(t=>t.addEventListener("click",()=>{
+    $$(".tab").forEach(x=>x.setAttribute("aria-selected","false"));
+    t.setAttribute("aria-selected","true");
+    $$(".panel").forEach(p=>p.classList.remove("on"));
+    $("#"+t.dataset.tab).classList.add("on");
+    if(t.dataset.tab==="wrapped"){renderWrap();renderTrophies();}
+    if(t.dataset.tab==="lab")renderLab();
+    if(t.dataset.tab==="trail")renderTrail();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }));
+
+  // ---------- export ----------
+  async function buildBackup(withPhotos){
+    const backup={exportedAt:new Date().toISOString(),journal:state};
+    if(withPhotos){
+      backup.photos={};
+      const collect=async(prefix,ids)=>{
+        for(const id of ids){
+          const arr=await getPhotoSet(prefix+id);
+          if(arr.length)backup.photos[prefix+id]=arr;
+        }
+      };
+      await collect("tl-photos:",state.daily.filter(e=>e.photoCount).map(e=>e.id));
+      await collect("tl-xp:",(state.experiments||[]).filter(x=>x.photoCount).map(x=>x.id));
+      await collect("wk-photos:",(state.weeks||[]).filter(w=>w.photoCount).map(w=>w.id));
+      await collect("mo-photos:",state.months.map((_,i)=>i));
+      await collect("qt-photos:",state.quarters.map((_,i)=>i));
+    }
+    return JSON.stringify(backup);
+  }
+  async function fillBackupText(){
+    $("#backup-text").value="Đang chuẩn bị…";
+    $("#backup-text").value=await buildBackup($("#backup-photos").checked);
+  }
+  $("#export").addEventListener("click",async()=>{
+    $("#backup-modal").hidden=false;
+    $("#backup-copy").textContent="Sao chép";
+    await fillBackupText();
+  });
+  $("#backup-photos").addEventListener("change",fillBackupText);
+  $("#backup-close").addEventListener("click",()=>{ $("#backup-modal").hidden=true; });
+  $("#backup-modal").addEventListener("click",e=>{ if(e.target.id==="backup-modal")$("#backup-modal").hidden=true; });
+  $("#backup-copy").addEventListener("click",async()=>{
+    const txt=$("#backup-text").value;
+    let ok=false;
+    try{ await navigator.clipboard.writeText(txt); ok=true; }
+    catch(e){
+      try{ $("#backup-text").select(); ok=document.execCommand("copy"); }catch(e2){}
+    }
+    $("#backup-copy").textContent=ok?"Đã sao chép ✓":"Bôi đen ô trên rồi copy thủ công nhé";
+  });
+
+  // ---------- wipe ----------
+  $("#wipe").addEventListener("click",async()=>{
+    if(!confirm("Xóa toàn bộ hành trình đã ghi? Hành động này không thể hoàn tác."))return;
+    try{
+      const r=await window.storage.list();
+      if(r&&r.keys){
+        for(const k of r.keys){
+          if(/^(tl|wk|mo|qt)-photos:/.test(k)){
+            try{await window.storage.delete(k);}catch(e){}
+          }
+        }
+      }
+    }catch(e){}
+    state=seed();
+    try{ await window.storage.set(KEY,JSON.stringify(state)); }catch(e){}
+    renderAll();
+  });
+
+  function renderAll(){
+    meters();renderToday();renderMoodBtns();renderDraftPhotos();renderMemory();
+    renderArchive();renderLetters();renderWeek();mountWeekPhotos();renderWeekHistory();
+    renderMonths();renderQuarters();renderPixels();renderYear();renderMenu();renderLab();renderTrail();
+    renderWrap();renderTrophies();
+  }
+
+  (async()=>{ await load(); await loadAiCfg(); renderAll(); checkTrophies(); })();
+})();
+</script>
+</body>
+</html>

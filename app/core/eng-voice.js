@@ -358,6 +358,7 @@
   function pickJson(t) { const a = String(t || '').indexOf('{'), b = String(t || '').lastIndexOf('}'); if (a < 0 || b < a) return null; try { return JSON.parse(t.slice(a, b + 1)); } catch (e) { return null; } }
 
   window.Voice = {
+    post: (path, body) => { const k = get(LS.okey); return k ? openai(path, body, k) : Promise.reject(err('Chưa có OpenAI key. Thêm trong ⚙️.', 'no_key')); },
     voice: (t, e) => get(LS.akey) ? synth(t, e) : Promise.resolve(null), decode: b => ac().decodeAudioData(b.slice(0)),
     cfg, setCfg, usage, long, keep, kept, scribe, squeeze, merge, say, stopSay, prefetch, unlock, record, playBlob, assess, call, pickJson, styleOf, parse, costOf,
     hasOpenAI: () => !!get(LS.okey), hasAzure: () => !!get(LS.akey),

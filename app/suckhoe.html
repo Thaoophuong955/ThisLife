@@ -664,7 +664,7 @@ async function analyze(){
   if(!b64&&d.photo){try{const r=await fetch(photoUrl(d));if(r.ok){const bl=await r.blob();const x=await shrink(bl,1024,.8);b64=x.url.split(',')[1]}}catch(e){}}
   if(b64)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}});
   content.push({type:'text',text:(b64?'Ước tính dinh dưỡng bữa ăn trong ảnh.':'Ước tính dinh dưỡng bữa ăn theo mô tả.')+(d.note.trim()?'\nMô tả của người dùng: """'+d.note.trim()+'"""':'')});
-  const r=await Life.ai({system:SYS_FOOD,messages:[{role:'user',content}],max_tokens:1500,temperature:.2});
+  const r=await Life.ai({system:SYS_FOOD,messages:[{role:'user',content}],max_tokens:1500,});
   const o=parseJ(r.text);
   if(!o||!Array.isArray(o.items))throw new Error('Claude trả lời chưa đúng dạng, bấm thử lại nhé.');
   d.items=o.items.filter(i=>i&&i.n).map(i=>({n:String(i.n).slice(0,80),q:String(i.q||'').slice(0,60),kcal:N(i.kcal),p:N(i.p),c:N(i.c),f:N(i.f),sugar:N(i.sugar),fiber:N(i.fiber),veg:N(i.veg),fried:!!i.fried}));

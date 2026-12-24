@@ -462,6 +462,7 @@
     <button class="tab" role="tab" aria-selected="false" data-tab="today">Viết hôm nay</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="loves">Yêu thích 💛</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="vision">Vision 🖼️</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="shadow">Shadow 🌑</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="wander">Dạo chơi ✨</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="letters">Thư ✉️</button>
   </nav>
@@ -652,6 +653,12 @@
       </div>
       <div class="real-grid" id="v-grid"></div>
       </div>
+    </section>
+
+    <!-- THE SHADOW -->
+    <section class="panel" id="shadow" role="tabpanel">
+      <p class="lede">Mặt đối diện của Vision Board: nỗi sợ, những ám ảnh, khuôn mẫu cũ và những nhu cầu bị bỏ quên. Between Light &amp; Shadow, 2027.</p>
+      <iframe id="shadow-frame" title="The Shadow 2027" style="display:block;width:100%;height:calc(100dvh - 84px);min-height:520px;border:0;border-radius:18px;background:#05060d;box-shadow:0 18px 40px -22px rgba(5,6,13,.9)"></iframe>
     </section>
 
     <!-- WANDER -->
@@ -2684,6 +2691,19 @@ if(!window.storage){
     if(wasNew)flag("✨ Điều thứ "+v.items.length+" của năm "+vYear+" đã thành thật");
   });
 
+  // The Shadow — khung riêng, dữ liệu ở coll sh27
+  function openShadow(){
+    const f=$("#shadow-frame");if(!f)return;
+    if(!f.src)f.src="shadow.html?v=1";
+    setTimeout(()=>{try{scrollTo({top:f.getBoundingClientRect().top+scrollY-70,behavior:"smooth"})}catch(e){}},80);
+  }
+  // từ Vision / Shadow chuyển qua lại
+  addEventListener("message",e=>{
+    if(e.origin!==location.origin||!e.data||e.data.t!=="mw-tab")return;
+    const id=e.data.tab;gotoTab(id);
+    if(id==="vision"){vbView="lc27";$$(".vb-nav button").forEach(x=>x.classList.toggle("on",x.dataset.vv==="lc27"));["board","ask","year"].forEach(v=>$("#vv-"+v).classList.add("hidden"));$("#vv-lc27").classList.remove("hidden");openLc27();}
+    if(id==="shadow")openShadow();
+  });
   // The Life I Choose 2027 — mở trong khung, dữ liệu đồng bộ qua kho chung (coll vb27)
   function openLc27(){
     const f=$("#lc27-frame");if(!f)return;
@@ -2778,6 +2798,7 @@ if(!window.storage){
     if(t.dataset.tab==="map"&&!curRealm)renderMap();
     if(t.dataset.tab==="loves"&&!curLoveRealm)renderLoves();
     if(t.dataset.tab==="vision")renderVision();
+    if(t.dataset.tab==="shadow")openShadow();
   }));
 
   // ================= BACKUP =================

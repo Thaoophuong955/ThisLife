@@ -439,6 +439,12 @@ function rvCtx(p){
   const mi=[];for(let d=pd(p.from);iso(d)<=p.to;d.setMonth(d.getMonth()+1)){if(d.getFullYear()===2027)mi.push(d.getMonth())}
   const mm=vm.months||{},mq=['Sống giống người trong bảng ở điểm nào','Điều đã bắt đầu thành hiện thực','Đang dồn quá nhiều năng lượng vào','Không còn muốn nữa','Việc tháng tới'];
   o.vision_2027={chu_de:vm.theme||'Rich in Every Way',tinh_tu:vm.adj,muc_tieu_theo_linh_vuc:gs,ke_hoach_quy:vm.qtr,tu_review_thang:mi.map(i=>{const a=(mm[i]||{}).a||[];return a.some(Boolean)?{thang:i+1,tra_loi:Object.fromEntries(mq.map((q,j)=>[q,cut(a[j],200)]).filter(x=>x[1]))}:null}).filter(Boolean),first_time_list:Object.keys(mm).map(i=>mm[i]&&mm[i].first?('T'+(+i+1)+': '+cut(mm[i].first,60)+(mm[i].firstDone?' ✓':'')):null).filter(Boolean)}}}
+ // The Shadow: 7 câu The Bridge + bảng chuyển biến 9 lĩnh vực
+ {const sm=Life.docs('sh27').find(x=>x.id==='main');if(sm){const mi=[];for(let d=pd(p.from);iso(d)<=p.to;d.setMonth(d.getMonth()+1)){if(d.getFullYear()===2027)mi.push(d.getMonth())}
+  const bq=['Gần Vision hay Shadow hơn','Lĩnh vực quay lại khuôn mẫu cũ','Điều kích hoạt','Khi ấy mình cần gì','Điều cần chấp nhận trong Shadow','Điều trong Vision không còn muốn','Một lựa chọn nhỏ tháng tới'],SY={v:'gần Vision',m:'ở giữa',s:'gần Shadow'};
+  const br=mi.map(i=>{const a=((sm.bridge||{})[i]||{}).a||[];return a.some(Boolean)?{thang:i+1,tra_loi:Object.fromEntries(bq.map((q,j)=>[q,cut(a[j],200)]).filter(x=>x[1]))}:null}).filter(Boolean);
+  const tk={};Object.entries(sm.track||{}).forEach(([k,v])=>{const xs=mi.map(i=>v&&v[i]?SY[v[i]]:null).filter(Boolean);if(xs.length)tk[k]=xs.join(', ')});
+  if(br.length||Object.keys(tk).length)o.shadow_2027={cau_noi_cuoi_thang:br,chuyen_bien_linh_vuc:tk}}}
  // review cũ
  if(isM)o.review_tuan_trong_thang=Life.docs('reviews').filter(r=>r.kind==='W'&&r.to>=p.from&&r.from<=p.to).sort((a,b)=>a.from<b.from?-1:1).map(r=>({tuan:fmt(r.from)+'–'+fmt(r.to),tom_tat:cut(r.text,600),ghi_chu_cua_minh:cut(r.mine,300)}));
  const prev=Life.docs('reviews').filter(r=>r.kind===p.kind&&r.to<p.from).sort((a,b)=>a.from<b.from?1:-1)[0];
@@ -460,7 +466,7 @@ Nguyên tắc:
 ===
 <3 câu hỏi để bạn ấy tự trả lời, mỗi dòng 1 câu>`;
 const RV_INST={W:'Viết lá thư nhìn lại TUẦN này, khoảng 250–380 từ. Mở bằng một câu chào thật ấm và một lời khen tổng thể. Sau đó kể lần lượt những điểm sáng (công việc, sức khỏe, tập luyện, tiếng Anh, tiền, cảm xúc, trải nghiệm) theo kiểu kể chuyện, mảng nào trống thì bỏ. Có một đoạn "mình nhận ra". Kết bằng một lời động viên cho tuần tới thật dễ thương. Nếu có kỳ trước, nhắc nhẹ mình đã tiến được gì so với mục tiêu đã đặt.',
- M:'Viết lá thư nhìn lại cả THÁNG này, khoảng 450–650 từ. Mở bằng một câu chào và cảm nhận chung về tháng như một chương trong cuộc đời bạn ấy. Kể những thành tựu đáng tự hào nhất, hành trình sức khỏe và cơ thể, tiếng Anh và tri thức, tiền, cảm xúc và nội tâm (theo nhật ký, My World), trải nghiệm mới, và đối chiếu với vision board 2027 nếu có (tháng này bạn ấy đã sống giống người phụ nữ trong bảng ở điểm nào). Mảng nào trống thì bỏ. Có đoạn "mình nhận ra" (2–3 điều xuyên các mảng) và "điều nên giữ, điều nên buông". Kết bằng một lời gửi cho tháng tới. Dùng cả các review tuần đã lưu.'};
+ M:'Viết lá thư nhìn lại cả THÁNG này, khoảng 450–650 từ. Mở bằng một câu chào và cảm nhận chung về tháng như một chương trong cuộc đời bạn ấy. Kể những thành tựu đáng tự hào nhất, hành trình sức khỏe và cơ thể, tiếng Anh và tri thức, tiền, cảm xúc và nội tâm (theo nhật ký, My World), trải nghiệm mới, và đối chiếu với vision board 2027 và The Shadow nếu có (tháng này bạn ấy đã sống giống người phụ nữ trong bảng ở điểm nào; nếu có khuôn mẫu cũ quay lại thì nói thật dịu dàng, ôm lấy cả phần bóng tối, không trách). Mảng nào trống thì bỏ. Có đoạn "mình nhận ra" (2–3 điều xuyên các mảng) và "điều nên giữ, điều nên buông". Kết bằng một lời gửi cho tháng tới. Dùng cả các review tuần đã lưu.'};
 // tách 3 phần; đọc được cả bản cũ lỡ lưu dạng JSON
 function rvSplit(t){t=String(t||'').trim();
  const j=parseJ(t);if(j&&j.text)return{text:String(j.text),goals:String(j.goals||''),questions:Array.isArray(j.questions)?j.questions:[]};
@@ -765,7 +771,7 @@ async function leg(ns,db,key,name){const msg=$('legMsg');
 $('legTl').onclick=()=>leg('tl','this-life-db','this-life-journey-v1','This Life');
 $('legMw').onclick=()=>leg('mw','my-world-db','my-world-v2','My World');
 $('expAll').onclick=async()=>{const out={app:'Lich cua toi',exportedAt:stamp(),docs:{},kv:{}};
- ['tasks','habits','days','checkins','exp','fin','fin_tx','fin_plan','holidays','summaries','eng','eng_err','eng_word','eng_read','eng_src','eng_vid','eng_test','eng_snd','eng_week','hl','hl_meal','hl_work','hl_body','hl_day','hl_sum','reviews','vb27'].forEach(c=>out.docs[c]=Life.docs(c));
+ ['tasks','habits','days','checkins','exp','fin','fin_tx','fin_plan','holidays','summaries','eng','eng_err','eng_word','eng_read','eng_src','eng_vid','eng_test','eng_snd','eng_week','hl','hl_meal','hl_work','hl_body','hl_day','hl_sum','reviews','vb27','sh27'].forEach(c=>out.docs[c]=Life.docs(c));
  for(const[ns,k]of[['tl','this-life-journey-v1'],['mw','my-world-v2']]){const v=await Life.kvJson(ns,k);if(v)out.kv[ns+'/'+k]=v}
  const b=new Blob([JSON.stringify(out)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='lich-cua-toi-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 

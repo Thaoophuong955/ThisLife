@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Shadow — Between Light & Shadow 2027</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="core/config.js"></script>
+<script src="core/life.js?v=2"></script>
+<script src="core/embed.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#05060d;--ink:#e8e9f3;--mute:#9aa0b8;--line:rgba(255,255,255,.09);--card:rgba(255,255,255,.04);--card2:rgba(255,255,255,.07);--moon:#d9d4ff;--ac:#9b94e0;--ac2:#6c66b8;--light:#8fb0d6;--candle:#e8c99a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;padding-bottom:50px;overflow-x:clip;min-height:100vh;
+ background:radial-gradient(1px 1px at 8% 12%,rgba(255,255,255,.7) 50%,transparent 51%),radial-gradient(1px 1px at 22% 46%,rgba(255,255,255,.45) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 37% 8%,rgba(255,255,255,.8) 50%,transparent 51%),radial-gradient(1px 1px at 51% 33%,rgba(217,212,255,.6) 50%,transparent 51%),radial-gradient(1px 1px at 66% 61%,rgba(255,255,255,.5) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 79% 19%,rgba(255,255,255,.7) 50%,transparent 51%),radial-gradient(1px 1px at 91% 52%,rgba(255,255,255,.5) 50%,transparent 51%),radial-gradient(1px 1px at 14% 78%,rgba(255,255,255,.5) 50%,transparent 51%),radial-gradient(1px 1px at 58% 88%,rgba(217,212,255,.6) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 86% 84%,rgba(255,255,255,.6) 50%,transparent 51%),radial-gradient(ellipse at 90% -10%,rgba(108,102,184,.22),transparent 55%),radial-gradient(ellipse at -10% 110%,rgba(60,40,110,.25),transparent 55%),var(--bg);background-attachment:fixed}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:inherit}
+input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--moon);outline-offset:2px}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;font-weight:600;text-wrap:balance}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.top{padding:16px 0 0;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(5,6,13,.2),rgba(5,6,13,.85))}
+.top small{display:block;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ac);font-weight:600}
+.top h1{font-size:28px;line-height:1.1;margin-top:4px;color:#f2f1ff}
+.top em{display:block;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:14.5px;color:var(--mute);margin-top:4px}
+.nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-top:12px}
+.nav::-webkit-scrollbar{display:none}
+.nav button{flex:none;padding:10px 13px 12px;font-weight:600;font-size:14px;color:var(--mute);border-bottom:2px solid transparent;white-space:nowrap}
+.nav button[aria-pressed=true]{color:#fff;border-color:var(--moon)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px;backdrop-filter:blur(2px)}
+.card h2{font-size:20px;line-height:1.25;margin-bottom:6px}
+.card h3{font-size:16px;margin:16px 0 6px;color:var(--moon)}
+.lede{font-size:15px;color:var(--mute);margin-top:14px}
+.mute{color:var(--mute);font-size:14px}
+.kick{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--ac)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 16px;border-radius:13px;background:var(--moon);color:#0b0a1a;font-weight:600;font-size:15px;text-align:center;text-decoration:none}
+.btn.alt{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.4}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+textarea,input:not([type]),input[type=text]{width:100%;margin-top:6px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);font-size:16px;line-height:1.55;color:var(--ink)}
+textarea::placeholder,input::placeholder{color:#6d7290}
+textarea{min-height:76px;resize:vertical}
+label{display:block;font-size:14.5px;font-weight:600;margin-top:14px;line-height:1.45}
+.saved{font-size:12px;color:var(--ac);height:16px;margin-top:4px}
+/* hero */
+.hero{text-align:center;padding:30px 18px;border-radius:24px;margin-top:14px;border:1px solid var(--line);background:radial-gradient(circle at 50% 0%,rgba(155,148,224,.2),transparent 60%),rgba(255,255,255,.02)}
+.hero .moon{width:64px;height:64px;border-radius:50%;margin:0 auto 14px;background:radial-gradient(circle at 35% 35%,#fff,#d9d4ff 45%,#8f88d8 100%);box-shadow:0 0 40px rgba(217,212,255,.35),inset -14px -6px 0 rgba(5,6,13,.85)}
+.hero .t{font-family:Fraunces,Georgia,serif;font-size:30px;line-height:1.1;letter-spacing:.06em;color:#f6f5ff}
+.hero .s{font-family:Fraunces,Georgia,serif;font-style:italic;color:var(--moon);margin-top:8px}
+.hero p{color:var(--mute);font-size:14.5px;margin-top:10px}
+.hero blockquote{margin:16px auto 0;max-width:540px;font-family:Fraunces,Georgia,serif;font-size:16.5px;line-height:1.55;color:#eceaff}
+.hero blockquote small{display:block;font-family:Inter,sans-serif;font-style:normal;font-size:13px;color:var(--mute);margin-top:6px}
+.parts{display:grid;gap:8px;margin-top:10px}
+.parts button{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:left;min-height:60px}
+.parts i{font-style:normal;font-size:22px;text-align:center}
+.parts b{display:block;font-family:Fraunces,Georgia,serif;font-size:16px}
+.parts small{display:block;color:var(--mute);font-size:12.5px}
+.parts span.n{font-size:12px;color:var(--ac);font-weight:600;white-space:nowrap}
+/* gương */
+.areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:14px}
+.area{border-radius:16px;padding:12px;background:var(--card);border:1px solid var(--line);text-align:left;width:100%;display:block;min-height:118px;position:relative;overflow:hidden}
+.area::after{content:"";position:absolute;right:-24px;top:-24px;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,rgba(155,148,224,.25),transparent 70%)}
+.area .no{font-size:12px;color:var(--ac);font-weight:700;letter-spacing:.1em}
+.area b{display:block;font-family:Fraunces,Georgia,serif;font-size:16px;line-height:1.25;margin-top:2px}
+.area small{display:block;font-size:12.5px;line-height:1.35;margin-top:4px}
+.area small.l{color:var(--light)}.area small.d{color:#b3aee8}
+.area .pg{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden}
+.area .pg u{display:block;height:100%;background:var(--moon);text-decoration:none}
+.back{min-height:44px;font-weight:600;color:var(--moon);margin-top:10px}
+.mhead{border-radius:20px;padding:18px;margin-top:10px;border:1px solid var(--line);background:linear-gradient(90deg,rgba(143,176,214,.12),rgba(5,6,13,0) 50%,rgba(108,102,184,.18))}
+.mhead h2{font-size:23px;line-height:1.15;margin-top:4px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.duo>div{border-radius:14px;padding:12px}
+.duo .L{background:rgba(143,176,214,.1);border:1px solid rgba(143,176,214,.25)}
+.duo .D{background:rgba(0,0,0,.5);border:1px solid rgba(155,148,224,.3)}
+.duo .kick{display:block}.duo .L .kick{color:var(--light)}
+.duo b{display:block;font-family:Fraunces,Georgia,serif;font-size:17px;line-height:1.25;margin-top:2px}
+.duo p{font-family:Fraunces,Georgia,serif;font-style:italic;font-size:15px;line-height:1.45;margin-top:8px}
+.duo p small{display:block;font-family:Inter,sans-serif;font-style:normal;font-size:12.5px;color:var(--mute);margin-top:4px}
+.mt{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.mt th{font-size:11px;letter-spacing:.14em;text-transform:uppercase;text-align:left;padding:6px 8px}
+.mt th:first-child{color:var(--light)}.mt th:last-child{color:var(--ac)}
+.mt td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:top;width:50%;line-height:1.4}
+.mt td:first-child{color:#cfe0f5}.mt td:last-child{color:#c9c5f0}
+.img2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.img2 div{border-radius:14px;padding:12px;font-size:14px;line-height:1.45}
+.img2 div:first-child{background:linear-gradient(160deg,rgba(143,176,214,.25),rgba(143,176,214,.05))}
+.img2 div:last-child{background:linear-gradient(160deg,rgba(20,18,40,.9),rgba(0,0,0,.6));border:1px solid var(--line)}
+.img2 b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px;color:var(--mute)}
+.bd{border-radius:16px;padding:16px;margin-top:14px;text-align:center;border:1px solid rgba(217,212,255,.3);background:radial-gradient(circle at 50% 0%,rgba(217,212,255,.12),transparent 70%)}
+.bd .kick{color:var(--moon)}
+.bd p{font-family:Fraunces,Georgia,serif;font-size:17px;line-height:1.5;margin-top:6px;color:#f2f1ff}
+.lst{list-style:none;padding:0;margin:8px 0 0}
+.lst li{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.lst li:first-child{border-top:0}
+.ck{width:28px;height:28px;border-radius:8px;border:1.5px solid var(--ac);display:grid;place-items:center;font-size:14px}
+.ck[aria-pressed=true]{background:var(--ac);color:#0b0a1a}
+/* nhu cầu ẩn */
+.need{border-radius:16px;padding:14px;margin-top:10px;background:var(--card);border:1px solid var(--line)}
+.need .r{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start}
+.need b{font-family:Fraunces,Georgia,serif;font-size:16.5px;display:block}
+.need .nd{font-size:14px;color:var(--candle);margin-top:6px}
+.need .hl{font-size:14px;color:#bfe0cf;margin-top:2px}
+.need .tg{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:600;white-space:nowrap}
+.need .tg[aria-pressed=true]{background:var(--moon);color:#0b0a1a;border-color:var(--moon)}
+.need textarea{min-height:60px;font-size:14.5px}
+/* thư */
+.letter{border-radius:18px;padding:18px;margin-top:14px;font-family:Fraunces,Georgia,serif;font-size:16px;line-height:1.7}
+.letter.D{background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(20,18,40,.6));border:1px solid var(--line);color:#d7d4f2}
+.letter.L{background:linear-gradient(180deg,rgba(143,176,214,.16),rgba(143,176,214,.05));border:1px solid rgba(143,176,214,.3);color:#e6eff6}
+.letter h3{font-size:20px;margin:0;color:inherit}
+.letter .kick{font-family:Inter,sans-serif}
+.letter p{margin-top:10px}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:600;color:var(--moon);min-height:44px;display:flex;align-items:center}
+/* cầu nối */
+.months{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}
+.months button{border-radius:12px;background:var(--card);border:1px solid var(--line);padding:8px 2px;text-align:center;font-size:12px;min-height:52px;line-height:1.25}
+.months button b{display:block;font-size:15px;font-family:Fraunces,Georgia,serif}
+.months button.d{border-color:var(--ac)}
+.months button[aria-pressed=true]{background:var(--moon);color:#0b0a1a}
+.trk{overflow-x:auto;margin-top:10px}
+.trk table{border-collapse:separate;border-spacing:3px;font-size:12px}
+.trk th{font-weight:600;color:var(--mute);padding:2px 4px;white-space:nowrap}
+.trk th.a{text-align:left;color:var(--ink);font-size:13px;min-width:96px}
+.trk td button{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.05);font-size:15px;text-align:center;display:grid;place-items:center}
+.trk td button.v{background:rgba(143,176,214,.28)}.trk td button.m{background:rgba(155,148,224,.22)}.trk td button.s{background:rgba(0,0,0,.7);border:1px solid rgba(155,148,224,.4)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.final{min-height:70vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:30px 10px}
+.final .moon{width:90px;height:90px;border-radius:50%;margin:0 auto 22px;background:radial-gradient(circle at 35% 35%,#fff,#d9d4ff 45%,#8f88d8 100%);box-shadow:0 0 60px rgba(217,212,255,.4),inset -20px -8px 0 rgba(5,6,13,.85)}
+.final blockquote{margin:0 auto;max-width:560px;font-family:Fraunces,Georgia,serif;font-size:22px;line-height:1.5;color:#f6f5ff}
+.final .vi{max-width:560px;margin:14px auto 0;font-family:Fraunces,Georgia,serif;font-style:italic;color:var(--moon);font-size:16px;line-height:1.6}
+.final .p{max-width:540px;margin:26px auto 0;color:var(--mute);font-size:15px;line-height:1.7}
+.adv{white-space:pre-wrap;font-size:15px;line-height:1.65;margin-top:8px}
+.load{height:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:12px}
+.load i{display:block;width:35%;height:100%;border-radius:3px;background:var(--moon);animation:ld 1.4s ease-in-out infinite alternate}
+@keyframes ld{from{transform:translateX(-20%)}to{transform:translateX(210%)}}
+.err{color:#ffb4b4;font-size:14px;margin-top:8px}
+.care{font-size:13px;color:var(--mute);margin-top:14px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px dashed var(--line)}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;z-index:80;display:flex;justify-content:center;pointer-events:none}
+#toast div{background:var(--moon);color:#0b0a1a;border-radius:14px;padding:11px 15px;font-size:14.5px;font-weight:600;max-width:520px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <small>Between Light &amp; Shadow · 2027</small><h1>The Shadow</h1><em>A Portrait of My Becoming. The woman I am. The woman I could become. And everything in between.</em>
+ <nav class="nav" id="nav" role="tablist"></nav>
+</div></header>
+<main id="main"><div class="wrap"><p class="lede">Đang mở…</p></div></main>
+<div id="toast" hidden role="status"></div>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stamp=()=>new Date().toISOString();
+let tt;function toast(m){const b=$('toast');b.innerHTML='<div>'+esc(m)+'</div>';b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,2800)}
+const YEAR='2027';
+
+/* ================= NỘI DUNG ================= */
+const AREAS=[
+ {k:'wealth',vk:'wealth',no:'01',en:'Wealth',vi:'Mối quan hệ với tiền bạc',L:'Financial Freedom',D:'Financial Anxiety',
+  rows:[['Có tiền để tận hưởng và tích lũy','Kiếm tiền để duy trì những gì đã tiêu'],['Mua sắm trong sự chủ động','Mua sắm để xoa dịu cảm xúc'],['Sở hữu sự an toàn','Liên tục phải mua cảm giác an toàn'],['Thu nhập tăng, tài sản tăng','Thu nhập tăng, chi phí cũng tăng'],['Tự do lựa chọn','Phụ thuộc vào kỳ lương tiếp theo']],
+  lq:['I own the life I live.','Mình thực sự sở hữu cuộc sống mình đang sống.'],dq:['I keep renting a life that makes me feel rich.','Mình tiếp tục thuê một cuộc sống khiến mình có cảm giác giàu có.'],
+  note:'Lấy từ chính hình ảnh “thuê cuộc sống” mình từng chia sẻ, một trong những nhận ra sâu nhất của năm 2026.',
+  img:['Một người phụ nữ thư thái uống cà phê bên cửa sổ, mặc đồ linen, xem kế hoạch cho chuyến du lịch sắp tới.','Cũng người phụ nữ ấy, trong một căn phòng đẹp, xung quanh là những túi shopping, ngồi nhìn sao kê thẻ tín dụng lúc nửa đêm.'],
+  qs:['Nếu không thể tiêu tiền trong một tháng, mình còn những nguồn vui nào?','Mình đang mua món đồ này hay đang mua cảm giác trở thành một người nào đó?','Tại sao việc phải tiết kiệm lại khiến mình cảm thấy khó chịu đến vậy?','Mình có đang cố chứng minh rằng những năm tháng vất vả của mình là xứng đáng thông qua mức sống hiện tại không?','Mình có sẵn lòng đánh đổi một phần sự thoải mái hôm nay để lấy sự tự do lâu dài không?'],
+  bd:'Tôi sẽ không liên tục vay mượn sự bình yên của tương lai để đổi lấy niềm vui của hiện tại.'},
+ {k:'career',vk:'career',no:'02',en:'Career',vi:'Tham vọng và giá trị bản thân',L:'Ambition with Autonomy',D:'Ambition without Freedom',
+  rows:[['Làm chủ thời gian','Luôn trong trạng thái sẵn sàng làm việc'],['Xây dựng hệ thống','Trở thành người phải xử lý mọi vấn đề'],['Thành tựu mang lại sự tự do','Thành tựu kéo theo nhiều trách nhiệm hơn'],['Có cuộc sống bên ngoài công việc','Đồng nhất bản thân với chức danh và doanh số']],
+  lq:['My work supports my life.','Công việc nâng đỡ cuộc sống của mình.'],dq:['My entire life revolves around work.','Cả cuộc sống của mình xoay quanh công việc.'],
+  img:['4 giờ chiều, đóng laptop, thay đồ và ra ngoài chơi thể thao khi trời vẫn còn sáng.','10 giờ tối, ánh sáng màn hình chiếu vào mặt, đồ ăn nguội bên cạnh, vẫn đang kiểm tra doanh thu.'],
+  qs:['Nếu ngày mai mất đi chức danh quản lý, mình còn tự hào về điều gì ở bản thân?','Mình muốn thành công vì yêu thích công việc hay vì muốn được người khác công nhận?','Mình có cảm thấy bất an khi người khác có thể làm tốt mà không cần đến mình?','Mức độ thành công nào là đủ?','Nếu tiếp tục làm việc như hiện tại trong 5 năm nữa, mình sẽ có những gì và đánh mất những gì?'],
+  bd:'Tôi sẽ không xây dựng một sự nghiệp thành công đến mức chẳng còn thời gian để tận hưởng thành quả của nó.'},
+ {k:'body',vk:'health',no:'03',en:'Body',vi:'Mối quan hệ với cơ thể',L:'Vitality',D:'Exhaustion',
+  rows:[['Vận động vì yêu cơ thể','Vận động vì bất mãn với cơ thể'],['Ăn uống để nuôi dưỡng','Ăn uống trong cảm giác tội lỗi'],['Lắng nghe tín hiệu cơ thể','Chỉ chú ý khi cơ thể không chịu nổi nữa'],['Dẻo dai, khỏe mạnh, linh hoạt','Chạy theo một con số hoặc hình thể']],
+  lq:['My body allows me to experience life.','Cơ thể cho phép mình trải nghiệm cuộc sống.'],dq:['I keep asking my body to survive my lifestyle.','Mình cứ bắt cơ thể gồng lên để sống sót qua lối sống của mình.'],
+  img:['Một người phụ nữ khỏe khoắn đang hiking, cười rất tươi giữa thiên nhiên.','Một người phụ nữ ngồi bên mép giường, tay ôm lưng, bộ đồ tập và đôi giày vẫn nằm ở góc phòng.'],
+  qs:['Mình muốn khỏe hơn hay muốn trông giống một người khỏe mạnh?','Nếu việc tập luyện không làm thay đổi ngoại hình, mình có còn muốn tập không?','Mình đã bỏ qua những tín hiệu nào của cơ thể trong năm vừa qua?','Mình có đang coi nhu cầu nghỉ ngơi là một sự yếu đuối?','Cơ thể mình sẽ nói gì nếu được quyền lên tiếng?'],
+  bd:'Tôi sẽ không đợi cơ thể buộc mình phải dừng lại mới cho phép bản thân nghỉ ngơi.'},
+ {k:'beauty',vk:'beauty',no:'04',en:'Beauty',vi:'Vẻ đẹp và sự công nhận',L:'Self-expression',D:'Self-surveillance',
+  rows:[['Làm đẹp vì yêu thích','Làm đẹp vì sợ mình chưa đủ đẹp'],['Có phong cách riêng','Liên tục so sánh với người khác'],['Tận hưởng tuổi trưởng thành','Lo sợ những dấu hiệu của tuổi tác'],['Nhìn thấy tổng thể bản thân','Chỉ nhìn thấy những khuyết điểm']],
+  lq:['I enjoy being the woman I am.','Mình tận hưởng việc là người phụ nữ mình đang là.'],dq:['I am always one improvement away from feeling enough.','Mình luôn nghĩ chỉ cần cải thiện thêm một thứ nữa thôi, mình sẽ cảm thấy đủ.'],
+  img:['Một người phụ nữ đang chuẩn bị đi chơi, đeo khuyên tai, mỉm cười với chính mình trong gương.','Cận cảnh một người phụ nữ soi từng khuyết điểm trên da dưới ánh đèn trắng lạnh.'],
+  qs:['Có bao nhiêu điều mình muốn thay đổi vì thực sự yêu thích vẻ đẹp đó?','Có bao nhiêu điều xuất phát từ nỗi sợ bị đánh giá?','Nếu không còn ai nhìn thấy mình, mình vẫn sẽ chăm sóc bản thân như thế nào?','Mình có đang trì hoãn việc mặc đẹp, chụp ảnh, hẹn hò cho đến khi đẹp hơn không?','Mình có cho phép bản thân già đi một cách tự nhiên và đầy phẩm giá không?'],
+  bd:'Tôi được phép yêu thích việc trở nên đẹp hơn và đồng thời hài lòng với mình của hôm nay.'},
+ {k:'intellect',vk:'mind',no:'05',en:'Intellect',vi:'Tri thức và sự phát triển bản thân',L:'Genuine Curiosity',D:'Productivity Obsession',
+  rows:[['Học vì tò mò','Học vì sợ bị bỏ lại'],['Hiểu sâu và có quan điểm riêng','Thu thập thông tin nhưng ít suy ngẫm'],['Tận hưởng quá trình học','Hào hứng nhất ở bước lập kế hoạch'],['Cho phép mình là người mới bắt đầu','Muốn giỏi ngay để cảm thấy có giá trị'],['Tri thức làm cuộc sống phong phú','Phát triển bản thân trở thành một nghĩa vụ']],
+  lq:['I learn because the world fascinates me.','Mình học vì thế giới này thật cuốn hút.'],dq:['I keep improving myself because I am afraid of who I am without achievement.','Mình cứ cải thiện bản thân vì sợ con người mình khi không có thành tích.'],
+  note:'Phần này thêm vào sau khi xây My University.',
+  img:['Đọc một cuốn sách bên cửa sổ, viết những suy nghĩ của mình lên lề sách, cốc matcha bên cạnh.','37 tab trình duyệt, hàng chục khóa học chưa hoàn thành, những cuốn sách chưa mở và một danh sách việc cần làm kéo dài.'],
+  qs:['Mình yêu việc học hay yêu hình ảnh một người phụ nữ có tri thức?','Mình có thể dành một năm nghiên cứu một chủ đề mà không cần khoe với ai không?','Khi không hoàn thành giáo trình, mình có còn thấy những gì đã học là đáng giá?','Mình có đang dùng việc lập kế hoạch để trì hoãn cảm giác vụng về của những bước đầu tiên?','Nếu không cần trở thành một phiên bản xuất sắc hơn, mình vẫn muốn học gì?'],
+  bd:'Tôi sẽ bảo vệ sự tò mò của mình khỏi áp lực phải biến mọi sở thích thành thành tích.'},
+ {k:'love',vk:'love',no:'06',en:'Love',vi:'Tình yêu và sự tổn thương',L:'Emotional Intimacy',D:'Emotional Isolation',
+  rows:[['Có khả năng dựa vào người khác','Tự gánh vác mọi thứ'],['Nói ra nhu cầu của mình','Mong người khác tự hiểu'],['Chấp nhận sự dễ tổn thương','Tránh những tình huống có thể khiến mình tổn thương'],['Đối thoại khi có mâu thuẫn','Thu mình và im lặng'],['Được yêu trong sự chân thật','Muốn được yêu nhưng sợ bị nhìn thấy quá rõ']],
+  lq:['I am safe enough to be known and loved.','Mình đủ an toàn để được thấu hiểu và được yêu.'],dq:['I have become so good at being alone that I no longer know how to let someone in.','Mình đã quá giỏi việc ở một mình đến mức không còn biết cách để ai đó bước vào.'],
+  note:'Điều khiến bức ảnh thứ hai thành Shadow là cảm giác muốn kết nối nhưng không dám mở lòng. Một mình vẫn có thể là một trạng thái rất hạnh phúc.',
+  img:['Hai người đang ở trong bếp, một người nấu ăn, một người ôm từ phía sau.','Một người phụ nữ ngồi một mình bên bàn ăn, căn hộ rất đẹp, điện thoại hiện một tin nhắn đã gõ nhưng chưa gửi.'],
+  qs:['Mình có thực sự sẵn sàng để một người khác bước vào cuộc sống vốn đã được sắp xếp theo ý mình?','Mình muốn được dựa vào người khác, nhưng có cho phép họ nhìn thấy lúc mình yếu đuối không?','Khi có mâu thuẫn, mình đang bảo vệ điều gì bằng sự im lặng?','Điều gì khiến mình cảm thấy mất an toàn trong một mối quan hệ?','Mình sợ bị bỏ rơi hay sợ đánh mất sự tự do nhiều hơn?'],
+  bd:'Tôi sẽ không liên tục từ chối cơ hội được yêu thương chỉ để tránh khả năng bị tổn thương.'},
+ {k:'exp',vk:'travel',no:'07',en:'Experiences',vi:'Trải nghiệm và sự hiện diện',L:'Living Fully',D:'Escapism',
+  rows:[['Du lịch để khám phá','Du lịch để thoát khỏi thực tại'],['Trải nghiệm bằng tất cả giác quan','Bận ghi lại khoảnh khắc để người khác nhìn thấy'],['Có những niềm vui thường nhật','Chỉ thấy vui khi có sự kiện đặc biệt'],['Trở về nhà với sự mãn nguyện','Trở về và lập tức cần một chuyến đi khác']],
+  lq:['I travel because I love the world.','Mình đi vì mình yêu thế giới.'],dq:['I travel because I cannot stand coming home to my own life.','Mình đi vì không chịu nổi việc trở về với cuộc sống của chính mình.'],
+  img:['Một người phụ nữ ngồi bên bờ biển, điện thoại nằm trong túi, chăm chú nhìn mặt trời lặn.','Cũng hoàng hôn ấy, nhưng toàn bộ khung cảnh được nhìn qua màn hình điện thoại, phía dưới là những thông báo công việc.'],
+  qs:['Chuyến đi này đang đáp ứng nhu cầu gì của mình?','Nếu không được đăng một bức ảnh nào, mình có còn muốn đến nơi đó không?','Tại sao mình luôn cảm thấy phải có một sự kiện tiếp theo để mong chờ?','Mình có thể mang điều gì từ những kỳ nghỉ về cuộc sống hằng ngày?','Nếu năm nay không được đi du lịch, mình sẽ làm gì để cuộc đời vẫn thú vị?'],
+  bd:'Tôi muốn xây dựng một cuộc sống mà sau mỗi chuyến đi, mình cũng háo hức được trở về.'},
+ {k:'daily',vk:'home',no:'08',en:'Daily Life',vi:'Những ngày bình thường',L:'Intentional Living',D:'Autopilot',
+  rows:[['Thức dậy với sự tò mò','Mở mắt và tìm điện thoại'],['Nghỉ ngơi có ý thức','Lướt điện thoại đến khi hết ngày'],['Có những sở thích riêng','Không biết làm gì ngoài công việc'],['Một ngày nghỉ thực sự','Một ngày hồi sức để tiếp tục làm việc'],['Nhớ được những khoảnh khắc nhỏ','Không phân biệt được các tuần với nhau']],
+  lq:['I love my ordinary days.','Mình yêu những ngày bình thường của mình.'],dq:['Another year passed, and I barely remember living it.','Lại một năm trôi qua, và mình gần như không nhớ mình đã sống như thế nào.'],
+  note:'Có thể là phần quan trọng nhất của cả hai bảng.',
+  img:['8 giờ sáng Chủ nhật, rèm cửa mở, ánh nắng tràn vào phòng, sách, hoa và một bữa sáng đơn giản.','4 giờ chiều Chủ nhật, rèm cửa vẫn đóng, chăn gối chưa dọn, ánh sáng xanh từ điện thoại và cảm giác ngày mai đã phải đi làm.'],
+  qs:['Mình đang thực sự nghỉ ngơi hay đang cố làm tê đi những cảm xúc khó chịu?','Một ngày nghỉ như thế nào khiến mình cảm thấy được hồi phục?','Mình đã dành bao nhiêu thời gian trong năm vừa qua để xem người khác sống?','Tại sao mình biết rất nhiều điều khiến bản thân hạnh phúc nhưng lại hiếm khi làm chúng?','Nếu 365 ngày tiếp theo đều giống ngày hôm qua, mình có hài lòng không?'],
+  bd:'Tôi sẽ dành một phần thời gian mỗi ngày cho cuộc sống mà mình vẫn luôn nói rằng mình muốn có.'},
+ {k:'peace',vk:'peace',no:'09',en:'Inner Peace',vi:'Sự bình yên bên trong',L:'Contentment',D:'Chronic Dissatisfaction',
+  rows:[['Có tham vọng và biết đủ','Luôn cảm thấy mình chậm hơn người khác'],['Nghỉ ngơi không có lỗi','Phải đạt được điều gì đó mới xứng đáng nghỉ'],['Cảm nhận hạnh phúc hiện tại','Giao hạnh phúc cho một phiên bản tương lai'],['Chấp nhận sự không hoàn hảo','Liên tục sửa chữa bản thân'],['Cảm thấy mình đang sống','Cảm thấy mình đang chuẩn bị để sống']],
+  lq:['I can be a work in progress and still love my life.','Mình có thể vẫn đang hoàn thiện mà vẫn yêu cuộc đời mình.'],dq:['My real life will begin when…','Cuộc đời thực sự của mình sẽ bắt đầu khi…'],
+  when:['Khi mình kiếm được nhiều tiền hơn.','Khi mình trả hết nợ.','Khi mình có người yêu.','Khi mình đẹp hơn.','Khi mình giỏi tiếng Anh.','Khi mình được nghỉ việc.','Khi mình có nhiều thời gian hơn.','Khi mình trở thành người phụ nữ mình mong muốn.'],
+  img:['Một người phụ nữ nằm trên bãi cỏ dưới tán cây, nhắm mắt tận hưởng ánh nắng, không làm gì cả.','Một người phụ nữ đứng trước cửa kính nhìn ra thành phố, phía sau là đồng hồ, những tờ lịch và những mục tiêu liên tục được thay thế.'],
+  qs:['Mình đã từng nghĩ sẽ hạnh phúc khi đạt được điều gì mà hiện tại mình đã có rồi?','Tại sao sau mỗi thành tựu mình lại nhanh chóng cần một thành tựu mới?','Nếu 5 năm tới mình vẫn chưa đạt được tất cả những điều mong muốn, mình có cho phép bản thân hạnh phúc không?','Điều gì khiến mình cảm thấy mình cần phải được sửa chữa liên tục?','Nếu hôm nay mình đã đủ tốt rồi, mình sẽ sống khác đi như thế nào?'],
+  bd:'Tôi sẽ không dành cả cuộc đời để chuẩn bị cho một cuộc đời khác.'}
+];
+const NEEDS=[['Tiêu tiền mất kiểm soát','Tự do, phần thưởng, sự bù đắp','Quỹ hưởng thụ chủ động'],['Ngủ và nằm cả ngày','Hồi phục, được phép dừng lại','Nghỉ ngơi đều đặn, tìm hiểu nguyên nhân mệt mỏi'],['Lướt điện thoại liên tục','Kích thích, kết nối, thoát khỏi căng thẳng','Những hoạt động thú vị ít đòi hỏi năng lượng'],['Làm việc quá sức','Công nhận, an toàn, cảm giác có ích','Xây dựng giá trị bản thân ở nhiều lĩnh vực'],['Muốn được ngưỡng mộ','Được nhìn thấy và trân trọng','Ghi nhận bản thân, xây dựng kết nối chân thành'],['Liên tục làm đẹp','Tự tin, được yêu thích','Chăm sóc bản thân với kỳ vọng thực tế'],['Lập rất nhiều kế hoạch','Hy vọng, cảm giác kiểm soát','Bắt đầu một hành động nhỏ ngay hôm nay'],['Né tránh mâu thuẫn','An toàn cảm xúc','Tập diễn đạt nhu cầu và ranh giới'],['Luôn muốn đi du lịch','Tự do, mới mẻ, được sống','Đưa sự mới mẻ vào những ngày bình thường'],['Luôn muốn trở nên tốt hơn','Cảm giác mình có giá trị','Học cách ghi nhận con người hiện tại']];
+const LET_D=['Hôm nay lại là ngày cuối cùng của một năm.','Mình vừa mở lại chiếc vision board đã làm vào tháng 12 năm ngoái. Mình vẫn nhớ lúc ấy mình đã háo hức như thế nào khi nghĩ đến những điều sắp được học, những nơi sắp được đi và người phụ nữ mà mình sắp trở thành.','Năm nay mình kiếm được nhiều tiền hơn. Mình cũng mua được khá nhiều thứ từng nằm trong wishlist. Có những chuyến đi rất đẹp, những bữa tối đắt tiền và những bức ảnh mà khi nhìn lại, có lẽ người khác sẽ nghĩ mình đã có một năm thật tuyệt vời.','Nhưng mình vẫn thường xuyên lo lắng về tiền.','Mình vẫn dành những ngày nghỉ để hồi phục sau những ngày làm việc. Vẫn có những buổi chiều Chủ nhật mở mắt ra đã thấy trời sắp tối và lòng chùng xuống khi nghĩ đến sáng thứ Hai.','Giáo trình mình từng rất hào hứng vẫn nằm trong một thư mục được sắp xếp đẹp đẽ. Mình đã nhiều lần định bắt đầu lại vào đầu tuần sau.','Mình vẫn muốn có một người để dựa vào. Nhưng mỗi khi có ai đó đến gần, mình lại thấy cuộc sống một mình quen thuộc và an toàn hơn.','Điều kỳ lạ là năm nay mình đã rất bận. Bận đến mức có những lúc mình cảm thấy không thể nhận thêm bất cứ việc gì nữa.','Vậy mà khi cố nhớ lại mình đã sống như thế nào trong những ngày bình thường, mình lại không nhớ được bao nhiêu.','Đêm nay, mình đang chuẩn bị làm vision board cho năm 2028.','Và mình nhận ra có rất nhiều bức ảnh có thể dùng lại từ năm ngoái.'];
+const LET_L=['Hôm nay là ngày cuối cùng của năm 2027.','Có một vài điều trên vision board vẫn chưa thành hiện thực. Mình chưa kiếm được nhiều tiền như từng kỳ vọng. Vẫn còn những cuốn sách chưa đọc, những nơi chưa đến và những ngày mình chẳng muốn làm gì ngoài nằm dài trên giường.','Nhưng mình thích cuộc sống của mình hơn một năm trước rất nhiều.','Có những buổi sáng mình tự tỉnh dậy trước cả báo thức vì muốn nghe tiếp một bài giảng còn dang dở. Có những hôm mình vừa đi bộ vừa nghĩ về một câu hỏi triết học mà chẳng biết phải kể với ai.','Mình đã học được cách tiêu tiền cho những điều mình yêu thích và vẫn để dành được một phần cho tương lai. Cảm giác nhìn vào tài khoản và biết rằng mình có thể cho phép bản thân nghỉ ngơi một thời gian thật dễ chịu.','Mình cũng bắt đầu nói ra khi mình mệt, khi mình buồn, khi mình cần được giúp đỡ.','Năm nay mình có rất nhiều ký ức nhỏ.','Một buổi sáng mưa ngồi đọc sách. Một trận pickleball cười đến đau bụng. Một hôm tự làm được cốc matcha ngon hơn ở quán. Một buổi tối nói chuyện rất lâu với một người khiến mình cảm thấy được thấu hiểu.','Có những ngày chẳng có gì đặc biệt xảy ra mà khi lên giường, mình vẫn nghĩ hôm nay thật là một ngày dễ chịu.','Mình nghĩ đó là điều khiến mình hạnh phúc nhất khi nhìn lại năm nay.','Lần đầu tiên sau một thời gian dài, mình cảm thấy mình đang sống trong một cuộc đời mà trước đây mình từng mong ước.','Và ngày mai, mình vẫn muốn thức dậy để sống tiếp cuộc đời ấy.'];
+const BQ=['Tháng này mình đang sống gần với The Vision hay The Shadow hơn?','Lĩnh vực nào đang dần quay trở lại khuôn mẫu cũ?','Điều gì đã kích hoạt những hành vi đó?','Khi ấy mình thực sự cần điều gì?','Có điều gì trong The Shadow mà mình cần học cách chấp nhận?','Có điều gì trong The Vision mà mình nhận ra không còn thực sự muốn nữa?','Một lựa chọn nhỏ nào trong tháng tới có thể thay đổi hướng đi của mình?'];
+const MN=['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12'];
+const FINAL_EN="I don't need to destroy my shadow to become the woman I envision. I need to understand why she exists, hold her hand, and take her with me.";
+const FINAL_VI='Mình không cần phải tiêu diệt phần bóng tối trong mình để trở thành người phụ nữ mình hằng mong ước. Mình cần hiểu vì sao cô ấy tồn tại, nắm lấy tay cô ấy và cùng cô ấy bước tiếp.';
+const FINAL_P='Vì suy cho cùng, cô gái đã tiêu tiền để tự an ủi mình, đã nằm trên giường cả ngày vì quá mệt, đã cố gắng làm việc để được công nhận, đã tự mình gánh vác mọi thứ vì sợ phải phụ thuộc vào người khác ấy… cũng chính là người đã đưa mình đi qua tất cả những năm tháng vừa rồi để có mặt ở đây, ngồi mơ về một năm 2027 thật đẹp.';
+const areaOf=k=>AREAS.find(a=>a.k===k);
+
+/* ================= DỮ LIỆU (coll sh27, đồng bộ như mọi tab) ================= */
+const S={tab:'home',area:null,month:null,busy:false,err:''};
+let M={},A={};
+function load(){M=Life.docs('sh27').find(x=>x.id==='main')||{};A={};AREAS.forEach(a=>{A[a.k]=Life.docs('sh27').find(x=>x.id==='a_'+a.k)||{}})}
+const saveT={};
+function saveDoc(id,obj,quiet){clearTimeout(saveT[id]);saveT[id]=setTimeout(async()=>{const o=Object.assign({},obj);delete o.id;o.updated=stamp();await Life.db.doc('sh27/'+id).set(o);if(!quiet){const s=document.querySelector('[data-saved]');if(s){s.textContent='Đã lưu ✓';setTimeout(()=>s.textContent='',1400)}}},500)}
+const saveM=q=>saveDoc('main',M,q),saveA=(k,q)=>saveDoc('a_'+k,A[k],q);
+const nAns=o=>Object.values(o||{}).filter(v=>String(v||'').trim()).length;
+const curMonth=()=>{const d=new Date();return d.getFullYear()===+YEAR?d.getMonth():(d.getFullYear()<+YEAR?0:11)};
+
+/* ================= AI: ChatGPT (key ở tab Tiếng Anh), không có thì Claude ================= */
+const oaiKey=()=>{try{return localStorage.getItem('eng-openai-key')||''}catch(e){return ''}};
+const aiName=()=>oaiKey()?'ChatGPT':'Claude';
+async function aiWrite(o){
+ if(!oaiKey())return Life.ai(o);
+ let model='gpt-6.2-sol';try{const m=localStorage.getItem('eng-ai-gpt');if(/^gpt-/.test(m||''))model=m}catch(e){}
+ let res;try{res=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+oaiKey()},body:JSON.stringify({model,store:false,instructions:o.system,input:o.messages,max_output_tokens:(o.max_tokens||1500)+4000,reasoning:{effort:'low'}})})}catch(e){throw Object.assign(new Error('Không kết nối được tới ChatGPT. Kiểm tra mạng.'),{code:'network'})}
+ let j=null;try{j=await res.json()}catch(e){}
+ if(!res.ok)throw Object.assign(new Error(res.status===401?'OpenAI key sai hoặc hết hạn, nhập lại ở tab Tiếng Anh ⚙️.':(j&&j.error&&j.error.message)||('HTTP '+res.status)),{code:res.status===429?'rate_limited':'api_error'});
+ const c=[].concat(...((j&&j.output)||[]).filter(x=>x.type==='message').map(x=>x.content||[]));
+ return {text:c.filter(x=>x.type==='output_text').map(x=>x.text).join('').trim()};
+}
+
+/* ================= VẼ ================= */
+const TABS=[['home','🌑 Tổng quan'],['mirror','🪞 The Mirror'],['needs','🕯️ Hidden Needs'],['letters','✉️ Hai lá thư'],['bridge','🌗 The Bridge'],['final','🤍 Trang cuối']];
+function draw(){
+ $('nav').innerHTML=TABS.map(([k,l])=>'<button data-tab="'+k+'" aria-pressed="'+(S.tab===k)+'">'+l+'</button>').join('');
+ const y=scrollY;$('main').innerHTML='<div class="wrap">'+({home:vHome,mirror:vMirror,needs:vNeeds,letters:vLetters,bridge:vBridge,final:vFinal}[S.tab])()+'</div>';
+ if(S.keep)scrollTo(0,y);S.keep=false}
+
+function vHome(){
+ const done=AREAS.reduce((s,a)=>s+nAns(A[a.k].ans),0),needs=Object.values(M.needs||{}).filter(x=>x&&x.me).length,lt=(M.myD?1:0)+(M.myL?1:0),br=Object.values(M.bridge||{}).filter(x=>x&&(x.a||[]).some(Boolean)).length;
+ return '<div class="hero"><div class="moon"></div><div class="kick">A Portrait of My Becoming · '+YEAR+'</div><div class="t">BETWEEN LIGHT &amp; SHADOW</div><div class="s">The woman I am. The woman I could become. And everything in between.</div><p>Người phụ nữ mình đang là, người phụ nữ mình có thể trở thành, và tất cả những gì nằm giữa hai con người ấy.</p></div>'+
+ '<div class="card"><h2>The Shadow là gì</h2><p class="mute">Mặt đối diện của Vision Board. Cùng 9 lĩnh vực, cùng bố cục, cùng một người phụ nữ, cùng một căn phòng, nhưng mang trạng thái sống hoàn toàn khác. Nơi để viết thật về nỗi sợ, những ám ảnh, những khuôn mẫu cũ, những nhu cầu bị bỏ quên. Không để tự trách, chỉ để hiểu.</p>'+
+ '<div class="parts">'+
+  [['mirror','🪞','Part I · The Mirror','Cùng một cuộc đời, hai viễn cảnh',done+'/45 câu'],['needs','🕯️','Part II · The Hidden Needs','Điều mà chiếc bóng đang cố nói với mình',needs+' điều thấy mình'],['letters','✉️','Part III · Two Letters from the Future','Hai lá thư gửi về từ 31/12/2027',lt+'/2 thư'],['bridge','🌗','Part V · The Bridge','Điều gì đưa mình từ Shadow sang Vision',br+'/12 tháng'],['final','🤍','Trang cuối','Một câu duy nhất','']].map(([k,i,t,s,n])=>'<button data-tab="'+k+'"><i>'+i+'</i><span><b>'+t+'</b><small>'+s+'</small></span><span class="n">'+n+'</span></button>').join('')+'</div>'+
+ '<div class="btns"><button class="btn alt" data-a="toVision">☀️ Mở The Vision</button></div></div>'+
+ '<p class="care">Shadow work có lúc chạm vào những chỗ nặng lòng. Cứ đi chậm, câu nào chưa muốn trả lời thì bỏ qua. Nếu có lúc buồn kéo dài, hãy nói chuyện với một người bạn tin hoặc một chuyên gia tâm lý.</p>'}
+
+function vMirror(){
+ if(S.area)return vArea(areaOf(S.area));
+ return '<p class="lede">Giữ nguyên 9 lĩnh vực của Vision Board và tạo một phiên bản tương ứng ở The Shadow. Hai bảng cùng bố cục, cùng vị trí hình ảnh, nhưng là hai trạng thái sống.</p><div class="areas">'+
+  AREAS.map(a=>'<button class="area" data-area="'+a.k+'"><span class="no">'+a.no+'</span><b>'+esc(a.en)+'</b><small class="l">☀️ '+esc(a.L)+'</small><small class="d">🌑 '+esc(a.D)+'</small><span class="pg"><u style="width:'+Math.round(nAns(A[a.k].ans)/5*100)+'%"></u></span></button>').join('')+'</div>'}
+function vArea(a){
+ const x=A[a.k],ans=x.ans||{},wh=x.when||{};
+ let h='<button class="back" data-a="areaBack">‹ 9 lĩnh vực</button><div class="mhead"><div class="kick">'+a.no+' · '+esc(a.vi)+'</div><h2>'+esc(a.en)+'</h2></div>';
+ h+='<div class="duo"><div class="L"><span class="kick">The Vision</span><b>'+esc(a.L)+'</b><p>'+esc(a.lq[0])+'<small>'+esc(a.lq[1])+'</small></p></div><div class="D"><span class="kick">The Shadow</span><b>'+esc(a.D)+'</b><p>'+esc(a.dq[0])+'<small>'+esc(a.dq[1])+'</small></p></div></div>';
+ if(a.note)h+='<p class="mute" style="margin-top:10px">'+esc(a.note)+'</p>';
+ h+='<div class="card"><table class="mt"><thead><tr><th>☀️ Vision</th><th>🌑 Shadow</th></tr></thead><tbody>'+a.rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('')+'</tbody></table></div>';
+ if(a.when)h+='<div class="card"><h2>Cuộc đời thực sự của mình sẽ bắt đầu khi…</h2><p class="mute">Đánh dấu những câu mình từng tự nói với mình.</p><ul class="lst">'+a.when.map((t,i)=>'<li><button class="ck" data-a="when" data-i="'+i+'" aria-pressed="'+!!wh[i]+'">'+(wh[i]?'✓':'')+'</button><span>'+esc(t)+'</span></li>').join('')+'</ul><label>Câu “khi…” của riêng mình<input data-af="whenOwn" value="'+esc(x.whenOwn||'')+'" placeholder="Khi mình…"></label></div>';
+ h+='<div class="card"><h2>Hình ảnh đối xứng</h2><div class="img2"><div><b>☀️ Vision</b>'+esc(a.img[0])+'</div><div><b>🌑 Shadow</b>'+esc(a.img[1])+'</div></div></div>';
+ h+='<div class="card"><h2>🕯️ Shadow Work</h2><p class="mute">Trả lời thật, không cần hay, không cần đúng.</p>'+a.qs.map((q,i)=>'<label for="q'+i+'">'+esc(q)+'<textarea id="q'+i+'" data-aq="'+i+'" rows="2">'+esc(ans[i]||'')+'</textarea></label>').join('')+'<label>Mình nhận ra<textarea data-af="insight" rows="2" placeholder="Một điều mình hiểu thêm về chính mình">'+esc(x.insight||'')+'</textarea></label><div class="saved" data-saved></div></div>';
+ h+='<div class="bd"><div class="kick">The Boundary</div><p>'+esc(x.bd||a.bd)+'</p></div><label>Viết lại ranh giới bằng lời của mình (tùy chọn)<input data-af="bd" value="'+esc(x.bd||'')+'" placeholder="'+esc(a.bd)+'"></label>';
+ const i=AREAS.indexOf(a),nx=AREAS[(i+1)%AREAS.length];
+ h+='<div class="btns"><button class="btn alt" data-area="'+nx.k+'" style="flex:1">Tiếp: '+nx.no+' '+esc(nx.en)+' ›</button></div>';
+ return h}
+
+function vNeeds(){
+ const nd=M.needs||{};
+ return '<div class="hero" style="padding:22px 16px"><blockquote>“What if the parts of me I keep trying to fix are the parts of me that need to be heard?”<small>Nếu những phần trong mình mà mình luôn cố gắng sửa chữa lại chính là những phần đang cần được lắng nghe thì sao?</small></blockquote></div>'+
+ '<p class="lede">Một trang nằm giữa hai bảng: thử tìm nhu cầu phía sau những hành vi trong The Shadow. Đây là giả thuyết để tự khám phá, chưa phải kết luận về tâm lý của mình.</p>'+
+ NEEDS.map((n,i)=>{const x=nd[i]||{};return '<div class="need"><div class="r"><div><b>'+esc(n[0])+'</b><div class="nd">🕯️ Nhu cầu có thể bị bỏ quên: '+esc(n[1])+'</div><div class="hl">🌱 Cách đáp ứng lành mạnh hơn: '+esc(n[2])+'</div></div><button class="tg" data-a="needMe" data-i="'+i+'" aria-pressed="'+!!x.me+'">'+(x.me?'✓ Có mình':'Có mình?')+'</button></div>'+(x.me?'<textarea data-need="'+i+'" placeholder="Khi nào mình hay như vậy? Lúc đó mình thực sự cần gì?">'+esc(x.t||'')+'</textarea>':'')+'</div>'}).join('')+
+ '<div class="card"><label style="margin-top:0">Một hành vi khác của riêng mình<input data-mf="needOwn" value="'+esc(M.needOwn||'')+'" placeholder="Hành vi · nhu cầu phía sau · cách đáp ứng lành mạnh hơn"></label><div class="saved" data-saved></div></div>'}
+
+function vLetters(){
+ return '<p class="lede">Hai lá thư ở ngôi thứ nhất, cùng một ngày, cùng một người, nhưng đến từ hai viễn cảnh khác nhau. Đọc thư mẫu, rồi viết bản của chính mình.</p>'+
+ '<div class="letter D"><div class="kick">The Shadow · December 31, 2027</div><h3>The year I repeated.</h3>'+LET_D.map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>'+
+ '<div class="letter L"><div class="kick" style="color:#8fb0d6">The Vision · December 31, 2027</div><h3>The year I began to live.</h3>'+LET_L.map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>'+
+ '<div class="card"><h2>Thư của mình</h2><label>🌑 The Shadow: năm mình lặp lại<textarea data-mf="myD" rows="7" placeholder="Hôm nay là 31/12/2027…">'+esc(M.myD||'')+'</textarea></label><label>☀️ The Vision: năm mình bắt đầu sống<textarea data-mf="myL" rows="7" placeholder="Hôm nay là ngày cuối cùng của năm 2027…">'+esc(M.myL||'')+'</textarea></label><div class="saved" data-saved></div>'+
+ (S.busy==='let'?'<div class="load"><i></i></div>':'<div class="btns"><button class="btn" data-a="draftLet">✨ '+aiName()+' viết nháp từ câu trả lời của mình</button></div>')+
+ (S.err&&S.errAt==='let'?'<p class="err">'+esc(S.err)+'</p>':'')+'<p class="mute" style="margin-top:8px">Bản nháp dựa trên Shadow Work, Hidden Needs và Vision Board của mình. Nháp chỉ hiện ra để mình đọc, mình chép phần nào chạm vào mình vào thư.</p>'+
+ (M.draft?'<details open><summary>Bản nháp gần nhất</summary><div class="adv">'+esc(M.draft)+'</div></details>':'')+'</div>'}
+
+function vBridge(){
+ const sel=S.month!=null?S.month:curMonth(),b=(M.bridge||{})[sel]||{},tr=M.track||{};
+ const sym={v:'☀️',m:'🌗',s:'🌑'};
+ return '<p class="lede">Mỗi tháng, vào ngày cuối cùng, mở lại cả hai bảng và tự hỏi 7 câu. Review & Reflect cuối tháng ở màn Hôm nay cũng đọc phần này.</p>'+
+ '<div class="card"><div class="months">'+MN.map((n,i)=>{const x=(M.bridge||{})[i]||{},d=(x.a||[]).some(v=>String(v||'').trim());return '<button data-mon="'+i+'" aria-pressed="'+(i===sel)+'" class="'+(d?'d':'')+'"><b>'+n+'</b>'+(d?'✓':'')+'</button>'}).join('')+'</div>'+
+ '<h3>Tháng '+(sel+1)+'/'+YEAR+'</h3>'+BQ.map((q,j)=>'<label for="b'+j+'">'+(j+1)+'. '+esc(q)+'<textarea id="b'+j+'" data-bq="'+j+'" rows="2">'+esc((b.a||[])[j]||'')+'</textarea></label>').join('')+'<div class="saved" data-saved></div></div>'+
+ '<div class="card"><h2>Chuyển biến của 9 lĩnh vực qua 12 tháng</h2><p class="mute">Không chấm điểm con người mình, chỉ quan sát những khuôn mẫu đang xuất hiện. Chạm vào ô để đổi: ☀️ gần Vision · 🌗 ở giữa · 🌑 gần Shadow.</p>'+
+ '<div class="trk"><table><thead><tr><th class="a"></th>'+MN.map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody>'+AREAS.map(a=>'<tr><th class="a">'+esc(a.en)+'</th>'+MN.map((n,i)=>{const v=((tr[a.k]||{})[i])||'';return '<td><button class="'+v+'" data-trk="'+a.k+'|'+i+'" aria-label="'+esc(a.en)+' '+n+': '+(v==='v'?'gần Vision':v==='m'?'ở giữa':v==='s'?'gần Shadow':'chưa ghi')+'">'+(sym[v]||'')+'</button></td>'}).join('')+'</tr>').join('')+'</tbody></table></div>'+
+ '<div class="legend"><span>☀️ gần Vision</span><span>🌗 ở giữa</span><span>🌑 gần Shadow</span></div></div>'}
+
+function vFinal(){
+ return '<div class="final"><div class="moon"></div><blockquote>“'+esc(FINAL_EN)+'”</blockquote><p class="vi">'+esc(FINAL_VI)+'</p><p class="p">'+esc(FINAL_P)+'</p></div>'}
+
+/* ================= SỰ KIỆN ================= */
+async function draftLetters(){
+ if(!oaiKey()&&!Life.getKey()){S.err='Chưa có OpenAI key (tab Tiếng Anh ⚙️) hoặc Claude key (⚙️ Cài đặt).';S.errAt='let';S.keep=true;draw();return}
+ S.busy='let';S.err='';S.keep=true;draw();
+ const sw={};AREAS.forEach(a=>{const x=A[a.k],o={};(a.qs||[]).forEach((q,i)=>{const v=(x.ans||{})[i];if(String(v||'').trim())o[q]=v});if(x.insight)o['Mình nhận ra']=x.insight;if(x.when){o['Cuộc đời bắt đầu khi']=a.when.filter((t,i)=>x.when[i]).concat(x.whenOwn?[x.whenOwn]:[])}if(Object.keys(o).length)sw[a.en]=o});
+ const nd=NEEDS.map((n,i)=>{const x=(M.needs||{})[i];return x&&x.me?{hanh_vi:n[0],ghi_chu:x.t||''}:null}).filter(Boolean);
+ const vm=Life.docs('vb27').find(x=>x.id==='main')||{},vis={chu_de:vm.theme,ngay_thu_tu:vm.wed,cau_hoi:vm.q15};
+ const sys='Bạn là người bạn thân hiểu chuyện, cùng cô ấy (nữ, 30 tuổi, Hà Nội) làm dự án "Between Light & Shadow 2027". Viết bằng tiếng Việt, ngôi thứ nhất của chính cô ấy, giọng văn nhẹ, chân thật, giàu hình ảnh đời thường, giống thư mẫu. Chỉ dùng chi tiết có trong dữ liệu; không bịa sự kiện lớn. Lá thư Shadow buồn nhưng dịu dàng, không phán xét, không bi kịch hóa. Lá thư Vision ấm, không hoàn hảo, vẫn có điều chưa đạt. Văn bản thường, không markdown.';
+ const inst='Viết 2 lá thư ngày 31/12/2027, mỗi lá 180–260 từ. Mở mỗi lá bằng dòng tiêu đề: "🌑 THE SHADOW — The year I repeated." và "☀️ THE VISION — The year I began to live.".';
+ try{const r=await aiWrite({system:sys,messages:[{role:'user',content:'Dữ liệu (JSON):\n'+JSON.stringify({shadow_work:sw,nhu_cau_an:nd,vision_board:vis})+'\n\nYêu cầu: '+inst}],max_tokens:2200});
+  M.draft=r.text.replace(/\*\*/g,'').replace(/^#+\s*/gm,'').trim();saveM(true)}
+ catch(e){S.err=e.code==='rate_limited'?aiName()+' đang bận, thử lại sau ít phút nhé.':(e.message||'Có lỗi khi gọi AI.');S.errAt='let'}
+ S.busy=false;S.keep=true;draw()}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;S.tab=b.dataset.tab;S.area=null;draw();scrollTo(0,0)});
+document.addEventListener('click',e=>{
+ const tb=e.target.closest('#main [data-tab]');if(tb){S.tab=tb.dataset.tab;S.area=null;draw();scrollTo(0,0);return}
+ const ar=e.target.closest('[data-area]');if(ar){S.tab='mirror';S.area=ar.dataset.area;draw();scrollTo(0,0);return}
+ const mo=e.target.closest('[data-mon]');if(mo){S.month=+mo.dataset.mon;S.keep=true;draw();return}
+ const tk=e.target.closest('[data-trk]');if(tk){const[k,i]=tk.dataset.trk.split('|');M.track=Object.assign({},M.track);M.track[k]=Object.assign({},M.track[k]);const cur=M.track[k][i]||'',nx={'':'v',v:'m',m:'s',s:''}[cur];M.track[k][i]=nx;saveM(true);S.keep=true;draw();return}
+ const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
+ if(a==='areaBack'){S.area=null;draw();return}
+ if(a==='toVision'){try{parent.postMessage({t:'mw-tab',tab:'vision'},location.origin)}catch(x){}return}
+ if(a==='needMe'){const i=b.dataset.i;M.needs=Object.assign({},M.needs);M.needs[i]=Object.assign({},M.needs[i],{me:!(M.needs[i]||{}).me});saveM(true);S.keep=true;draw();return}
+ if(a==='draftLet'){draftLetters();return}
+ if(a==='when'&&S.area){const x=A[S.area];x.when=Object.assign({},x.when);x.when[b.dataset.i]=!x.when[b.dataset.i];saveA(S.area,true);S.keep=true;draw()}
+});
+document.addEventListener('input',e=>{const el=e.target,d=el.dataset;
+ if(d.aq!=null&&S.area){const x=A[S.area];x.ans=Object.assign({},x.ans);x.ans[d.aq]=el.value;saveA(S.area)}
+ else if(d.af&&S.area){A[S.area][d.af]=el.value;saveA(S.area)}
+ else if(d.mf){M[d.mf]=el.value;saveM()}
+ else if(d.need!=null){M.needs=Object.assign({},M.needs);M.needs[d.need]=Object.assign({},M.needs[d.need],{t:el.value});saveM()}
+ else if(d.bq!=null){const i=S.month!=null?S.month:curMonth();M.bridge=Object.assign({},M.bridge);const m=Object.assign({},M.bridge[i]);m.a=(m.a||[]).slice();m.a[d.bq]=el.value;M.bridge[i]=m;saveM()}});
+let rT=null;Life.onChange(e=>{if(e.colls&&e.colls.includes('sh27')){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return;clearTimeout(rT);rT=setTimeout(()=>{load();S.keep=true;draw()},300)}});
+Life.loaded.then(()=>{load();draw()});
+Life.ready.then(()=>{load();S.keep=true;draw()});
+})();
+</script>
+</body>
+</html>

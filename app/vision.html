@@ -165,7 +165,7 @@ label small{display:block;font-weight:400;color:var(--mute);font-size:13px}
 </head>
 <body>
 <header class="top"><div class="wrap">
- <div class="row"><div class="grow"><small>The Life I Choose · 2027</small><h1 id="hT">Rich in Every Way</h1><em id="hS">Soft life. Strong foundation. A curious mind. A full heart.</em></div></div>
+ <div class="row"><div class="grow"><small>Between Light &amp; Shadow · The Vision 2027</small><h1 id="hT">Rich in Every Way</h1><em id="hS">Soft life. Strong foundation. A curious mind. A full heart.</em></div></div>
  <nav class="nav" id="nav" role="tablist"></nav>
 </div></header>
 <main id="main"><div class="wrap"><p class="lede">Đang mở…</p></div></main>
@@ -304,7 +304,7 @@ function vHome(){
   '<p class="mute" style="margin-top:8px">Master Board 16:9 dùng tới 4 ảnh mỗi ô (khoảng 30–40 ảnh), hình nền máy tính và điện thoại dùng ảnh đẹp nhất của mỗi ô.</p></div>';
  h+='<div class="card"><h2>Tiến độ dựng năm '+YEAR+'</h2><div class="prog"><div><b>'+wed+'/13</b>Ngày thứ Tư lý tưởng</div><div><b>'+q15+'/15</b>câu hỏi trước khi làm bảng</div><div><b>'+totPh+'</b>ảnh trên bảng</div><div><b>'+totG+'</b>mục tiêu</div><div><b>'+QUARTERS[qn][0]+'</b>'+QUARTERS[qn][1]+'</div><div><b>'+Object.values(M.months||{}).filter(x=>x&&x.firstDone).length+'/12</b>điều lần đầu</div></div>'+
   '<p class="mute" style="margin-top:10px">Thứ tự gợi ý: trả lời 15 câu hỏi → viết Ngày thứ Tư lý tưởng → đi qua 9 lĩnh vực và chọn ảnh → điền 3 tầng → chốt kế hoạch từng quý. Đừng biến nó thành bảng KPI thứ hai ngoài công việc.</p>'+
-  '<div class="btns"><button class="btn bu" data-tab="q15">💭 Bắt đầu với 15 câu hỏi</button></div></div>';
+  '<div class="btns"><button class="btn bu" data-tab="q15">💭 Bắt đầu với 15 câu hỏi</button><button class="btn alt" data-a="toShadow">🌑 Mở The Shadow</button></div></div>';
  h+='<div class="card"><h2>✨ '+aiName()+' bóc tách cùng mình</h2><p class="mute">Trả lời 15 câu hỏi và viết ngày thứ Tư lý tưởng (dài, lan man, mâu thuẫn cũng được). '+aiName()+' sẽ tìm ra những mong muốn sâu nhất, trải nghiệm mình thực sự muốn có, và gợi ý ảnh, mục tiêu cho từng lĩnh vực và từng quý.</p>'+
   (M.ana?'<div class="adv">'+esc(M.ana.text)+'</div><p class="mute" style="margin-top:8px">'+(M.ana.by||'Claude')+' viết lúc '+new Date(M.ana.at).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'})+'</p>':'')+
   (S.busy==='ana'?'<div class="load"><i></i></div>':'<div class="btns"><button class="btn" data-a="ana"'+(q15+wed<4?' disabled':'')+'>'+(M.ana?'Bóc tách lại':'Bóc tách mong muốn')+'</button></div>'+(q15+wed<4?'<p class="mute" style="margin-top:6px">Trả lời ít nhất 4 câu để bắt đầu.</p>':''))+
@@ -446,6 +446,7 @@ document.addEventListener('click',async e=>{
  const z=e.target.closest('[data-zoom]');if(z){$('sheet').hidden=false;$('sheetB').innerHTML='<div class="btns" style="margin:0;justify-content:flex-end"><button class="btn alt" data-a="shClose">Đóng</button></div><img src="'+esc(z.src)+'" alt="">';return}
  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
  if(a==='shClose'){$('sheet').hidden=true;return}
+ if(a==='toShadow'){try{parent.postMessage({t:'mw-tab',tab:'shadow'},location.origin)}catch(x){}return}
  if(a==='theme'){M.theme=b.dataset.v;const t=THEMES.find(x=>x[0]===b.dataset.v);saveM(true);S.keep=true;draw();toast('Chủ đề '+YEAR+': '+b.dataset.v);return}
  if(a==='exp'){toast('Đang dựng hình…');exportBoard(b.dataset.v);return}
  if(a==='mePhoto'){const fs=await pickFiles(false);if(!fs.length)return;toast('Đang tải ảnh…');try{M.me=await storePhoto(fs[0]);saveM(true);S.keep=true;draw();toast('Đã đặt ảnh của mình vào giữa bảng ✨')}catch(x){toast(x.message)}return}

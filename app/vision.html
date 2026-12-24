@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Life I Choose — 2027</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="core/config.js"></script>
+<script src="core/life.js?v=2"></script>
+<script src="core/embed.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--iv:#F5F1E8;--ch:#D8C6A9;--es:#49372D;--bu:#702F3C;--ol:#777B61;--db:#A5B4C2;--ink:#2b211b;--mute:#7a6a5e;--line:#e4dccd;--card:#fffdf8}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--iv);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;padding-bottom:50px;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:inherit}
+input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--bu);outline-offset:2px}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;font-weight:600;text-wrap:balance}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.top{background:var(--es);color:var(--iv);padding:14px 0 0;border-radius:0}
+.top small{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ch);font-weight:600}
+.top h1{font-size:28px;line-height:1.1;margin-top:4px}
+.top em{display:block;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:15px;color:#e8dcc6;margin-top:4px}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1}
+.x{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:18px;flex:none;color:var(--iv)}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-top:14px;padding-bottom:0}
+.nav::-webkit-scrollbar{display:none}
+.nav button{flex:none;padding:10px 14px 12px;font-weight:600;font-size:14px;color:#d9cbb3;border-bottom:3px solid transparent;white-space:nowrap}
+.nav button[aria-pressed=true]{color:#fff;border-color:var(--ch)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.card h2{font-size:20px;line-height:1.25;margin-bottom:6px}
+.card h3{font-size:17px;margin:16px 0 6px}
+.lede{font-size:15px;color:var(--mute);margin-top:14px}
+.mute{color:var(--mute);font-size:14px}
+.kick{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--bu)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 16px;border-radius:13px;background:var(--es);color:var(--iv);font-weight:600;font-size:15px;text-align:center}
+.btn.alt{background:#ece4d6;color:var(--es)}
+.btn.bu{background:var(--bu)}
+.btn:disabled{opacity:.45}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+textarea,input[type=text],input:not([type]),select{width:100%;margin-top:6px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:16px;line-height:1.5}
+textarea{min-height:76px;resize:vertical}
+label{display:block;font-size:14.5px;font-weight:600;margin-top:14px;line-height:1.4}
+label small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.saved{font-size:12px;color:var(--ol);height:16px;margin-top:4px}
+/* tổng quan */
+.hero{background:linear-gradient(160deg,#fffaf0,#efe4d2);border:1px solid var(--line);border-radius:22px;padding:22px 18px;margin-top:14px;text-align:center}
+.hero .t{font-family:Fraunces,Georgia,serif;font-size:30px;line-height:1.1;letter-spacing:.02em;color:var(--es)}
+.hero .s{font-family:Fraunces,Georgia,serif;font-style:italic;color:var(--bu);margin-top:8px;font-size:15.5px}
+.hero blockquote{margin:16px auto 0;max-width:520px;font-family:Fraunces,Georgia,serif;font-size:16px;line-height:1.5;color:var(--es)}
+.hero blockquote small{display:block;font-family:Inter,sans-serif;font-size:13px;color:var(--mute);margin-top:6px;font-style:normal}
+.adj{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.adj span{padding:5px 12px;border-radius:999px;background:var(--es);color:var(--iv);font-size:13px;font-weight:600;letter-spacing:.04em}
+.themes{display:grid;gap:8px;margin-top:8px}
+.themes button{border:1.5px solid var(--line);border-radius:14px;padding:11px 13px;background:#fff;min-height:52px}
+.themes button b{display:block;font-family:Fraunces,Georgia,serif;font-size:16px}
+.themes button span{font-size:13px;color:var(--mute)}
+.themes button[aria-pressed=true]{border-color:var(--bu);background:#fbf3f1}
+.grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;aspect-ratio:1/1}
+.cell{position:relative;border-radius:12px;overflow:hidden;background:#e9dfcf;display:flex;align-items:flex-end;padding:7px;color:#fff;text-align:left}
+.cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cell span{position:relative;font-size:11px;font-weight:700;line-height:1.2;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.cell.em{color:var(--es)}.cell.em span{text-shadow:none}
+.cell.ctr{background:var(--es);color:var(--iv);align-items:center;justify-content:center;text-align:center;flex-direction:column}
+.cell.ctr span{font-family:Fraunces,Georgia,serif;font-size:13px;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.cell.ctr small{position:relative;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ch);text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.pal{display:flex;gap:6px;margin-top:10px}
+.pal div{flex:1;border-radius:10px;height:44px;display:flex;align-items:flex-end;padding:4px 6px;font-size:10px;font-weight:600}
+.prog{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.prog div{background:#f6efe3;border-radius:12px;padding:10px;font-size:12.5px;color:var(--mute);line-height:1.3}
+.prog b{display:block;font-family:Fraunces,Georgia,serif;font-size:22px;color:var(--es)}
+/* lĩnh vực */
+.areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:14px}
+.area{border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line);text-align:left;width:100%;display:block}
+.area .im{display:block;aspect-ratio:16/10;background:var(--c,#d8c6a9);position:relative}
+.area .im img{width:100%;height:100%;object-fit:cover;display:block}
+.area .im i{position:absolute;left:10px;top:8px;font-style:normal;font-size:24px}
+.area .bd{display:block;padding:10px 12px 12px}
+.area b{display:block;font-family:Fraunces,Georgia,serif;font-size:16px;line-height:1.25}
+.area small{display:block;color:var(--mute);font-size:12.5px;line-height:1.35;margin-top:2px}
+.area .pg{display:block;height:4px;border-radius:2px;background:#eee4d4;margin-top:8px;overflow:hidden}
+.area .pg u{display:block;height:100%;background:var(--ol);text-decoration:none}
+.ahead{border-radius:20px;padding:18px;margin-top:14px;color:#fff;position:relative;overflow:hidden;background:var(--c)}
+.ahead .kick{color:rgba(255,255,255,.85)}
+.ahead h2{font-size:24px;line-height:1.15;margin-top:4px}
+.ahead em{display:block;font-family:Fraunces,Georgia,serif;font-size:17px;margin-top:6px}
+.back{min-height:44px;font-weight:600;color:var(--bu);margin-top:10px}
+.ideas{list-style:none;padding:0;margin:6px 0 0}
+.ideas li{display:grid;grid-template-columns:30px 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--line);align-items:center;font-size:15px}
+.ideas li:first-child{border-top:0}
+.ideas button.ck{width:28px;height:28px;border-radius:8px;border:2px solid var(--es);display:grid;place-items:center;font-size:14px}
+.ideas button.ck[aria-pressed=true]{background:var(--es);color:var(--iv)}
+.kw{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.kw a{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:0 12px;border-radius:999px;background:#f3ebde;color:var(--es);font-size:13.5px;font-weight:600;text-decoration:none}
+.phs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.phs div{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#efe6d7}
+.phs img{width:100%;height:100%;object-fit:cover;display:block}
+.phs button.rm{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;text-align:center;font-size:13px}
+.phs label{margin:0;display:grid;place-items:center;aspect-ratio:1;border-radius:12px;border:2px dashed var(--ch);color:var(--mute);font-size:13px;text-align:center;cursor:pointer}
+.phs label input{position:absolute;width:1px;height:1px;opacity:0}
+.gl{list-style:none;padding:0;margin:6px 0 0}
+.gl li{display:grid;grid-template-columns:30px 1fr 36px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.gl li:first-child{border-top:0}
+.gl li.dn span{text-decoration:line-through;color:var(--mute)}
+.gl .rm{width:36px;height:36px;border-radius:10px;color:var(--mute);text-align:center}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sugg button{min-height:36px;padding:4px 11px;border-radius:10px;border:1.5px dashed var(--ch);font-size:13.5px;text-align:left;line-height:1.3}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.tri>div{background:#f8f2e8;border-radius:12px;padding:8px}
+.tri b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--bu)}
+.tri textarea{min-height:64px;font-size:14.5px;padding:8px;margin-top:4px}
+@media(max-width:520px){.tri{grid-template-columns:1fr}}
+/* 3 tầng */
+.tbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+.tbl th,.tbl td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:top;text-align:left}
+.tbl thead th{border:0;font-size:12px;color:var(--bu);letter-spacing:.06em;text-transform:uppercase}
+.tbl td:first-child{font-weight:600;white-space:nowrap}
+.tbl td.e{color:var(--mute);font-style:italic}
+.ratio{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:10px}
+.ratio i{display:block}
+/* kế hoạch */
+.qs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.qs>div{border-radius:16px;padding:12px;background:#f6efe3;border:2px solid transparent}
+.qs>div.now{border-color:var(--bu);background:#fbf3f1}
+.qs b{font-family:Fraunces,Georgia,serif;font-size:18px;display:block}
+.qs small{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.qs p{font-size:13.5px;margin-top:4px;line-height:1.4}
+.qs textarea{min-height:60px;font-size:14px;padding:8px}
+.months{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.months button{border-radius:12px;background:#fff;border:1.5px solid var(--line);padding:8px 4px;text-align:center;font-size:12px;min-height:60px;line-height:1.3}
+.months button b{display:block;font-size:15px;font-family:Fraunces,Georgia,serif}
+.months button.d{background:#eef0e6;border-color:var(--ol)}
+.months button[aria-pressed=true]{border-color:var(--bu);border-width:2px}
+.ft{display:grid;grid-template-columns:46px 1fr 36px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.ft:first-of-type{border-top:0}
+.ft b{font-family:Fraunces,Georgia,serif;font-size:14px;color:var(--bu)}
+.ft input{margin:0;padding:8px 10px;min-height:40px;font-size:15px}
+.ft button{width:36px;height:36px;border-radius:10px;border:2px solid var(--ol);text-align:center;color:var(--ol);font-weight:700}
+.ft button[aria-pressed=true]{background:var(--ol);color:#fff}
+.qn{display:flex;gap:10px;align-items:flex-start;margin-top:16px}
+.qn>b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--es);color:var(--iv);display:grid;place-items:center;font-size:13px;margin-top:2px}
+.qn label{margin:0;flex:1}
+.qn textarea{min-height:70px}
+.qn.big>b{background:var(--bu)}
+.sec{font-family:Fraunces,Georgia,serif;font-size:18px;margin-top:22px;color:var(--bu)}
+.adv{white-space:pre-wrap;font-size:15px;line-height:1.6;margin-top:8px}
+.load{height:6px;border-radius:3px;background:#eadfcd;overflow:hidden;margin-top:12px}
+.load i{display:block;width:35%;height:100%;border-radius:3px;background:var(--bu);animation:ld 1.4s ease-in-out infinite alternate}
+@keyframes ld{from{transform:translateX(-20%)}to{transform:translateX(210%)}}
+.err{color:var(--bu);font-size:14px;margin-top:8px}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;z-index:80;display:flex;justify-content:center;pointer-events:none}
+#toast div{background:var(--es);color:var(--iv);border-radius:14px;padding:11px 15px;font-size:14.5px;max-width:520px}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(40,28,20,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--iv);width:100%;max-width:680px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom,0px))}
+.sheet img{display:block;width:100%;border-radius:14px;margin-top:10px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <div class="row"><div class="grow"><small>The Life I Choose · 2027</small><h1 id="hT">Rich in Every Way</h1><em id="hS">Soft life. Strong foundation. A curious mind. A full heart.</em></div></div>
+ <nav class="nav" id="nav" role="tablist"></nav>
+</div></header>
+<main id="main"><div class="wrap"><p class="lede">Đang mở…</p></div></main>
+<div class="sheet" id="sheet" hidden><div role="dialog" aria-modal="true" id="sheetB"></div></div>
+<div id="toast" hidden role="status"></div>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stamp=()=>new Date().toISOString();
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+let tt;function toast(m){const b=$('toast');b.innerHTML='<div>'+esc(m)+'</div>';b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,3000)}
+function parseJ(t){t=String(t||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)return null;try{return JSON.parse(t.slice(a,b+1))}catch(e){return null}}
+
+/* ================= NỘI DUNG ================= */
+const YEAR='2027';
+const THEMES=[
+ ['The Year I Become Her','Năm mình trở thành người phụ nữ mình luôn ngưỡng mộ'],
+ ['Soft Life, Strong Foundation','Cuộc sống nhẹ nhàng với nền tảng vững chắc'],
+ ['Rich in Every Way','Giàu có về tiền bạc, tri thức, tình yêu và trải nghiệm'],
+ ["A Life I Don't Need to Escape From",'Xây dựng cuộc sống mà mình không cần liên tục trốn khỏi'],
+ ['The Art of Becoming','Tận hưởng quá trình trưởng thành'],
+ ['Expansion Without Exhaustion','Phát triển mà không phải đánh đổi bằng sự kiệt sức'],
+ ['Finally, My Own Life','Cuối cùng cũng được sống cuộc đời của chính mình']];
+const QUOTE="I want to be wealthy enough to have choices, healthy enough to enjoy them, and present enough to know that I'm happy.";
+const QUOTE_VI='Mình muốn đủ giàu để có quyền lựa chọn, đủ khỏe để tận hưởng những lựa chọn ấy, và đủ hiện diện để nhận ra rằng mình đang hạnh phúc.';
+const PAL=[['Ivory','#F5F1E8'],['Champagne','#D8C6A9'],['Espresso','#49372D'],['Burgundy','#702F3C'],['Olive','#777B61'],['Dusty Blue','#A5B4C2']];
+const WED=['Mình thức dậy lúc mấy giờ?','Căn phòng của mình trông như thế nào?','Điều đầu tiên mình nghĩ đến khi mở mắt là gì?','Mình có háo hức với ngày hôm nay không?','Cơ thể mình lúc ấy cảm thấy thế nào?','Mình mặc gì?','Mình ăn sáng ở đâu, cùng ai?','Mình làm công việc gì và làm bao nhiêu tiếng?','Mình có quyền quyết định thời gian của mình đến đâu?','Mình có còn thường xuyên kiểm tra số dư tài khoản trong lo lắng không?','Buổi chiều mình làm gì?','Buổi tối mình đang học gì, chơi gì, gặp ai?','Trước khi đi ngủ, mình cảm thấy thế nào về cuộc đời mình?'];
+const AREAS=[
+ {k:'wealth',no:'①',ic:'💰',en:'Wealth & Financial Freedom',vi:'Sự giàu có và tự do tài chính',motto:'I can afford my life and my future.',c:'#9c8463',
+  intro:'Cứ giữ mong muốn được tiêu tiền thoải mái, được sống đẹp, được trải nghiệm dịch vụ tốt và không phải tằn tiện. Năm nay đưa thêm cả hình ảnh của sự an tâm tài chính lên bảng.',
+  ideas:['Quiet luxury lifestyle','Một căn nhà đẹp thuộc về mình','Tài khoản tiết kiệm và đầu tư tăng trưởng','Business class, khách sạn đẹp, những chuyến đi','Người phụ nữ thư thái ngồi uống cà phê giữa tuần','Những món đồ chất lượng mà mình yêu thích'],
+  qs:['Thu nhập bao nhiêu một tháng khiến mình cảm thấy dư dả?','Mình muốn sở hữu bao nhiêu tài sản ròng cuối năm?','Bao nhiêu tiền trong tài khoản khiến mình thực sự ngủ ngon?','Mình muốn có thêm những nguồn thu nào?','Mình muốn được phép tiêu bao nhiêu mỗi tháng mà không cảm thấy tội lỗi?'],
+  kw:['quiet luxury woman lifestyle','financial freedom aesthetic','wealthy woman lifestyle','financial independence vision board'],
+  tri:['Có tài sản tích lũy','Người quản lý tiền chủ động','Review tài chính mỗi tuần']},
+ {k:'career',no:'②',ic:'💼',en:'Career & Business',vi:'Sự nghiệp và quyền tự chủ',motto:'I am well paid for the value I create.',c:'#49372D',
+  intro:'Điều mình khao khát nhất lúc này: quyền kiểm soát thời gian và được trả công xứng đáng với năng lực.',
+  ideas:['Nữ founder làm việc trong studio riêng','Văn phòng sáng, đẹp, nhiều ánh sáng tự nhiên','Laptop tại một quán cà phê ở nước ngoài','Đội ngũ có khả năng tự vận hành','Lịch làm việc 4 ngày/tuần','Dashboard doanh thu','Những sản phẩm do chính mình phát triển'],
+  sugLbl:'Mục tiêu có thể cân nhắc',sug:['Xây dựng nguồn thu độc lập ngoài lương','Phát triển hệ thống AI hỗ trợ R&D và vận hành','Nâng cao năng lực quản lý và phân quyền','Tiến gần hơn tới tuần làm việc 4 ngày','Có khả năng lựa chọn công việc mình muốn làm'],
+  kw:['female creative director aesthetic','female entrepreneur lifestyle','work from anywhere aesthetic','creative studio office'],
+  tri:['Tự do thời gian','Người biết xây dựng hệ thống','Phân quyền và tự động hóa']},
+ {k:'health',no:'③',ic:'🧘‍♀️',en:'Health & Body',vi:'Một cơ thể có năng lực',motto:'Strong, flexible, energetic and alive.',c:'#777B61',
+  intro:'Mở rộng định nghĩa về một cơ thể đẹp: ngoài vóc dáng, cơ thể ấy làm được những gì. Một cơ thể đủ khỏe để tận hưởng tất cả những thứ mình đang kiếm tiền để trải nghiệm.',
+  ideas:['Pilates reformer','Yoga và mobility','Cơ thể săn chắc, khỏe khoắn','Pickleball, tennis, bơi lội','Hiking giữa thiên nhiên','Bữa ăn đẹp mắt, đủ dinh dưỡng','Một giấc ngủ ngon','Người phụ nữ tràn đầy năng lượng sau giờ làm'],
+  kw:['athletic feminine body','pilates lifestyle','healthy active woman aesthetic','mobility training','healthy morning routine'],
+  tri:['Cơ thể săn chắc','Người yêu vận động','Duy trì lịch vận động phù hợp'],link:'suckhoe'},
+ {k:'beauty',no:'④',ic:'💄',en:'Beauty & Personal Style',vi:'Hình ảnh người phụ nữ mình muốn trở thành',motto:'Polished, effortless and comfortable in my own skin.',c:'#b08b80',
+  intro:'Phần được thỏa sức mơ mộng. Thử chọn 3 tính từ đại diện cho hình ảnh của mình năm 2027, gợi ý: Elegant · Intelligent · Effortless.',
+  ideas:['Làn da khỏe, căng, ít mụn','Mái tóc đẹp và được chăm sóc kỹ','Tủ quần áo có phong cách riêng','Trang sức tinh tế','Mùi hương đặc trưng','Makeup tự nhiên','Phong thái điềm tĩnh, tự tin','Những bộ đồ thể thao đẹp','Dáng đi và tư thế đẹp'],
+  kw:['understated elegance','quiet luxury capsule wardrobe','effortless chic woman','polished woman aesthetic'],
+  tri:['','',''],adj:true},
+ {k:'mind',no:'⑤',ic:'📚',en:'Intellectual Life',vi:'Đời sống trí tuệ',motto:'Stay endlessly curious.',c:'#5f6f80',
+  intro:'Chỉ cần nghĩ tới những thứ thú vị sắp được học là đã muốn dậy sớm hơn. Cảm giác ấy rất đáng để nuôi dưỡng, cùng My University và tiếng Anh.',
+  ideas:['Thư viện đại học','Bàn học cạnh cửa sổ buổi sáng','Sách có những dòng ghi chú viết tay','Bài giảng neuroscience','Philosophy, Behavioral Economics, Investing','Người phụ nữ nói tiếng Anh tự nhiên, tự tin','Viết journal ở quán cà phê','Bảo tàng, triển lãm, seminar'],
+  sugLbl:'Những cột mốc có thể đưa vào',sug:['Hoàn thành năm thứ nhất My University','Giao tiếp tiếng Anh tự nhiên và tự tin hơn','Đọc sâu những cuốn sách mình thực sự tò mò','Viết lại những suy nghĩ và quan điểm cá nhân','Xây dựng một kho tri thức của riêng mình'],
+  kw:['academia lifestyle','lifelong learning aesthetic','intellectual woman','morning study routine','personal curriculum'],
+  tri:['Hiểu biết sâu rộng · giao tiếp tiếng Anh tự nhiên','Người luôn tò mò · dùng tiếng Anh hằng ngày','Theo giáo trình My University · học tiếng Anh 30–40 phút/ngày'],link:'tienganh'},
+ {k:'love',no:'⑥',ic:'💞',en:'Love & Relationships',vi:'Tình yêu và sự kết nối',motto:'I am loved, supported and understood.',c:'#702F3C',
+  intro:'Điều mình thực sự mong là có một người để dựa vào. Đưa điều đó lên bảng, kể cả khi chưa biết người ấy là ai. Chọn ảnh theo cảm giác mối quan hệ mang lại.',
+  ideas:['Hai người cùng nấu ăn','Một cái ôm sau ngày dài','Đi siêu thị cùng nhau','Cùng đọc sách trên sofa','Những chuyến đi đường dài','Người đàn ông quan tâm tới điều nhỏ nhặt','Bữa tối vui vẻ với bạn bè','Thời gian chất lượng bên gia đình'],
+  sugLbl:'Cảm giác mình muốn có',sug:['Được yêu thương','Được chăm sóc','Được lắng nghe','Được phép yếu đuối','Được là chính mình','An toàn và tương hỗ'],
+  kw:['healthy relationship candid moments','domestic intimacy','soft love everyday moments','friends dinner party aesthetic'],
+  tri:['Mối quan hệ hạnh phúc','Người sẵn sàng kết nối','Chủ động tạo cơ hội gặp gỡ']},
+ {k:'travel',no:'⑦',ic:'✈️',en:'Travel & Experiences',vi:'Trải nghiệm sống',motto:'Collect beautiful memories.',c:'#6f8ea6',
+  intro:'Để 2027 có thật nhiều ký ức riêng biệt, thay vì trôi qua trong chuỗi ngày làm việc giống nhau. Kèm danh sách 2027 First Time List: mỗi tháng thử ít nhất một điều mới (ở tab Kế hoạch năm).',
+  ideas:['Những quốc gia mình muốn đặt chân đến','Concert của nghệ sĩ yêu thích','Một chuyến solo trip','Một kỳ nghỉ dưỡng thực sự','Một thành phố muốn thử sống một tháng','Skiing, diving, hiking hoặc một môn mới','Fine dining','Những chuyến đi ngẫu hứng cuối tuần','Những trải nghiệm lần đầu tiên trong đời'],
+  kw:['solo female travel aesthetic','slow travel europe','luxury resort aesthetic','travel vision board'],
+  tri:['','','']},
+ {k:'home',no:'⑧',ic:'🏡',en:'Home & Everyday Lifestyle',vi:'Cuộc sống thường nhật',motto:'Romanticize the ordinary.',c:'#a3906f',
+  intro:'Không còn cảm giác đang "thuê một cuộc sống hạnh phúc". Hình dung những điều khiến mình thích cuộc sống của mình ngay cả trong một ngày không tiêu thêm đồng nào.',
+  ideas:['Nhà cửa sạch sẽ, thơm tho','Ga giường mềm mại','Ánh nắng chiếu vào phòng','Góc đọc sách riêng','Một bình hoa trên bàn','Một playlist yêu thích','Tự làm matcha ở nhà','Đi bộ trong công viên','Buổi sáng không vội vã','Một buổi tối không cầm điện thoại','Có thời gian làm những việc mình thích'],
+  kw:['slow living apartment','cozy sunday morning','intentional living aesthetic','beautiful ordinary life','warm minimalist home'],
+  tri:['','','']},
+ {k:'peace',no:'⑨',ic:'🕊️',en:'Inner Peace & Emotional Wellbeing',vi:'Sự bình yên bên trong',motto:'I feel safe in the life I am building.',c:'#8a9aa8',
+  intro:'Phần khó tìm ảnh nhất nhưng là một trong những phần quan trọng nhất.',
+  ideas:['Nằm dưới một tán cây','Ngồi bên biển','Đọc sách trong căn phòng yên tĩnh','Người phụ nữ cười rất tự nhiên','Buổi chiều không có lịch trình','Một cuốn nhật ký','Chiếc điện thoại được đặt sang bên','Một ngày nghỉ mà không thấy có lỗi'],
+  sugLbl:'Điều mình mong có được trong năm',sug:['Nghỉ ngơi mà không tự trách mình','Không liên tục cảm thấy mình bị tụt lại','Không cần lúc nào cũng phải chứng minh giá trị bản thân','Tận hưởng cả quá trình','Hài lòng với mình ngay cả khi chưa đạt hết mục tiêu','Thực sự mong chờ ngày mai'],
+  kw:['peaceful woman aesthetic','calm mind aesthetic','slow afternoon','journaling aesthetic'],
+  tri:['Bình yên','Người biết chăm sóc bản thân','Dành thời gian nghỉ thực sự']}
+];
+const LAYOUT=['wealth','career','mind','health','CENTER','beauty','love','home|peace','travel'];
+const QUARTERS=[['Q1','Foundation','Phục hồi năng lượng, thiết lập tài chính, xây thói quen học và vận động'],['Q2','Expansion','Phát triển nguồn thu, nâng cao năng lực, mở rộng các mối quan hệ'],['Q3','Exploration','Du lịch, trải nghiệm mới, thử thách bản thân'],['Q4','Abundance','Tích lũy thành quả, tận hưởng, nhìn lại và điều chỉnh']];
+const MQ=['Tháng này mình đã sống giống người phụ nữ trong vision board ở điểm nào?','Điều gì đã bắt đầu trở thành hiện thực?','Mình đang dành quá nhiều năng lượng cho điều gì?','Điều gì mình từng muốn nhưng hiện tại không còn muốn nữa?','Tháng tới mình có thể làm một việc gì để tiến gần hơn tới cuộc sống ấy?'];
+const Q15=[['Về những mong muốn',['Nếu tiền không phải vấn đề, mình sẽ sống một ngày như thế nào?','Năm 2027 mình muốn kiếm được chính xác bao nhiêu tiền?','Ba thứ vật chất mình thực sự muốn sở hữu là gì?','Ba trải nghiệm mình nhất định muốn có là gì?','Mình muốn được sống ở đâu, trong một không gian như thế nào?']],
+ ['Về con người mình muốn trở thành',['Khi bước vào một căn phòng, mình muốn người khác cảm nhận điều gì về mình?','Mình đang ngưỡng mộ hoặc có chút ghen tị với người phụ nữ nào? Cụ thể là điều gì ở họ?','Mình muốn cơ thể mình trông như thế nào và làm được những gì?','Mình muốn trở nên giỏi đến mức nào trong lĩnh vực nào?','Mình muốn được yêu theo cách nào?']],
+ ['Về thế giới bên trong',['Có cảm giác nào của năm 2026 mà mình không muốn mang sang năm 2027 nữa?','Mình muốn cảm thấy thế nào vào mỗi sáng thứ Hai?','Nếu không ai biết về những thành tựu của mình, mình vẫn muốn đạt được những điều gì?','Mình muốn có thêm điều gì và bớt đi điều gì trong cuộc sống?','Ngày 31/12/2027, điều gì sẽ khiến mình nghĩ rằng “Ôi, đây thực sự là một năm đáng sống”?']]];
+const MN=['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12'];
+const areaOf=k=>AREAS.find(a=>a.k===k);
+
+/* ================= DỮ LIỆU ================= */
+const S={tab:'home',area:null,month:null,busy:false,err:''};
+let M={},A={};
+function load(){M=(Life.docs('vb27').find(x=>x.id==='main'))||{};A={};AREAS.forEach(a=>{A[a.k]=Life.docs('vb27').find(x=>x.id==='a_'+a.k)||{}})}
+const saveT={};
+function saveDoc(id,obj,quiet){clearTimeout(saveT[id]);saveT[id]=setTimeout(async()=>{const o=Object.assign({},obj);delete o.id;o.updated=stamp();await Life.db.doc('vb27/'+id).set(o);if(!quiet){const s=document.querySelector('[data-saved]');if(s){s.textContent='Đã lưu ✓';setTimeout(()=>s.textContent='',1500)}}},500)}
+const saveM=q=>saveDoc('main',M,q);
+const saveA=(k,q)=>saveDoc('a_'+k,A[k],q);
+const theme=()=>M.theme||'Rich in Every Way';
+const themeSub=()=>M.sub!=null?M.sub:'Soft life. Strong foundation. A curious mind. A full heart.';
+const adjs=()=>M.adj&&M.adj.length?M.adj:['Elegant','Intelligent','Effortless'];
+const tri=(a,i)=>{const t=(A[a.k].tri||[]);return t[i]!=null?t[i]:a.tri[i]};
+const photoSrc=p=>!p?'':p.startsWith('data:')?p:Life.photoSrc(p);
+Life.onPhotos(()=>{if(!$('sheet').hidden)return;draw()});
+function areaProg(a){const x=A[a.k];let n=0,t=0;
+ t+=a.ideas.length?1:0;n+=Object.values(x.ck||{}).some(Boolean)?1:0;
+ if(a.qs){t+=a.qs.length;n+=a.qs.filter((q,i)=>(x.ans||{})[i]).length}
+ t+=1;n+=(x.photos||[]).length?1:0;t+=1;n+=(x.goals||[]).length?1:0;t+=1;n+=(x.why||'').trim()?1:0;
+ return t?n/t:0}
+const answered=obj=>Object.values(obj||{}).filter(v=>String(v||'').trim()).length;
+
+/* ================= KHUNG ================= */
+const TABS=[['home','🌟 Tổng quan'],['wed','☀️ Thứ Tư 10/2027'],['areas','🧭 9 lĩnh vực'],['tiers','🪜 3 tầng'],['plan','🗓️ Kế hoạch năm'],['q15','💭 15 câu hỏi']];
+function draw(){
+ $('hT').textContent=theme();$('hS').textContent=themeSub();
+ $('nav').innerHTML=TABS.map(([k,l])=>'<button data-tab="'+k+'" aria-pressed="'+(S.tab===k)+'">'+l+'</button>').join('');
+ const y=scrollY;$('main').innerHTML='<div class="wrap">'+({home:vHome,wed:vWed,areas:vAreas,tiers:vTiers,plan:vPlan,q15:vQ15}[S.tab])()+'</div>';
+ if(S.keep)scrollTo(0,y);S.keep=false}
+function cellHtml(k){
+ if(k==='CENTER'){const me=photoSrc(M.me);return '<button class="cell ctr" data-a="mePhoto" aria-label="Ảnh của mình ở giữa bảng">'+(me?'<img src="'+esc(me)+'" alt="">':'')+'<small>My '+YEAR+'</small><span>'+esc(theme())+'</span></button>'}
+ const ks=k.split('|'),a=areaOf(ks[0]);let p=null,lbl=a.en.split(' &')[0];
+ for(const x of ks){const ph=(A[x].photos||[])[0];if(ph){p=ph;break}}
+ if(ks.length>1)lbl='Home & Inner Peace';
+ return '<button class="cell'+(p?'':' em')+'" data-area="'+ks[0]+'" style="'+(p?'':'background:'+a.c+'33')+'">'+(p?'<img src="'+esc(photoSrc(p))+'" alt="">':'')+'<span>'+esc(a.ic+' '+lbl)+'</span></button>'}
+
+function vHome(){
+ const totPh=AREAS.reduce((s,a)=>s+(A[a.k].photos||[]).length,0),totG=AREAS.reduce((s,a)=>s+(A[a.k].goals||[]).length,0),q15=answered(M.q15),wed=answered(M.wed);
+ const mo=new Date().getMonth(),qn=Math.floor(mo/3);
+ let h='<div class="hero"><div class="kick">My '+YEAR+'</div><div class="t">'+esc(theme().toUpperCase())+'</div><div class="s">'+esc(themeSub())+'</div>'+
+  '<div class="adj">'+adjs().map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>'+
+  '<blockquote>“'+esc(M.quote||QUOTE)+'”'+(M.quote?'':'<small>'+esc(QUOTE_VI)+'</small>')+'</blockquote></div>';
+ h+='<div class="card"><h2>Bảng của mình</h2><p class="mute">Ở giữa là một bức ảnh thật của mình mà mình thích nhất, một khoảnh khắc thấy mình xinh đẹp, tự tin, sống động. Xung quanh là cuộc đời mình đang xây cho người phụ nữ trong bức ảnh đó. Chạm vào từng ô để thêm ảnh.</p>'+
+  '<div class="grid9">'+LAYOUT.map(cellHtml).join('')+'</div>'+
+  '<div class="btns"><button class="btn" data-a="exp" data-v="phone">📱 Hình nền điện thoại</button><button class="btn alt" data-a="exp" data-v="desk">🖥️ Hình nền máy tính</button><button class="btn alt" data-a="exp" data-v="master">🖼️ Master Board</button></div>'+
+  '<p class="mute" style="margin-top:8px">Master Board 16:9 dùng tới 4 ảnh mỗi ô (khoảng 30–40 ảnh), hình nền máy tính và điện thoại dùng ảnh đẹp nhất của mỗi ô.</p></div>';
+ h+='<div class="card"><h2>Tiến độ dựng năm '+YEAR+'</h2><div class="prog"><div><b>'+wed+'/13</b>Ngày thứ Tư lý tưởng</div><div><b>'+q15+'/15</b>câu hỏi trước khi làm bảng</div><div><b>'+totPh+'</b>ảnh trên bảng</div><div><b>'+totG+'</b>mục tiêu</div><div><b>'+QUARTERS[qn][0]+'</b>'+QUARTERS[qn][1]+'</div><div><b>'+Object.values(M.months||{}).filter(x=>x&&x.firstDone).length+'/12</b>điều lần đầu</div></div>'+
+  '<p class="mute" style="margin-top:10px">Thứ tự gợi ý: trả lời 15 câu hỏi → viết Ngày thứ Tư lý tưởng → đi qua 9 lĩnh vực và chọn ảnh → điền 3 tầng → chốt kế hoạch từng quý. Đừng biến nó thành bảng KPI thứ hai ngoài công việc.</p>'+
+  '<div class="btns"><button class="btn bu" data-tab="q15">💭 Bắt đầu với 15 câu hỏi</button></div></div>';
+ h+='<div class="card"><h2>✨ Claude bóc tách cùng mình</h2><p class="mute">Trả lời 15 câu hỏi và viết ngày thứ Tư lý tưởng (dài, lan man, mâu thuẫn cũng được). Claude sẽ tìm ra những mong muốn sâu nhất, trải nghiệm mình thực sự muốn có, và gợi ý ảnh, mục tiêu cho từng lĩnh vực và từng quý.</p>'+
+  (M.ana?'<div class="adv">'+esc(M.ana.text)+'</div><p class="mute" style="margin-top:8px">Viết lúc '+new Date(M.ana.at).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'})+'</p>':'')+
+  (S.busy==='ana'?'<div class="load"><i></i></div>':'<div class="btns"><button class="btn" data-a="ana"'+(q15+wed<4?' disabled':'')+'>'+(M.ana?'Bóc tách lại':'Bóc tách mong muốn')+'</button></div>'+(q15+wed<4?'<p class="mute" style="margin-top:6px">Trả lời ít nhất 4 câu để bắt đầu.</p>':''))+
+  (S.err&&S.errAt==='ana'?'<p class="err">'+esc(S.err)+'</p>':'')+'</div>';
+ h+='<div class="card"><h2>Chủ đề của năm</h2><p class="mute">Trước khi lên Pinterest tìm ảnh, chọn một câu đại diện cho cả năm.</p><div class="themes">'+
+  THEMES.map(([t,d])=>'<button data-a="theme" data-v="'+esc(t)+'" aria-pressed="'+(theme()===t)+'"><b>'+esc(t)+'</b><span>'+esc(d)+'</span></button>').join('')+'</div>'+
+  '<label>Hoặc tự đặt chủ đề<input id="thC" value="'+esc(THEMES.some(x=>x[0]===theme())?'':theme())+'" placeholder="Chủ đề của riêng mình"></label>'+
+  '<label>Dòng phụ<input id="thS" value="'+esc(themeSub())+'"></label>'+
+  '<label>3 tính từ đại diện cho hình ảnh của mình năm '+YEAR+'<input id="thA" value="'+esc(adjs().join(', '))+'" placeholder="Elegant, Intelligent, Effortless"></label>'+
+  '<label>Câu đặt ở chính giữa bảng<textarea id="thQ" placeholder="'+esc(QUOTE)+'">'+esc(M.quote||'')+'</textarea></label>'+
+  '<div class="saved" data-saved></div></div>';
+ h+='<div class="card"><h2>Phong cách bảng</h2><p class="mute">Luxury Editorial × Soft Academia × Intentional Living</p><div class="pal">'+PAL.map(([n,c],i)=>'<div style="background:'+c+';color:'+(i<2||i===5?'#49372D':'#fff')+'">'+n+'<br>'+c+'</div>').join('')+'</div>'+
+  '<p class="mute" style="margin-top:10px">Tỷ lệ ảnh trên bảng chính: 40% Dream (thứ mình muốn đạt), 40% Identity (con người và lối sống muốn trở thành), 20% Process (hành động đời thường đưa mình tới đó).</p>'+
+  '<div class="ratio"><i style="width:40%;background:#702F3C"></i><i style="width:40%;background:#D8C6A9"></i><i style="width:20%;background:#777B61"></i></div></div>';
+ return h}
+
+function vWed(){
+ const w=M.wed||{};
+ return '<p class="lede">Hôm nay là một ngày thứ Tư, tháng 10/2027. Không phải sinh nhật, không đi du lịch, không vừa nhận thưởng, không có sự kiện gì đặc biệt. Chất lượng cuộc sống của mình phần lớn nằm ở những ngày thứ Tư bình thường như thế.</p>'+
+ '<div class="card">'+WED.map((q,i)=>'<label for="w'+i+'">'+(i+1)+'. '+esc(q)+'<textarea id="w'+i+'" data-wed="'+i+'" rows="2">'+esc(w[i]||'')+'</textarea></label>').join('')+'<div class="saved" data-saved></div>'+
+ '<p class="mute" style="margin-top:12px">Viết xong, hãy tìm thật nhiều hình ảnh đại diện cho những ngày bình thường này để đưa lên bảng (ô Home & Everyday).</p></div>'}
+
+function vAreas(){
+ if(S.area)return vArea(areaOf(S.area));
+ return '<p class="lede">Chín lĩnh vực của năm. Mỗi ô có câu thần chú, gợi ý ảnh, từ khóa Pinterest, câu hỏi cần trả lời, mục tiêu và ba tầng Dream · Identity · Action.</p><div class="areas">'+
+  AREAS.map(a=>{const p=(A[a.k].photos||[])[0];return '<button class="area" data-area="'+a.k+'"><span class="im" style="--c:'+a.c+'">'+(p?'<img src="'+esc(photoSrc(p))+'" alt="" loading="lazy">':'')+'<i>'+a.ic+'</i></span><span class="bd"><b>'+a.no+' '+esc(a.en)+'</b><small>'+esc(a.vi)+'</small><small style="font-style:italic">'+esc(a.motto)+'</small><span class="pg"><u style="width:'+Math.round(areaProg(a)*100)+'%"></u></span></span></button>'}).join('')+'</div>'}
+function vArea(a){
+ const x=A[a.k],ck=x.ck||{},ans=x.ans||{},goals=x.goals||[],phs=x.photos||[];
+ let h='<button class="back" data-a="areaBack">‹ 9 lĩnh vực</button><div class="ahead" style="--c:'+a.c+'"><div class="kick">'+a.no+' '+esc(a.vi)+'</div><h2>'+a.ic+' '+esc(a.en)+'</h2><em>'+esc(a.motto)+'</em></div>';
+ h+='<div class="card"><p>'+esc(a.intro)+'</p>'+(a.link?'<div class="btns"><button class="btn alt" data-go="'+a.link+'">'+(a.link==='suckhoe'?'🥗 Mở tab Sức khỏe':'🏔️ Mở tab Tiếng Anh')+'</button></div>':'')+'</div>';
+ h+='<div class="card"><h2>📷 Ảnh trên bảng</h2><p class="mute">Tối đa 8 ảnh. Ảnh đầu tiên sẽ lên ô của lĩnh vực này trên hình nền.</p><div class="phs">'+phs.map((p,i)=>'<div><img src="'+esc(photoSrc(p))+'" alt="" data-zoom="'+i+'"><button class="rm" data-a="rmPh" data-i="'+i+'" aria-label="Gỡ ảnh">✕</button></div>').join('')+
+  (phs.length<8?'<label><input type="file" accept="image/*" multiple data-up="'+a.k+'">＋ Thêm ảnh</label>':'')+'</div>'+
+  '<h3>Từ khóa Pinterest</h3><div class="kw">'+a.kw.map(k=>'<a href="https://www.pinterest.com/search/pins/?q='+encodeURIComponent(k)+'" target="_blank" rel="noopener">🔍 '+esc(k)+'</a>').join('')+'</div>'+
+  '<p class="mute" style="margin-top:8px">Mở Pinterest, giữ tay lên ảnh thích → Lưu ảnh, rồi quay lại bấm ＋ Thêm ảnh.</p></div>';
+ h+='<div class="card"><h2>🖼️ Hình ảnh nên tìm</h2><ul class="ideas">'+a.ideas.map((t,i)=>'<li><button class="ck" data-a="ck" data-i="'+i+'" aria-pressed="'+!!ck[i]+'" aria-label="Đã có ảnh: '+esc(t)+'">'+(ck[i]?'✓':'')+'</button><span>'+esc(t)+'</span></li>').join('')+'</ul></div>';
+ if(a.qs)h+='<div class="card"><h2>❓ Câu hỏi cần trả lời</h2>'+a.qs.map((q,i)=>'<label for="aq'+i+'">'+esc(q)+'<textarea id="aq'+i+'" data-aq="'+i+'" rows="2">'+esc(ans[i]||'')+'</textarea></label>').join('')+'<div class="saved" data-saved></div></div>';
+ if(a.adj)h+='<div class="card"><h2>3 tính từ của mình</h2><input id="thA2" value="'+esc(adjs().join(', '))+'" placeholder="Elegant, Intelligent, Effortless"><div class="saved" data-saved></div></div>';
+ h+='<div class="card"><h2>🎯 Mục tiêu '+YEAR+'</h2><ul class="gl">'+goals.map((g,i)=>'<li class="'+(g.done?'dn':'')+'"><button class="ck" style="width:28px;height:28px;border-radius:8px;border:2px solid var(--es);display:grid;place-items:center'+(g.done?';background:var(--es);color:var(--iv)':'')+'" data-a="gDone" data-i="'+i+'" aria-label="Đánh dấu xong">'+(g.done?'✓':'')+'</button><span>'+esc(g.t)+'</span><button class="rm" data-a="gRm" data-i="'+i+'" aria-label="Xóa mục tiêu">✕</button></li>').join('')+'</ul>'+
+  '<div class="row" style="margin-top:8px"><input id="gNew" placeholder="Thêm một mục tiêu…" style="margin:0"><button class="btn" data-a="gAdd" style="flex:none">＋</button></div>'+
+  (a.sug?'<p class="mute" style="margin-top:10px">'+esc(a.sugLbl)+' (chạm để thêm):</p><div class="sugg">'+a.sug.filter(s=>!goals.some(g=>g.t===s)).map(s=>'<button data-a="gSug" data-v="'+esc(s)+'">＋ '+esc(s)+'</button>').join('')+'</div>':'')+'</div>';
+ h+='<div class="card"><h2>🪜 Ba tầng</h2><div class="tri">'+[['Dream','Mình muốn có gì?'],['Identity','Mình muốn trở thành ai?'],['Action','Mình sẽ làm gì?']].map(([l,q],i)=>'<div><b>'+l+'</b><div class="mute" style="font-size:12px">'+q+'</div><textarea data-tri="'+i+'">'+esc(tri(a,i))+'</textarea></div>').join('')+'</div>'+
+  '<label>Vì sao lĩnh vực này quan trọng với mình<textarea data-why="1" rows="3" placeholder="Viết thật lòng, không cần hợp lý">'+esc(x.why||'')+'</textarea></label><div class="saved" data-saved></div></div>';
+ const i=AREAS.indexOf(a),nx=AREAS[(i+1)%AREAS.length];
+ h+='<div class="btns"><button class="btn alt" data-area="'+nx.k+'" style="flex:1">Lĩnh vực tiếp: '+nx.ic+' '+esc(nx.en)+' ›</button></div>';
+ return h}
+
+function vTiers(){
+ return '<p class="lede">Ba tầng để bảng không bị quên sau tháng 2: thứ mình muốn có, con người mình muốn trở thành, và việc mình sẽ làm. Sửa từng ô trong mỗi lĩnh vực.</p><div class="card" style="overflow-x:auto"><table class="tbl"><thead><tr><th></th><th>Dream</th><th>Identity</th><th>Action</th></tr></thead><tbody>'+
+  AREAS.map(a=>'<tr><td><button data-area="'+a.k+'" style="font-weight:600;text-decoration:underline;text-underline-offset:3px">'+a.ic+' '+esc(a.en.split(' &')[0])+'</button></td>'+[0,1,2].map(i=>{const v=tri(a,i);return v?'<td>'+esc(v)+'</td>':'<td class="e">chưa điền</td>'}).join('')+'</tr>').join('')+
+  '</tbody></table></div><div class="card"><h2>Tỷ lệ ảnh gợi ý</h2><div class="ratio"><i style="width:40%;background:#702F3C"></i><i style="width:40%;background:#D8C6A9"></i><i style="width:20%;background:#777B61"></i></div><p class="mute" style="margin-top:8px">40% Dream · 40% Identity · 20% Process: cân bằng giữa cảm hứng và hành động.</p></div>'}
+
+function vPlan(){
+ const mo=new Date().getMonth(),y=new Date().getFullYear(),qn=y===+YEAR?Math.floor(mo/3):(y<+YEAR?-1:4),q=M.qtr||{},ms=M.months||{};
+ const sel=S.month!=null?S.month:(y===+YEAR?mo:0),m=ms[sel]||{};
+ let h='<p class="lede">Đừng bắt bản thân thay đổi cả 9 lĩnh vực ngay trong tháng 1. Mỗi quý một tinh thần.</p><div class="qs">'+QUARTERS.map(([k,t,f],i)=>'<div class="'+(i===qn?'now':'')+'"><small>'+k+(i===qn?' · đang ở đây':'')+'</small><b>'+t+'</b><p>'+esc(f)+'</p><textarea data-q="'+k+'" placeholder="Trọng tâm riêng của mình cho '+k+'…">'+esc(q[k]||'')+'</textarea></div>').join('')+'</div>';
+ h+='<div class="card"><h2>🌙 Mỗi cuối tháng, 30 phút với bảng</h2><p class="mute">Mở vision board và trả lời 5 câu. Review & Reflect cuối tháng ở màn Hôm nay sẽ đọc cả phần này.</p><div class="months">'+MN.map((n,i)=>{const x=ms[i]||{},d=MQ.some((_,j)=>String((x.a||[])[j]||'').trim());return '<button data-mon="'+i+'" aria-pressed="'+(i===sel)+'" class="'+(d?'d':'')+'"><b>'+n+'</b>'+(d?'✓ đã viết':x.first?'lần đầu ✦':'')+'</button>'}).join('')+'</div>'+
+  '<h3>Tháng '+(sel+1)+'/'+YEAR+'</h3>'+MQ.map((qq,j)=>'<label for="mq'+j+'">'+(j+1)+'. '+esc(qq)+'<textarea id="mq'+j+'" data-mq="'+j+'" rows="2">'+esc((m.a||[])[j]||'')+'</textarea></label>').join('')+'<div class="saved" data-saved></div></div>';
+ h+='<div class="card"><h2>✦ 2027 First Time List</h2><p class="mute">Mỗi tháng thử ít nhất một điều mới, tùy thời gian và ngân sách, để năm có thật nhiều ký ức riêng biệt.</p>'+MN.map((n,i)=>{const x=ms[i]||{};return '<div class="ft"><b>'+n+'</b><input data-ft="'+i+'" value="'+esc(x.first||'')+'" placeholder="Lần đầu tiên…"><button data-a="ftDone" data-i="'+i+'" aria-pressed="'+!!x.firstDone+'" aria-label="Đã làm">'+(x.firstDone?'✓':'')+'</button></div>'}).join('')+'</div>';
+ return h}
+
+function vQ15(){
+ const a=M.q15||{};let n=0;
+ return '<p class="lede">Trả lời thật lòng, không cần hợp lý, không cần khiêm tốn, cũng chưa cần biết làm sao để đạt được. Dài dòng, lan man, mâu thuẫn cũng được.</p><div class="card">'+
+  Q15.map(([t,qs])=>'<div class="sec">'+esc(t)+'</div>'+qs.map(q=>{const i=n++;return '<div class="qn'+(i===14?' big':'')+'"><b>'+(i+1)+'</b><label for="q'+i+'">'+esc(q)+'<textarea id="q'+i+'" data-q15="'+i+'" rows="3">'+esc(a[i]||'')+'</textarea></label></div>'}).join('')).join('')+
+  '<div class="saved" data-saved></div><div class="btns"><button class="btn bu" data-a="toAna">✨ Xong, nhờ Claude bóc tách</button></div></div>'}
+
+/* ================= ẢNH ================= */
+function shrink(file,max,q){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res({blob:b,url:c.toDataURL('image/jpeg',q)}),'image/jpeg',q)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Không đọc được ảnh'))};im.src=u})}
+async function storePhoto(file){const x=await shrink(file,1600,.85);try{const r=await Life.assets.upload(x.blob);return r.id}catch(e){const s=await shrink(file,700,.75);return s.url}}
+function pickFiles(multi){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=!!multi;i.onchange=()=>res([...i.files]);i.click()})}
+
+/* ================= XUẤT HÌNH NỀN ================= */
+function loadImg(src){return new Promise(res=>{if(!src)return res(null);const im=new Image();im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src})}
+function cover(ctx,im,x,y,w,h){const r=Math.max(w/im.width,h/im.height),sw=w/r,sh=h/r;ctx.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,x,y,w,h)}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function wrapText(ctx,t,x,y,maxW,lh,maxL){const ws=t.split(' ');let line='',n=0;for(let i=0;i<ws.length;i++){const test=line?line+' '+ws[i]:ws[i];if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line,x,y);y+=lh;line=ws[i];if(++n>=maxL-1){ctx.fillText(ws.slice(i).join(' '),x,y);return}}else line=test}ctx.fillText(line,x,y)}
+async function exportBoard(kind){
+ const W=kind==='phone'?1080:kind==='desk'?1920:3840,H=kind==='phone'?1920:kind==='desk'?1080:2160,per=kind==='master'?4:1;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#F5F1E8';x.fillRect(0,0,W,H);
+ const pad=Math.round(W*0.02),gap=Math.round(W*0.008),top=kind==='phone'?Math.round(H*0.11):pad,bot=kind==='phone'?Math.round(H*0.06):pad;
+ const cw=(W-pad*2-gap*2)/3,ch=(H-top-bot-gap*2)/3,f=Math.min(cw,ch)/360;
+ for(let i=0;i<9;i++){const k=LAYOUT[i],cx=pad+(i%3)*(cw+gap),cy=top+Math.floor(i/3)*(ch+gap);
+  x.save();rr(x,cx,cy,cw,ch,14*f);x.clip();
+  if(k==='CENTER'){x.fillStyle='#49372D';x.fillRect(cx,cy,cw,ch);const im=await loadImg(photoSrc(M.me));if(im){cover(x,im,cx,cy,cw,ch);const g=x.createLinearGradient(0,cy+ch*.35,0,cy+ch);g.addColorStop(0,'rgba(73,55,45,0)');g.addColorStop(1,'rgba(73,55,45,.92)');x.fillStyle=g;x.fillRect(cx,cy,cw,ch)}
+   x.textAlign='center';x.fillStyle='#D8C6A9';x.font='600 '+Math.round(15*f)+'px Inter,sans-serif';x.fillText(('MY '+YEAR).split('').join(String.fromCharCode(8202)),cx+cw/2,cy+ch-(im?ch*.27:ch*.6));
+   x.fillStyle='#F5F1E8';x.font='600 '+Math.round(30*f)+'px Fraunces,Georgia,serif';wrapText(x,theme().toUpperCase(),cx+cw/2,cy+ch-(im?ch*.18:ch*.48),cw*.88,34*f,2);
+   x.font='italic '+Math.round(14*f)+'px Fraunces,Georgia,serif';x.fillStyle='#e8dcc6';wrapText(x,themeSub(),cx+cw/2,cy+ch-(im?ch*.06:ch*.32),cw*.86,18*f,2)}
+  else{const ks=k.split('|'),a=areaOf(ks[0]);let ps=[];ks.forEach(z=>ps=ps.concat(A[z].photos||[]));ps=ps.slice(0,per);
+   x.fillStyle=a.c;x.fillRect(cx,cy,cw,ch);
+   const ims=(await Promise.all(ps.map(p=>loadImg(photoSrc(p))))).filter(Boolean);
+   if(ims.length===1)cover(x,ims[0],cx,cy,cw,ch);
+   else if(ims.length>1){const n=ims.length,cols=2,rows=Math.ceil(n/2);ims.forEach((im,j)=>{const w2=(n===3&&j===2)?cw:cw/cols,h2=ch/rows;cover(x,im,cx+(j%2)*(cw/cols)+(n===3&&j===2?-0:0)*0,cy+Math.floor(j/2)*h2,(n===3&&j===2)?cw:w2-1,h2-1)})}
+   const g=x.createLinearGradient(0,cy+ch*.6,0,cy+ch);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(30,20,15,.7)');x.fillStyle=g;x.fillRect(cx,cy,cw,ch);
+   x.textAlign='left';x.fillStyle='#fff';x.font='600 '+Math.round(16*f)+'px Inter,sans-serif';x.fillText((ks.length>1?'Home & Inner Peace':a.en.split(' &')[0]).toUpperCase(),cx+14*f,cy+ch-34*f);
+   x.font='italic '+Math.round(13.5*f)+'px Fraunces,Georgia,serif';x.fillStyle='rgba(255,255,255,.9)';x.fillText(ks.length>1?'Romanticize the ordinary.':a.motto,cx+14*f,cy+ch-14*f)}
+  x.restore()}
+ if(kind==='phone'){x.textAlign='center';x.fillStyle='#702F3C';x.font='600 '+Math.round(H*0.018)+'px Inter,sans-serif';x.fillText('THE LIFE I CHOOSE · '+YEAR,W/2,top*.45);x.fillStyle='#49372D';x.font='italic '+Math.round(H*0.016)+'px Fraunces,Georgia,serif';x.fillText(adjs().join(' · '),W/2,top*.75);
+  x.font='italic '+Math.round(H*0.0125)+'px Fraunces,Georgia,serif';x.fillStyle='#7a6a5e';wrapText(x,'“'+(M.quote||QUOTE)+'”',W/2,H-bot*.62,W*.86,H*.016,2)}
+ let url;try{url=c.toDataURL('image/jpeg',.92)}catch(e){toast('Một số ảnh chưa tải được, thử lại sau ít giây nhé');return}
+ $('sheet').hidden=false;$('sheetB').innerHTML='<h2 class="serif" style="font-size:20px;display:flex;align-items:center">'+({phone:'Hình nền điện thoại',desk:'Hình nền máy tính',master:'Master Board'}[kind])+'<button class="btn alt" data-a="shClose" style="margin-left:auto;min-height:40px">Đóng</button></h2><p class="mute">Trên iPhone: giữ tay lên ảnh → Lưu vào Ảnh → Cài đặt → Hình nền. Trên máy tính: bấm Tải về.</p><img src="'+url+'" alt="Vision board '+YEAR+'"><div class="btns"><a class="btn" href="'+url+'" download="vision-board-'+YEAR+'-'+kind+'.jpg">⬇ Tải về</a></div>'}
+
+/* ================= CLAUDE ================= */
+async function analyze(){
+ if(!Life.getKey()){S.err='Chưa có Claude API key. Vào ⚙️ Cài đặt ở màn Hôm nay để thêm.';S.errAt='ana';draw();return}
+ S.busy='ana';S.err='';S.keep=true;draw();
+ let n=0;const q15={};Q15.forEach(([,qs])=>qs.forEach(q=>{const v=(M.q15||{})[n++];if(String(v||'').trim())q15[q]=v}));
+ const wed={};WED.forEach((q,i)=>{const v=(M.wed||{})[i];if(String(v||'').trim())wed[q]=v});
+ const areas={};AREAS.forEach(a=>{const x=A[a.k],o={};if(x.ans){const aa={};(a.qs||[]).forEach((q,i)=>{if(String(x.ans[i]||'').trim())aa[q]=x.ans[i]});if(Object.keys(aa).length)o.tra_loi=aa}if((x.goals||[]).length)o.muc_tieu=x.goals.map(g=>g.t);if(x.why)o.vi_sao=x.why;if(Object.keys(o).length)areas[a.en]=o});
+ const sys=`Bạn là người bạn thân, kiêm life coach của ${(window.LIFE_CONFIG||{}).userName||'người dùng'} (nữ, 30 tuổi, Etsy Growth Manager ở Hà Nội), cùng cô ấy làm dự án "The Life I Choose — ${YEAR}": vision board năm ${YEAR} với chủ đề "${theme()}". Bối cảnh cô ấy từng chia sẻ: muốn giàu theo nhiều tầng (tiền, tri thức, tình yêu, trải nghiệm), sợ burnout, không muốn cảm giác đang "thuê một cuộc sống hạnh phúc", đang tự học My University và tiếng Anh, muốn có một người để dựa vào. Vision board phải vừa đẹp để mỗi sáng háo hức, vừa thực tế, và KHÔNG được thành bảng KPI thứ hai.
+Xưng "mình", gọi "bạn". Tiếng Việt ấm áp, sâu sắc, thẳng thắn, trích lại đúng chữ của cô ấy khi phân tích, không bịa điều cô ấy không nói. Văn bản thường, không markdown (không **, không #), mỗi phần mở đầu bằng 1 emoji và tiêu đề ngắn.`;
+ const inst='Từ câu trả lời dưới đây, hãy bóc tách theo các phần: 🔑 3–5 mong muốn sâu nhất (dưới những mong muốn bề mặt, cô ấy thực sự khao khát cảm giác gì); 🌗 Những mâu thuẫn hoặc nỗi sợ mình nhận thấy, nói nhẹ nhàng; 🖼️ Với từng lĩnh vực trong 9 lĩnh vực (Wealth, Career, Health, Beauty, Intellectual, Love, Travel, Home, Inner Peace): 1 câu về điều quan trọng nhất + 2–3 hình ảnh cụ thể nên tìm cho bảng; 🎯 Mục tiêu đề xuất: mỗi lĩnh vực 1 mục tiêu đo được nhưng nhẹ nhàng; 🗓️ Kế hoạch 4 quý (Foundation, Expansion, Exploration, Abundance) mỗi quý 2–3 trọng tâm cụ thể; ✦ 12 gợi ý First Time List hợp với cô ấy; 💌 Một đoạn ngắn gửi cô ấy để đọc mỗi sáng. Tối đa 900 từ.';
+ try{const r=await Life.ai({system:sys,messages:[{role:'user',content:'Dữ liệu (JSON):\n'+JSON.stringify({chu_de:theme(),dong_phu:themeSub(),tinh_tu:adjs(),cau_trung_tam:M.quote||QUOTE,ngay_thu_tu_ly_tuong:wed,muoi_lam_cau_hoi:q15,chin_linh_vuc:areas})+'\n\nYêu cầu: '+inst}],max_tokens:3500});
+  M.ana={text:r.text.replace(/\*\*/g,'').replace(/^#+\s*/gm,'').trim(),at:stamp()};saveM(true);
+ }catch(e){S.err=e.code==='rate_limited'?'Claude đang bận, thử lại sau ít phút nhé.':(e.message||'Có lỗi khi gọi Claude.');S.errAt='ana'}
+ S.busy=false;S.keep=true;draw()}
+
+/* ================= SỰ KIỆN ================= */
+$('nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;S.tab=b.dataset.tab;S.area=null;S.err='';draw();scrollTo(0,0)});
+document.addEventListener('click',async e=>{
+ if(e.target.closest('#sheet')&&!e.target.closest('[data-a]')){if(e.target.id==='sheet')$('sheet').hidden=true;return}
+ const tb=e.target.closest('#main [data-tab]');if(tb){S.tab=tb.dataset.tab;S.area=null;draw();scrollTo(0,0);return}
+ const ar=e.target.closest('[data-area]');if(ar){S.tab='areas';S.area=ar.dataset.area;draw();scrollTo(0,0);return}
+ const mo=e.target.closest('[data-mon]');if(mo){S.month=+mo.dataset.mon;S.keep=true;draw();return}
+ const go=e.target.closest('[data-go]');if(go){try{window.top.postMessage({t:'life-go',tab:go.dataset.go},location.origin)}catch(x){}return}
+ const z=e.target.closest('[data-zoom]');if(z){$('sheet').hidden=false;$('sheetB').innerHTML='<div class="btns" style="margin:0;justify-content:flex-end"><button class="btn alt" data-a="shClose">Đóng</button></div><img src="'+esc(z.src)+'" alt="">';return}
+ const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
+ if(a==='shClose'){$('sheet').hidden=true;return}
+ if(a==='theme'){M.theme=b.dataset.v;const t=THEMES.find(x=>x[0]===b.dataset.v);saveM(true);S.keep=true;draw();toast('Chủ đề '+YEAR+': '+b.dataset.v);return}
+ if(a==='exp'){toast('Đang dựng hình…');exportBoard(b.dataset.v);return}
+ if(a==='mePhoto'){const fs=await pickFiles(false);if(!fs.length)return;toast('Đang tải ảnh…');try{M.me=await storePhoto(fs[0]);saveM(true);S.keep=true;draw();toast('Đã đặt ảnh của mình vào giữa bảng ✨')}catch(x){toast(x.message)}return}
+ if(a==='ana'){analyze();return}
+ if(a==='toAna'){S.tab='home';draw();scrollTo(0,0);analyze();return}
+ if(a==='areaBack'){S.area=null;draw();return}
+ if(a==='ftDone'){const i=+b.dataset.i;M.months=M.months||{};M.months[i]=Object.assign({},M.months[i]);M.months[i].firstDone=!M.months[i].firstDone;saveM(true);S.keep=true;draw();if(M.months[i].firstDone)toast('✦ Một ký ức mới cho năm '+YEAR);return}
+ if(S.area){const k=S.area,x=A[k];
+  if(a==='ck'){x.ck=Object.assign({},x.ck);x.ck[b.dataset.i]=!x.ck[b.dataset.i];saveA(k,true);S.keep=true;draw()}
+  else if(a==='rmPh'){if(!confirm('Gỡ ảnh này khỏi bảng?'))return;x.photos=(x.photos||[]).slice();x.photos.splice(+b.dataset.i,1);saveA(k,true);S.keep=true;draw()}
+  else if(a==='gAdd'){const v=$('gNew').value.trim();if(!v)return;x.goals=(x.goals||[]).concat([{t:v,done:false}]);saveA(k,true);S.keep=true;draw()}
+  else if(a==='gSug'){x.goals=(x.goals||[]).concat([{t:b.dataset.v,done:false}]);saveA(k,true);S.keep=true;draw()}
+  else if(a==='gDone'){x.goals=(x.goals||[]).map((g,i)=>i===+b.dataset.i?Object.assign({},g,{done:!g.done}):g);saveA(k,true);S.keep=true;draw()}
+  else if(a==='gRm'){x.goals=(x.goals||[]).filter((g,i)=>i!==+b.dataset.i);saveA(k,true);S.keep=true;draw()}}
+});
+document.addEventListener('input',e=>{const el=e.target,d=el.dataset;
+ if(d.wed!=null){M.wed=Object.assign({},M.wed);M.wed[d.wed]=el.value;saveM()}
+ else if(d.q15!=null){M.q15=Object.assign({},M.q15);M.q15[d.q15]=el.value;saveM()}
+ else if(d.q!=null){M.qtr=Object.assign({},M.qtr);M.qtr[d.q]=el.value;saveM()}
+ else if(d.mq!=null){const i=S.month!=null?S.month:(new Date().getFullYear()===+YEAR?new Date().getMonth():0);M.months=M.months||{};const m=Object.assign({},M.months[i]);m.a=(m.a||[]).slice();m.a[d.mq]=el.value;M.months[i]=m;saveM()}
+ else if(d.ft!=null){M.months=M.months||{};M.months[d.ft]=Object.assign({},M.months[d.ft],{first:el.value});saveM(true)}
+ else if(el.id==='thC'){if(el.value.trim())M.theme=el.value.trim();saveM();$('hT').textContent=theme()}
+ else if(el.id==='thS'){M.sub=el.value;saveM();$('hS').textContent=themeSub()}
+ else if(el.id==='thA'||el.id==='thA2'){M.adj=el.value.split(',').map(s=>s.trim()).filter(Boolean).slice(0,3);saveM()}
+ else if(el.id==='thQ'){M.quote=el.value.trim();saveM()}
+ else if(S.area){const x=A[S.area];
+  if(d.aq!=null){x.ans=Object.assign({},x.ans);x.ans[d.aq]=el.value;saveA(S.area)}
+  else if(d.tri!=null){const t=(x.tri||areaOf(S.area).tri).slice();t[d.tri]=el.value;x.tri=t;saveA(S.area)}
+  else if(d.why){x.why=el.value;saveA(S.area)}}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='gNew'){e.preventDefault();const b=document.querySelector('[data-a="gAdd"]');if(b)b.click()}if(e.key==='Escape')$('sheet').hidden=true});
+document.addEventListener('change',async e=>{const el=e.target;if(!el.dataset.up||!el.files)return;const k=el.dataset.up,x=A[k],room=8-(x.photos||[]).length;const fs=[...el.files].slice(0,room);if(!fs.length)return;toast('Đang tải '+fs.length+' ảnh…');
+ const ids=[];for(const f of fs){try{ids.push(await storePhoto(f))}catch(err){}}
+ x.photos=(x.photos||[]).concat(ids);saveA(k,true);S.keep=true;draw();toast('Đã thêm '+ids.length+' ảnh lên bảng')});
+
+/* mở từ app chính */
+const hash=location.hash.replace('#','');if(TABS.some(t=>t[0]===hash))S.tab=hash;
+let rT=null;Life.onChange(e=>{if(e.colls&&e.colls.includes('vb27')){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return;clearTimeout(rT);rT=setTimeout(()=>{load();S.keep=true;draw()},300)}});
+Life.loaded.then(()=>{load();draw()});
+Life.ready.then(()=>{load();S.keep=true;draw()});
+})();
+</script>
+</body>
+</html>

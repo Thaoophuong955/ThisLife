@@ -1,0 +1,915 @@
+{
+ "note": "Thư viện video tab Sức khỏe. Thêm video: copy 1 dòng, đổi id (phần sau v= trong link YouTube), t (tên tiếng Việt), c (kênh), m (phút, null nếu không rõ), cat: full | abs | legs | upper | strength | cardio | walk | pilates | yoga | stretch.",
+ "creators": [
+  "Chloe Ting",
+  "Emi Wong",
+  "Pamela Reif",
+  "Caroline Girvan",
+  "Heather Robertson",
+  "MadFit",
+  "growwithjo",
+  "Yoga With Adriene",
+  "Move With Nicole",
+  "Blogilates"
+ ],
+ "videos": [
+  {
+   "id": "3yL0klflL0M",
+   "t": "Bụng 11 line · Hourglass Abs",
+   "c": "Chloe Ting",
+   "m": 10,
+   "cat": [
+    "abs"
+   ]
+  },
+  {
+   "id": "NQmnJtB1gzo",
+   "t": "Full body đốt mỡ, bụng & chân thon",
+   "c": "Chloe Ting",
+   "m": 30,
+   "cat": [
+    "full"
+   ]
+  },
+  {
+   "id": "CGmr02bfHUo",
+   "t": "Full body giảm mỡ · 28 Day Challenge",
+   "c": "Chloe Ting",
+   "m": 20,
+   "cat": [
+    "full"
+   ]
+  },
+  {
+   "id": "MQyfxJCoXmk",
+   "t": "Bụng không cần plank",
+   "c": "Chloe Ting",
+   "m": 10,
+   "cat": [
+    "abs"
+   ]
+  },
+  {
+   "id": "6TmQiugy_qw",
+   "t": "Bụng 11 line trong 35 ngày",
+   "c": "Chloe Ting",
+   "m": null,
+   "cat": [
+    "abs"
+   ]
+  },
+  {
+   "id": "BEkIuVYRbZ0",
+   "t": "Bụng & core, tay không hoặc tạ",
+   "c": "Chloe Ting",
+   "m": 15,
+   "cat": [
+    "abs"
+   ]
+  },
+  {
+   "id": "K34wxKQT9pY",
+   "t": "Bụng dưới · Flat Stomach",
+   "c": "Chloe Ting",
+   "m": 8,
+   "cat": [
+    "abs"
+   ]
+  },
+  {
+   "id": "h8ctkfSx6R0",
+   "t": "Abs in 2 Weeks",
+   "c": "Chloe Ting",
+   "m": null,
+   "cat": [
+    "abs"
+   ]
+  },
+  {
+   "id": "Lscqihirc3c",
+   "t": "Full body đốt mỡ, không nhảy, dễ cho người mới",
+   "c": "Chloe Ting",
+   "m": 25,
+   "cat": [
+    "full"
+   ],
+   "nj": true
+  },
+  {
+   "id": "-sq5i4-nVm0",
+   "t": "Full body với tạ đơn",
+   "c": "Chloe Ting",
+   "m": 25,
+   "cat": [
+    "full",
+    "strength"
+   ]
+  },
+  {
+   "id": "2_VXktb_2ag",
+   "t": "Full body HIIT · 2 Week Glow Up",
+   "c": "Chloe Ting",
+   "m": 20,
+   "cat": [
+    "full",
+    "cardio"
+   ]
+  },
+  {
+   "id": "_O-v4IsOoHU",
+   "t": "Full body HIIT ngắn · Glow Up",
+   "c": "Chloe Ting",
+   "m": 15,
+   "cat": [
+    "full",
+    "cardio"
+   ]
+  },
+  {
+   "id": "W4eKVKwf3rQ",
+   "t": "Full body đốt mỡ HIIT, không nhảy",
+   "c": "Emi Wong",
+   "m": 30,
+   "cat": [
+    "full",
+    "cardio"
+   ],
+   "nj": true
+  },
+  {
+   "id": "QKCkO9fy9O4",
+   "t": "Bụng đứng · ab lines, eo thon",
+   "c": "Emi Wong",
+   "m": 10,
+   "cat": [
+    "abs"
+   ],
+   "nj": true
+  },
+  {
+   "id": "ie7nbEybL6k",
+   "t": "Full body HIIT toàn bài đứng, không cần thảm",
+   "c": "Emi Wong",
+   "m": 30,
+   "cat": [
+    "full",
+    "cardio"
+   ]
+  },
+  {
+   "id": "wAIRYalt75w",
+   "t": "Full body đốt mỡ 45 phút, không nhảy",
+   "c": "Emi Wong",
+   "m": 45,
+   "cat": [
+    "full",
+    "cardio"
+   ],
+   "nj": true
+  },
+  {
+   "id": "FtW7LrgiulY",
+   "t": "Tay đứng, săn bắp tay cho người mới",
+   "c": "Emi Wong",
+   "m": 10,
+   "cat": [
+    "upper"
+   ]
+  },
+  {
+   "id": "mbQvhYCpD5w",
+   "t": "Eo thon & đùi thon, không nhảy",
+   "c": "Emi Wong",
+   "m": 30,
+   "cat": [
+    "abs",
+    "legs"
+   ],
+   "nj": true
+  },
+  {
+   "id": "ow3hpYJqYEI",
+   "t": "Đi bộ cardio tại nhà",
+   "c": "Emi Wong",
+   "m": 30,
+   "cat": [
+    "walk",
+    "cardio"
+   ],
+   "nj": true
+  },
+  {
+   "id": "DZ6voLaG9_I",
+   "t": "Full body HIIT 10 phút",
+   "c": "Emi Wong",
+   "m": 10,
+   "cat": [
+    "full",
+    "cardio"
+   ]
+  },
+  {
+   "id": "zLBFQ_mFl2E",
+   "t": "Đùi trong & chân thon, không nhảy",
+   "c": "Emi Wong",
+   "m": 15,
+   "cat": [
+    "legs"
+   ],
+   "nj": true
+  },
+  {
+   "id": "vRq47dqTQjw",
+   "t": "Eo nhỏ, bụng phẳng, không nhảy",
+   "c": "Emi Wong",
+   "m": 15,
+   "cat": [
+    "abs"
+   ],
+   "nj": true
+  },
+  {
+   "id": "LNGaT7HuP1Q",
+   "t": "Bụng phẳng trong 4 tuần",
+   "c": "Emi Wong",
+   "m": 15,
+   "cat": [
+    "abs"
+   ]
+  },
+  {
+   "id": "Cw-Wt4xKD2s",
+   "t": "Nhảy vui đốt calo · Happy Dance",
+   "c": "Pamela Reif",
+   "m": 15,
+   "cat": [
+    "cardio"
+   ]
+  },
+  {
+   "id": "EfJ4aB_enVE",
+   "t": "Sixpack, bụng cường độ cao",
+   "c": "Pamela Reif",
+   "m": 15,
+   "cat": [
+    "abs"
+   ]
+  },
+  {
+   "id": "FGFfqCjtmS8",
+   "t": "Full body cho người mới, có nghỉ",
+   "c": "Pamela Reif",
+   "m": 10,
+   "cat": [
+    "full"
+   ]
+  },
+  {
+   "id": "UBMk30rjy0o",
+   "t": "Full body 20 phút",
+   "c": "Pamela Reif",
+   "m": 20,
+   "cat": [
+    "full"
+   ]
+  },
+  {
+   "id": "UItWltVZZmE",
+   "t": "Full body 20 phút · bản người mới",
+   "c": "Pamela Reif",
+   "m": 20,
+   "cat": [
+    "full"
+   ]
+  },
+  {
+   "id": "AnYl6Nk9GOA",
+   "t": "Bụng 10 phút",
+   "c": "Pamela Reif",
+   "m": 10,
+   "cat": [
+    "abs"
+   ]
+  },
+  {
+   "id": "WGnCC4udvlw",
+   "t": "Mông tròn, không nhảy",
+   "c": "Pamela Reif",
+   "m": 10,
+   "cat": [
+    "legs"
+   ],
+   "nj": true
+  },
+  {
+   "id": "p-uUnrCdhR8",
+   "t": "Mông nhẹ nhàng, tốt cho đầu gối",
+   "c": "Pamela Reif",
+   "m": 15,
+   "cat": [
+    "legs"
+   ],
+   "nj": true
+  },
+  {
+   "id": "1skBf6h2ksI",
+   "t": "Full body HIIT đốt nhiều calo",
+   "c": "Pamela Reif",
+   "m": 15,
+   "cat": [
+    "full",
+    "cardio"
+   ]
+  },
+  {
+   "id": "xOqGI7EDe6U",
+   "t": "Giãn cơ toàn thân 10 phút",
+   "c": "Pamela Reif",
+   "m": 10,
+   "cat": [
+    "stretch"
+   ]
+  },
+  {
+   "id": "lJUIDBBqJOE",
+   "t": "Giãn cơ 30 phút cho ngày nghỉ",
+   "c": "Pamela Reif",
+   "m": 30,
+   "cat": [
+    "stretch"
+   ]
+  },
+  {
+   "id": "GViX8riaHX4",
+   "t": "Full body tạ đơn, xây cơ",
+   "c": "Caroline Girvan",
+   "m": 30,
+   "cat": [
+    "full",
+    "strength"
+   ]
+  },
+  {
+   "id": "b7uDhHZ5qps",
+   "t": "Full body tạ đơn 1 tiếng",
+   "c": "Caroline Girvan",
+   "m": 60,
+   "cat": [
+    "full",
+    "strength"
+   ]
+  },
+  {
+   "id": "b_hxDF9RA6U",
+   "t": "Leg day tạ đơn · EPIC III",
+   "c": "Caroline Girvan",
+   "m": null,
+   "cat": [
+    "legs",
+    "strength"
+   ]
+  },
+  {
+   "id": "-gGeJ3u-8C8",
+   "t": "Full body strength, chỉ cần tạ đơn",
+   "c": "Heather Robertson",
+   "m": null,
+   "cat": [
+    "full",
+    "strength"
+   ]
+  },
+  {
+   "id": "mhpo6ARhh_Q",
+   "t": "Full body strength 30 phút",
+   "c": "Heather Robertson",
+   "m": 30,
+   "cat": [
+    "full",
+    "strength"
+   ]
+  },
+  {
+   "id": "UZ3U0X5fb1Y",
+   "t": "Full body HIIT với tạ, không lặp bài",
+   "c": "Heather Robertson",
+   "m": 20,
+   "cat": [
+    "full",
+    "cardio",
+    "strength"
+   ]
+  },
+  {
+   "id": "tUUFn2oK_E0",
+   "t": "Full body tạ đơn, xây cơ tại nhà",
+   "c": "MadFit",
+   "m": 30,
+   "cat": [
+    "full",
+    "strength"
+   ]
+  },
+  {
+   "id": "0zhvUV1bAVQ",
+   "t": "Thân trên săn chắc",
+   "c": "MadFit",
+   "m": 15,
+   "cat": [
+    "upper"
+   ]
+  },
+  {
+   "id": "7WzCds5u8GI",
+   "t": "Full body toàn bài đứng với tạ, không nhảy",
+   "c": "MadFit",
+   "m": 30,
+   "cat": [
+    "full",
+    "strength"
+   ],
+   "nj": true
+  },
+  {
+   "id": "VttgO_pp4iU",
+   "t": "Chân & mông nhẹ nhàng, không squat/lunge",
+   "c": "MadFit",
+   "m": 30,
+   "cat": [
+    "legs"
+   ],
+   "nj": true
+  },
+  {
+   "id": "3N_8ioZ4jdk",
+   "t": "Thả lỏng & giãn cơ sau tập",
+   "c": "MadFit",
+   "m": 8,
+   "cat": [
+    "stretch"
+   ]
+  },
+  {
+   "id": "yLDAHd_C7G0",
+   "t": "Giãn cơ hằng ngày toàn thân",
+   "c": "MadFit",
+   "m": 10,
+   "cat": [
+    "stretch"
+   ]
+  },
+  {
+   "id": "Nc_NZ3PXhE8",
+   "t": "Đi bộ nhanh đốt mỡ tại nhà",
+   "c": "growwithjo",
+   "m": 15,
+   "cat": [
+    "walk",
+    "cardio"
+   ],
+   "nj": true
+  },
+  {
+   "id": "_bq49gbCyPw",
+   "t": "Đi bộ nhanh 1 dặm, vui vẻ",
+   "c": "growwithjo",
+   "m": null,
+   "cat": [
+    "walk",
+    "cardio"
+   ],
+   "nj": true
+  },
+  {
+   "id": "N-2MMkhBfm4",
+   "t": "Đi bộ nhanh 2 dặm",
+   "c": "growwithjo",
+   "m": null,
+   "cat": [
+    "walk",
+    "cardio"
+   ],
+   "nj": true
+  },
+  {
+   "id": "WSiSZ5I3hUU",
+   "t": "5000 bước đi bộ nhanh + tạ",
+   "c": "growwithjo",
+   "m": null,
+   "cat": [
+    "walk",
+    "cardio",
+    "strength"
+   ],
+   "nj": true
+  },
+  {
+   "id": "PutGP3H-_Wg",
+   "t": "Giãn cơ thả lỏng sau tập",
+   "c": "growwithjo",
+   "m": 5,
+   "cat": [
+    "stretch"
+   ]
+  },
+  {
+   "id": "j7rKKpwdXNE",
+   "t": "Yoga cho người mới · 10 phút",
+   "c": "Yoga With Adriene",
+   "m": 10,
+   "cat": [
+    "yoga"
+   ]
+  },
+  {
+   "id": "v7AYKMP6rOE",
+   "t": "Yoga cho người hoàn toàn mới",
+   "c": "Yoga With Adriene",
+   "m": 20,
+   "cat": [
+    "yoga"
+   ]
+  },
+  {
+   "id": "AB3Y-4a3ZrU",
+   "t": "Yoga cho người mới · 30 phút",
+   "c": "Yoga With Adriene",
+   "m": 30,
+   "cat": [
+    "yoga"
+   ]
+  },
+  {
+   "id": "klmBssEYkdU",
+   "t": "Yoga buổi sáng 10 phút",
+   "c": "Yoga With Adriene",
+   "m": 10,
+   "cat": [
+    "yoga",
+    "stretch"
+   ]
+  },
+  {
+   "id": "ssk1aBO84Lo",
+   "t": "Yoga sau buổi tập",
+   "c": "Yoga With Adriene",
+   "m": 6,
+   "cat": [
+    "yoga",
+    "stretch"
+   ]
+  },
+  {
+   "id": "2mkR5LPhOC4",
+   "t": "Pilates full body cho người mới, không dụng cụ",
+   "c": "Move With Nicole",
+   "m": 30,
+   "cat": [
+    "pilates"
+   ]
+  },
+  {
+   "id": "2En0LrCWoGI",
+   "t": "Pilates full body cho người mới",
+   "c": "Move With Nicole",
+   "m": 35,
+   "cat": [
+    "pilates"
+   ]
+  },
+  {
+   "id": "lCg_gh_fppI",
+   "t": "POP Pilates cho người mới · toàn thân",
+   "c": "Blogilates",
+   "m": null,
+   "cat": [
+    "pilates"
+   ]
+  }
+ ],
+ "plans": [
+  {
+   "id": "chaiko96",
+   "name": "Slim Body · 5 buổi/tuần",
+   "by": "Chaiko96",
+   "gear": "Tạ đơn 2–3kg mỗi bên cho thân trên, 5–8kg mỗi bên cho chân mông.",
+   "warm": {
+    "drive": "1LkPhTlEIWXH8BU6SwoWMPUwiix1Kestc"
+   },
+   "stretch": {
+    "drive": "19Y56tSuq3LKQ-M6gCxO-4buKmqJm_qSX"
+   },
+   "days": [
+    {
+     "n": 1,
+     "title": "Chân & mông",
+     "type": "gym",
+     "groups": [
+      "leg",
+      "core"
+     ],
+     "ex": [
+      {
+       "n": "Squat với tạ đơn",
+       "en": "Squat with dumbbell",
+       "sets": 4,
+       "reps": "12-15",
+       "rest": 45,
+       "yt": "hf7sUK_GEvs",
+       "s": 0,
+       "e": 13,
+       "kg": true
+      },
+      {
+       "n": "Romanian deadlift tạ đơn",
+       "en": "Dumbbell romanian deadlift",
+       "sets": 4,
+       "reps": "12-15",
+       "rest": 45,
+       "yt": "hf7sUK_GEvs",
+       "s": 13,
+       "e": 33,
+       "kg": true
+      },
+      {
+       "n": "Glute bridge",
+       "en": "Glute bridge",
+       "sets": 4,
+       "reps": "12-15",
+       "rest": 45,
+       "yt": "hf7sUK_GEvs",
+       "s": 48,
+       "e": 61
+      },
+      {
+       "n": "Donkey kick",
+       "en": "Donkey kick",
+       "sets": 4,
+       "reps": "15",
+       "rest": 45,
+       "yt": "hf7sUK_GEvs",
+       "s": 88,
+       "e": 103
+      },
+      {
+       "n": "Frog pump",
+       "en": "Frog pump",
+       "sets": 4,
+       "reps": "15",
+       "rest": 45,
+       "yt": "hf7sUK_GEvs",
+       "s": 103,
+       "e": 125
+      },
+      {
+       "n": "Plank xoay hông",
+       "en": "Hip rotation plank",
+       "sets": 3,
+       "sec": 45,
+       "rest": 10,
+       "yt": "hf7sUK_GEvs",
+       "s": 125,
+       "e": 143,
+       "core": true
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "title": "Vai & tay sau",
+     "type": "gym",
+     "groups": [
+      "shoulder",
+      "arm",
+      "core"
+     ],
+     "ex": [
+      {
+       "n": "Đẩy vai đứng",
+       "en": "Stand shoulder press",
+       "sets": 4,
+       "reps": "12",
+       "rest": 30,
+       "yt": "hf7sUK_GEvs",
+       "s": 143,
+       "e": 169,
+       "kg": true
+      },
+      {
+       "n": "Dang vai",
+       "en": "Shoulder fly",
+       "sets": 4,
+       "reps": "12-15",
+       "rest": 30,
+       "yt": "hf7sUK_GEvs",
+       "s": 169,
+       "e": 185,
+       "kg": true
+      },
+      {
+       "n": "Hít đất quỳ gối",
+       "en": "Knee push up",
+       "sets": 3,
+       "reps": "8-10",
+       "rest": 30,
+       "yt": "rERA7QBQwXw"
+      },
+      {
+       "n": "Leo núi chậm",
+       "en": "Slow mountain climber",
+       "sets": 4,
+       "sec": 60,
+       "rest": 15,
+       "yt": "hf7sUK_GEvs",
+       "s": 185,
+       "e": 201,
+       "sMin": 3
+      },
+      {
+       "n": "Duỗi tay sau ngồi",
+       "en": "Seated tricep extension",
+       "sets": 4,
+       "reps": "12",
+       "rest": 30,
+       "yt": "hf7sUK_GEvs",
+       "s": 201,
+       "e": 211,
+       "kg": true
+      },
+      {
+       "n": "Plank chạm vai",
+       "en": "Plank shoulder tap",
+       "sets": 4,
+       "sec": 60,
+       "rest": 30,
+       "yt": "hf7sUK_GEvs",
+       "s": 211,
+       "e": 222,
+       "sMin": 3
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "title": "Nghỉ",
+     "off": true
+    },
+    {
+     "n": 4,
+     "title": "Chân & mông",
+     "type": "gym",
+     "groups": [
+      "leg"
+     ],
+     "ex": [
+      {
+       "n": "Sumo squat tạ đơn",
+       "en": "Dumbbell sumo squat",
+       "sets": 4,
+       "reps": "12",
+       "rest": 45,
+       "yt": "hf7sUK_GEvs",
+       "s": 222,
+       "e": 240,
+       "kg": true
+      },
+      {
+       "n": "Lunges",
+       "en": "Lunges",
+       "sets": 4,
+       "reps": "12/bên",
+       "rest": 45,
+       "yt": "hf7sUK_GEvs",
+       "s": 240,
+       "e": 274,
+       "kg": true
+      },
+      {
+       "n": "Squat sang ngang",
+       "en": "Side squat",
+       "sets": 4,
+       "sec": 60,
+       "rest": 45,
+       "yt": "hf7sUK_GEvs",
+       "s": 274,
+       "e": 287,
+       "sMin": 3
+      },
+      {
+       "n": "Ngồi dựa tường",
+       "en": "Wall sit",
+       "sets": 4,
+       "sec": 60,
+       "rest": 45,
+       "yt": "hf7sUK_GEvs",
+       "s": 287,
+       "e": 303,
+       "sMin": 3
+      },
+      {
+       "n": "Squat nhảy chụm, mở",
+       "en": "Jump squat in and out",
+       "sets": 4,
+       "sec": 60,
+       "rest": 45,
+       "yt": "hf7sUK_GEvs",
+       "s": 323,
+       "e": 345,
+       "sMin": 3
+      },
+      {
+       "n": "Glute bridge 1 chân",
+       "en": "Single leg glute bridge",
+       "sets": 4,
+       "reps": "15/bên",
+       "rest": 45,
+       "yt": "hf7sUK_GEvs",
+       "s": 303,
+       "e": 323
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "title": "Lưng & tay trước",
+     "type": "gym",
+     "groups": [
+      "back",
+      "arm",
+      "core"
+     ],
+     "ex": [
+      {
+       "n": "Kéo tạ đứng",
+       "en": "Stand dumbbell row",
+       "sets": 4,
+       "reps": "18",
+       "rest": 30,
+       "yt": "W3gskRHdDKI",
+       "kg": true
+      },
+      {
+       "n": "Cuốn tay trước",
+       "en": "Bicep curl",
+       "sets": 4,
+       "reps": "15",
+       "rest": 30,
+       "yt": "8fvmfGlXYOk",
+       "kg": true
+      },
+      {
+       "n": "Cuốn tay búa",
+       "en": "Bicep hammer curl",
+       "sets": 4,
+       "reps": "12",
+       "rest": 30,
+       "yt": "hf7sUK_GEvs",
+       "s": 33,
+       "e": 48,
+       "kg": true
+      },
+      {
+       "n": "Russian twist",
+       "en": "Russian twist",
+       "sets": 4,
+       "sec": 60,
+       "rest": 30,
+       "yt": "hf7sUK_GEvs",
+       "s": 61,
+       "e": 75,
+       "core": true,
+       "sMin": 3
+      },
+      {
+       "n": "Nâng chân",
+       "en": "Leg raise",
+       "sets": 4,
+       "sec": 60,
+       "rest": 30,
+       "yt": "hf7sUK_GEvs",
+       "s": 75,
+       "e": 88,
+       "core": true,
+       "sMin": 3
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "title": "Nghỉ",
+     "off": true
+    },
+    {
+     "n": 7,
+     "title": "Cardio HIIT không nhảy",
+     "type": "cardio",
+     "groups": [],
+     "video": {
+      "drive": "15WPvwdx7cKMLkVYY28HLCMZpZRLl12Yp"
+     },
+     "min": 30
+    }
+   ]
+  }
+ ]
+}

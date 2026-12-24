@@ -76,3 +76,21 @@ Key lưu trên từng máy: iPhone và iPad nhập riêng.
 **Gọi điện:** lần 1 nói tự do 5 phút theo chủ đề có từ vựng và mẫu câu gợi ý, chữa, tập câu, lần 2 gọi 4 phút để dùng mẫu câu rồi so sánh. Mỗi từ và câu bị chữa có nút thu ngay tại chỗ, điểm cao nhất lưu ở `fl.mk`; câu đã đạt 80 thì bước Tập câu không hỏi lại.
 
 **Độ dài buổi học:** chọn ngắn, vừa hoặc dài ở màn đầu; số phút là tổng các bước. **Đọc Substack và báo:** chạm vào bài ở Thư viện là mở ngay trong app (tải qua r.jina.ai lúc bấm, chỉ nhớ trên máy đó), hoặc dán link ở mục Của mình.
+
+## Tab Sức khỏe
+File mới: `apps/suckhoe.html`. File sửa: `index.html` (thêm tab 🥗, thẻ Sức khỏe ở màn Hôm nay, trợ lý đọc được dữ liệu ăn và tập). Không cần chạy thêm gì trong Supabase: dùng chung bảng `docs` (coll `hl` hồ sơ, `hl_meal` bữa ăn, `hl_work` buổi tập, `hl_body` cân nặng, `hl_day` nước và nhận xét ngày, `hl_sum` tổng kết tuần). Ảnh món ăn lưu trong kho ảnh riêng tư `files`, như ảnh check-in.
+
+**Lần đầu:** tab Sức khỏe → Hồ sơ: điền chiều cao, cân nặng, mục tiêu → Lưu. App tính kcal và protein mỗi ngày (BMR × mức đi lại, tăng cơ giảm mỡ = thâm hụt 10%, protein 1,8 g/kg, ngày tập cộng thêm một nửa kcal buổi tập, không bao giờ dưới BMR).
+**Ghi bữa ăn:** 📷 Chụp → Claude ước tính từng món (kcal, đạm, tinh bột, béo, đường thêm, chất xơ, có chiên rán không) → sửa số nếu cần → Lưu. Không có ảnh thì gõ mô tả. Không cần Claude thì “＋ Tự thêm món”.
+**Ghi buổi tập:** loại, nhóm cơ, phút, cường độ, bài và mức tạ. Nếu có thói quen tên “Gym” (hoặc “tập”, “pilates”, “yoga”…) app tự tick +10 XP.
+**Cảnh báo:** tính ngay trên máy, không tốn token (nhiều đồ ngọt, nhiều chiên rán, vượt kcal, nhiều béo; sau 19h thêm thiếu đạm, ít rau, ăn quá ít, uống ít nước).
+**Claude nhận xét:** bấm cuối ngày → nhận xét, thực đơn và bài tập cho ngày mai (hiện lại ở màn ngày hôm sau). Tab Tiến độ có tổng kết tuần.
+**Chi phí:** mỗi ảnh ~1–2 cent với Sonnet, nhận xét ngày ~1 cent.
+
+**Tập (bản mới):** tab Sức khỏe → Tập có 3 phần.
+- *Lộ trình:* plan Slim Body 5 buổi/tuần (Chaiko96) trong `data/hl-videos.json` → `plans`. Chọn "Ngày 1 bắt đầu vào thứ…", bấm ▶ Bắt đầu tập: khởi động (video Drive) → từng bài có video mẫu tự lặp đúng đoạn, đếm hiệp, ghi kg và số lần, tự đếm giờ nghỉ và kêu bíp → giãn cơ → lưu. App nhớ mức tạ lần trước, tự tick thói quen Gym. Thoát giữa chừng vẫn giữ tiến độ trong ngày.
+- *Video:* thư viện ~60 video (Chloe Ting, Emi Wong, Pamela Reif, Caroline Girvan, Heather Robertson, MadFit, growwithjo, Yoga With Adriene, Move With Nicole, Blogilates), lọc theo loại, kênh, độ dài, "không nhảy", ♥ lưu. Xem ngay trong app; xem xong bấm "Tập xong, ghi lại". Thêm video: sửa `data/hl-videos.json` (hướng dẫn ở dòng `note` đầu file).
+- *Nhật ký:* nhóm cơ 7 ngày và lịch sử 4 tuần.
+
+## Review & Reflect
+Thẻ 🪞 ở màn Hôm nay. Claude gom dữ liệu MỌI tab trong kỳ (việc xong/trễ, thói quen, trải nghiệm mới, thu chi, từng trang nhật ký This Life, My World, tiếng Anh, ăn uống, buổi tập, cân nặng) và viết review tuần hoặc tháng, kèm 3 mục tiêu kỳ tới và 3 câu hỏi để bạn tự viết câu trả lời. Lưu trong coll `reviews` (`W<thứ Hai>`, `M<yyyy-mm>`). Thẻ tự nhắc vào T7/CN (review tuần), 3 ngày cuối tháng (review tháng); quên thì T2–T3 / ngày 1–3 vẫn nhắc kỳ trước. Review tháng đọc cả các review tuần và phần bạn tự viết. Chi phí ~2–5 cent/lần với Sonnet.

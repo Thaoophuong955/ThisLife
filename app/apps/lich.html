@@ -6,6 +6,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../core/config.js"></script>
 <script src="../core/life.js"></script>
+<script src="../core/week.js?v=1"></script>
 <style>[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Lịch của tôi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -229,6 +230,16 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;padding:14px 0;m
 .sumrow small{display:block;font-size:12px;color:var(--mute)}
 .sumrow b{font-family:"Space Grotesk";font-size:19px;white-space:nowrap}
 .pos{color:light-dark(#1d8a4f,#5fd896)}.negc{color:var(--red)}
+.vd{margin-top:8px;padding:8px 10px;border-radius:10px;font-size:14px;line-height:1.4;white-space:normal;background:light-dark(#e3f6ea,#10291a);color:light-dark(#14532d,#b7ebc9)}
+.vd.warn{background:light-dark(#fff1d6,#33250b);color:light-dark(#6b4300,#ffd891)}.vd.bad{background:light-dark(#ffe1e1,#3a1416);color:light-dark(#8f1212,#ffb4b4)}
+.wkc .wkh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.wkc .wkh small{color:var(--mute);font-size:13px}
+.wkc .cb:last-of-type{border-bottom:0}.wkc .cb .cbar{background:light-dark(#e2e2e2,#2b2b2b)}
+.wkc .cb .cbar i{background:#2fae6a}.wkc .cb .cbar i.low{background:#e39a2b}.wkc .cb .cbar i.over{background:var(--red)}
+.wkl{list-style:none;margin:8px 0 0;padding:0}
+.wkl li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.wkl li.now{font-weight:700}.wkl li.past{color:var(--mute)}
+.wkl b{font-family:"Space Grotesk";white-space:nowrap}
 .tip{font-size:14px;color:var(--mute);margin:10px 0 0}.tip b{color:var(--ink)}
 .txl{list-style:none;margin:0;padding:0}
 .txl button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;padding:8px 0;border-bottom:1px solid var(--line);min-height:56px}
@@ -691,6 +702,15 @@ function wallet(){const w=(F.cfg&&F.cfg.wallet)||{};if(!w.at)return null;let b=(
 function debtOf(k){const d=(F.cfg&&F.cfg[DEBTS[k].cfg])||{};return (+d.amount||0)+netOf(F.tx.filter(t=>(t.added||'')>(d.at||'')),k)}
 const debt=()=>debtOf('card')+debtOf('momo');
 const freeLeft=fs=>fs.filter(x=>!x.f.fixed&&!isDebtF(x.f)).reduce((s,x)=>s+Math.max(0,x.left),0);
+const weekOf=m=>WeekBudget.calc(F.cfg,F.plans[m||mOff(0)],F.tx,m||mOff(0),today());
+const wkLbl=w=>w.from===w.to?fmt(w.from):fmt(w.from)+' – '+fmt(w.to);
+const wkBar=(b,v)=>'<div class="cbar"><i class="'+(v>b?'over':b&&v/b>=.8?'low':'')+'" style="width:'+(b?Math.min(100,Math.round(v/b*100)):v?100:0)+'%"></i></div>';
+function weekCard(){const W=weekOf(),w=W.cur;if(!w||!w.funds.length)return '';const l=w.left;
+ return '<div class="card wkc"><div class="wkh"><h3>🗓️ Tuần này được tiêu</h3><small>'+esc(wkLbl(w))+'</small></div><div class="big'+(l<0?' negc':'')+'">'+(l<0?'Vượt '+kk(-l):'Còn '+kk(l))+'</div><p>Đã chi '+kk(w.spent)+' / '+kk(w.budget)+(l>0?' · khoảng <b>'+kk(l/W.daysLeft)+'/ngày</b> cho '+W.daysLeft+' ngày':l<0?' · các tuần sau tự giảm để bù lại':'')+'</p>'+
+  w.funds.map(x=>'<div class="cb"><span>'+esc((x.f.emoji||'')+' '+x.f.name)+'</span><b class="'+(x.left<0?'negc':'')+'">'+(x.left<0?'vượt '+kk(-x.left):'còn '+kk(x.left))+' / '+kk(x.budget)+'</b>'+wkBar(x.budget,x.spent)+'</div>').join('')+'</div>'}
+function weekPlan(m){const W=weekOf(m);if(!W.weeks.some(w=>w.funds.length))return '';
+ const fs=funds().filter(WeekBudget.isWeekly).map(f=>f.name).join(', ');
+ return '<div class="card"><h3>🗓️ Mức tiêu mỗi tuần</h3><p>Gồm: '+esc(fs)+'. Tuần nào tiêu lố thì các tuần sau tự giảm.</p><ul class="wkl">'+W.weeks.map(w=>'<li class="'+w.state+'"><span>'+esc(wkLbl(w))+' · '+w.days+' ngày'+(w.state==='now'?' · tuần này':'')+'</span><b class="'+(w.left<0?'negc':'')+'">'+(w.state==='next'&&!w.spent?kk(w.budget):kk(w.spent)+' / '+kk(w.budget))+'</b></li>').join('')+'</ul></div>'}
 const daysLeft=()=>{const r=mRange(mOff(0));return r.days-(+today().slice(8))+1};
 const preStart=()=>!!(F.cfg&&F.cfg.start&&today()<F.cfg.start);
 function alerts(){const a=[];if(!F.cfg||preStart())return a;const m=mOff(0),fs=fundStats(m),w=wallet(),dp=dayPct(m);
@@ -703,7 +723,11 @@ function alerts(){const a=[];if(!F.cfg||preStart())return a;const m=mOff(0),fs=f
   if(isDebtF(x.f)){if(x.st==='neg')a.push({lv:'bad',e:'💳',t:'Nợ tháng này đang tăng thêm '+kk(-x.spent)+' (quẹt thẻ, MoMo nhiều hơn trả)'});return}
   if(x.st==='neg')a.push({lv:'bad',e:'🔴',t:n+' đã vượt '+kk(-x.left)});
   else if(x.st==='low')a.push({lv:'warn',e:'🟠',t:n+' chỉ còn '+kk(x.left)+' ('+Math.max(0,Math.round((1-x.pct)*100))+'%)'});
-  else if(x.st==='fast')a.push({lv:'info',e:'🐇',t:n+' tiêu nhanh hơn lịch: đã dùng '+Math.round(x.pct*100)+'% khi tháng mới qua '+Math.round(dp*100)+'%'})});
+  else if(x.st==='fast'&&!WeekBudget.isWeekly(x.f))a.push({lv:'info',e:'🐇',t:n+' tiêu nhanh hơn lịch: đã dùng '+Math.round(x.pct*100)+'% khi tháng mới qua '+Math.round(dp*100)+'%'})});
+ const wk=weekOf().cur;if(wk)wk.funds.forEach(x=>{const n=(x.f.emoji||'')+' '+x.f.name;
+  if(fs.some(y=>y.f.id===x.f.id&&y.st==='neg'))return;
+  if(x.left<0)a.push({lv:'warn',e:'🗓️',t:n+' vượt mức tuần này '+kk(-x.left)});
+  else if(x.budget&&x.spent/x.budget>=.8&&wk.to>today())a.push({lv:'info',e:'🐇',t:n+' tuần này chỉ còn '+kk(x.left)+' tới '+fmtW(wk.to)})});
  if(new Date().getHours()>=20&&!F.tx.some(t=>t.date===today()))a.push({lv:'info',e:'✍️',t:'Hôm nay chưa ghi khoản nào. Có chi gì không?',act:'add',b:'Ghi'});
  const o={bad:0,warn:1,info:2};return a.sort((x,y)=>o[x.lv]-o[y.lv])}
 function subFin(){
@@ -721,7 +745,10 @@ function afterTx(rec,fid,prevSt){
  if(rec.type==='in')return toast('Đã ghi +'+kk(rec.amount)+' '+CAT[rec.cat].e+'. Nhắn “chia giúp khoản này” để Claude phân vào quỹ ✨');
  const x=fid&&fundSnap(fid);if(!x)return;const n=(x.f.emoji||'')+' '+x.f.name;
  if(x.st==='neg'&&prevSt!=='neg')return popup('🫣',n+' đã vượt '+kk(-x.left),'Không sao, mình cân lại nhé: chuyển từ quỹ còn dư sang, hoặc tiết chế mấy ngày tới. Nhắn “chuyển 300k từ Linh hoạt sang '+x.f.name+'” là xong 🫶',['💸','🫣']);
- if(x.st==='low'&&prevSt!=='low'&&prevSt!=='neg')return popup('🟠',n+' sắp hết','Chỉ còn '+kk(x.left)+' cho '+daysLeft()+' ngày còn lại. Chậm lại xíu nha 🐢',['🟠','🐢'])}
+ if(x.st==='low'&&prevSt!=='low'&&prevSt!=='neg')return popup('🟠',n+' sắp hết','Chỉ còn '+kk(x.left)+' cho '+daysLeft()+' ngày còn lại. Chậm lại xíu nha 🐢',['🟠','🐢']);
+ const W=weekOf(),wx=W.cur&&rec.date>=W.cur.from&&rec.date<=W.cur.to&&W.cur.funds.find(y=>y.f.id===fid);if(!wx||preStart())return;
+ if(wx.left<0&&wx.left+rec.amount>=0)return popup('🗓️',n+' vượt mức tuần này '+kk(-wx.left),'Quỹ tháng vẫn còn '+kk(x.left)+', nhưng các tuần sau sẽ tự giảm để bù. Từ giờ tới '+fmtW(W.cur.to)+' mình chậm lại nha 🐢',['🗓️','🐢']);
+ if(wx.left>=0)toast(n+': tuần này còn '+kk(wx.left))}
 
 /* ---------- finance: render ---------- */
 function moneyHead(){
@@ -730,6 +757,7 @@ function moneyHead(){
  const fs=fundStats(),w=wallet(),fl=freeLeft(fs);
  set('sOver',w==null?'?':kk(w));$('sOver').parentNode.classList.toggle('hot',w!=null&&w<0);set('sToday',kk(fl));set('sWeek',kk(debt()));
  if(preStart()){set('lToday','Tới ngày bắt đầu');set('sToday',diff(F.cfg.start)+' ngày');$('prog').hidden=true;return}
+ const wk=weekOf().cur;if(wk&&wk.funds.length){set('lToday',wk.left<0?'Tuần này vượt':'Tuần này còn');set('sToday',kk(Math.abs(wk.left)))}
  const ex=fs.filter(x=>!isDebtF(x.f)),sp=ex.reduce((s,x)=>s+x.spent,0),al=ex.reduce((s,x)=>s+x.a,0),p=al?sp/al:0,dp=dayPct(mOff(0));
  $('prog').hidden=!al;$('pBar').style.width=Math.min(100,Math.round(p*100))+'%';$('pTxt').textContent='Đã chi '+kk(sp)+'/'+kk(al);
  $('pMood').textContent=p>1?'😱':p>dp+.1?'🐇':p<dp-.1?'🌱':'🐢'}
@@ -760,7 +788,8 @@ function prepHTML(){const c=F.cfg,s=c.start,sm=s.slice(0,7),w=c.wallet||{},n=dif
 function logHTML(){
  const m=mOff(F.lm),r=mRange(m),tx=txIn(r).sort((a,b)=>a.date!==b.date?(a.date<b.date?1:-1):((a.added||'')<(b.added||'')?1:-1)),s=sums(tx);
  let h=(F.lm===0?(preStart()?prepHTML():alertsHTML(4)):'')+'<div class="addrow"><button class="ab out" data-fadd="out">− Ghi chi</button><button class="ab in" data-fadd="in">+ Ghi thu</button><button class="ab" data-fadd="pay">💳 Trả nợ</button></div>';
- if(F.lm===0&&!preStart()){const fl=freeLeft(fundStats(m)),dl=daysLeft();h+='<p class="tip">💡 Còn <b>'+dl+' ngày</b>, quỹ tiêu dùng còn <b>'+kk(fl)+'</b>, tức khoảng <b>'+kk(fl/dl)+'/ngày</b>.</p>'}
+ const wc=F.lm===0&&!preStart()?weekCard():'';h+=wc;
+ if(F.lm===0&&!preStart()&&!wc){const fl=freeLeft(fundStats(m)),dl=daysLeft();h+='<p class="tip">💡 Còn <b>'+dl+' ngày</b>, quỹ tiêu dùng còn <b>'+kk(fl)+'</b>, tức khoảng <b>'+kk(fl/dl)+'/ngày</b>.</p>'}
  h+=navHTML('lm',r.label,F.lm)+'<div class="sumrow"><div><small>Thu</small><b class="pos">+'+kk(s.in)+'</b></div><div><small>Chi</small><b class="negc">−'+kk(s.out)+'</b></div><div><small>Trả nợ</small><b>'+kk(s.pay)+'</b></div></div>';
  if(!tx.length)return h+'<p class="empty">Chưa có khoản nào trong tháng. Bấm “− Ghi chi” hoặc nhắn ở dưới, vd “trưa ăn bún chả 45k”.</p>';
  const days=[...new Set(tx.map(t=>t.date))];
@@ -777,17 +806,18 @@ function fundCard(x,m){const f=x.f,open=F.openF===f.id,dp=m===mOff(0)?dayPct(m):
  const sub=isDebtF(f)?'Giảm nợ ròng tháng này (thẻ + MoMo: trả − quẹt thêm)':'Đã chi '+kk(x.spent)+' / '+kk(x.a)+(()=>{const t=itemsOf(m,f.id);return t&&t.length&&!open?' · '+t.length+' khoản: '+t.slice(0,3).map(i=>(i.n||'…')+' '+kk(i.amount)).join(', ')+(t.length>3?'…':''):''})();
  let h='<div class="fc '+x.st+'"><button data-ffund="'+esc(f.id)+'" aria-expanded="'+open+'"><div class="fh"><span>'+esc((f.emoji||'')+' '+f.name)+(tag?'<span class="tag">'+tag+'</span>':'')+'</span><span>'+esc(right)+'</span></div><div class="fb"><i style="width:'+Math.max(0,Math.min(100,Math.round(x.pct*100)))+'%"></i>'+(dp!=null&&!f.fixed&&!isDebtF(f)?'<em style="left:'+Math.round(dp*100)+'%"></em>':'')+'</div><small>'+esc(sub)+'</small></button>';
  if(open){const tx=txIn(mRange(m)).filter(t=>t.type==='out'&&(t.fund||fundOf(t.cat))===f.id).sort((a,b)=>a.date<b.date?1:-1).slice(0,5);
-  h+='<div class="fx">'+itemsEd(f,m,x.a)+
+  h+='<div class="fx">'+itemsEd(f,m,x.a)+(f.fixed||isDebtF(f)?'':'<button class="btn alt" data-fwk="'+esc(f.id)+'" aria-pressed="'+WeekBudget.isWeekly(f)+'">'+(WeekBudget.isWeekly(f)?'✅ Đang chia theo tuần · bấm để tắt':'🗓️ Chia quỹ này theo tuần')+'</button>')+
    (isDebtF(f)?'<small>Ghi “💳 Trả nợ” mỗi lần thanh toán thẻ hoặc MoMo. Chi bằng thẻ, MoMo trả sau vẫn tính vào quỹ của khoản đó, đồng thời làm nợ tăng.</small>':'<small>Danh mục: '+esc((f.cats||[]).map(c=>CAT[c]?CAT[c].e+' '+CAT[c].n:c).join(', ')||'—')+'</small>')+
    (tx.length?'<ul class="txl">'+tx.map(txRow).join('')+'</ul>':'')+'</div>'}
  return h+'</div>'}
 function planHTML(){
- const m=mOff(F.po),fs=fundStats(m),saved=!!F.plans[m],inc=incomeOf(m),tot=fs.reduce((s,x)=>s+x.a,0),w=wallet(),d=debt(),c=F.cfg;
+ const m=mOff(F.po),fs=fundStats(m),saved=!!F.plans[m],ext=txIn(mRange(m)).filter(t=>t.type==='in'&&t.cat!=='luong').reduce((s,t)=>s+t.amount,0),inc=incomeOf(m)+ext,tot=fs.reduce((s,x)=>s+x.a,0),w=wallet(),d=debt(),c=F.cfg;
  const dq=fs.find(x=>isDebtF(x.f)),payM=dq&&dq.a>0?Math.ceil(Math.max(0,d)/dq.a):null;
  const tm=txIn(mRange(mOff(0))),paid=tm.filter(t=>t.type==='pay').reduce((s,t)=>s+t.amount,0),swiped=tm.filter(t=>t.type==='out'&&DEBTS[t.src]).reduce((s,t)=>s+t.amount,0);
  let h=navHTML('po',mLabel(m),F.po);
  h+='<div class="card"><h3>'+(saved?'✅ Plan '+esc(mLabel(m).toLowerCase())+' đã chốt':'📝 Đang dùng plan mặc định')+'</h3><p>'+(saved?'Sửa từng quỹ bên dưới, hoặc nhờ Claude cân lại.':'Chốt để giữ nguyên plan tháng này, kể cả khi bạn đổi plan mặc định sau này.')+'</p><div class="btns">'+(saved?'':'<button class="btn" data-fact="saveplan">Chốt plan tháng này</button>')+'<button class="btn alt" data-q="Lập plan chi tiêu '+esc(mLabel(m).toLowerCase())+' giúp mình dựa trên nợ thẻ, số dư và chi tiêu tháng trước">✨ Claude đề xuất plan</button></div></div>';
- h+='<div class="kp"><div><b>'+kk(inc)+'</b>Thu nhập dự kiến</div><div><b>'+kk(tot)+'</b>Đã phân bổ</div><div><b class="'+(inc-tot<0?'negc':'')+'">'+kk(inc-tot)+'</b>Chưa phân bổ</div></div>';
+ h+='<div class="kp"><div><b>'+kk(inc)+'</b>'+(ext?'Thu nhập (có '+kk(ext)+' ngoài lương)':'Thu nhập dự kiến')+'</div><div><b>'+kk(tot)+'</b>Đã phân bổ</div><div><b class="'+(inc-tot<0?'negc':'')+'">'+kk(inc-tot)+'</b>Chưa phân bổ</div></div>';
+ h+=weekPlan(m);
  h+='<h2>Các quỹ<span>bấm để sửa</span></h2>'+fs.map(x=>fundCard(x,m)).join('');
  h+='<div class="card"><h3>💳 Tổng nợ</h3><div class="big negc">'+kk(d)+'</div>'+Object.keys(DEBTS).map(k=>'<p>'+DEBTS[k].e+' '+DEBTS[k].name+': <b>'+kk(debtOf(k))+'</b></p>').join('')+'<p>Tháng này: trả '+kk(paid)+' · quẹt thêm '+kk(swiped)+'</p>'+(payM?'<p>Nếu mỗi tháng giảm ròng '+kk(dq.a)+' và không phát sinh thêm: khoảng <b>'+payM+' tháng</b> nữa hết nợ (chưa tính lãi).</p>':'')+
   '<div class="set">'+Object.keys(DEBTS).map(k=>'<label>'+DEBTS[k].name+' theo sao kê<input inputmode="decimal" id="fDebt_'+k+'" placeholder="'+esc(kk(debtOf(k)))+'"></label>').join('')+'</div><div class="btns"><button class="btn alt" data-fact="debtset">Cập nhật nợ</button></div></div>';
@@ -918,6 +948,8 @@ ${preStart()?'Sổ chính thức bắt đầu từ '+F.cfg.start+' (plan tháng 
 Thu nhập/tháng: ${incomeOf(m)}. Plan ${mLabel(m)}: ${F.plans[m]?'đã chốt':'đang dùng mặc định'}. Còn ${daysLeft()} ngày trong tháng.
 Quỹ tháng này (id, tên, phân bổ, đã chi, còn, trạng thái, danh mục). Quỹ kind=debt: "đã chi" = số nợ giảm ròng (trả − quẹt thêm), "còn" = còn phải giảm thêm:
 ${JSON.stringify(fs.map(x=>({id:x.f.id,ten:x.f.name,kind:x.f.kind||(x.f.fixed?'fixed':'flex'),phan_bo:x.a,da_chi:x.spent,con:x.left,trang_thai:x.st,danh_muc:x.f.cats,gom:itemsOf(m,x.f.id)||undefined})))}${preStart()?'\nKhoản nhỏ đã lên cho '+mLabel(F.cfg.start.slice(0,7))+': '+JSON.stringify(itemsMap(F.cfg.start.slice(0,7)))+' · phân bổ: '+JSON.stringify(allocOf(F.cfg.start.slice(0,7))):''}
+Kế hoạch và quy tắc người dùng đã đặt: ${F.cfg.goals||'(chưa có)'}${F.plans[m]&&F.plans[m].note?' Ghi chú tháng này: '+F.plans[m].note:''}
+Mức tiêu theo tuần (tuần này, thứ 2–chủ nhật cắt theo tháng; tuần trước lố thì tuần sau tự giảm): ${(()=>{const W=weekOf(),w=W.cur;return preStart()?'chưa bắt đầu':JSON.stringify({tu:w.from,den:w.to,con_may_ngay:W.daysLeft,muc:w.budget,da_chi:w.spent,con:w.left,quy:w.funds.map(x=>({id:x.f.id,muc:x.budget,da_chi:x.spent,con:x.left}))})})()}
 Tiền đang có (TK + tiền mặt): ${wallet()==null?'chưa nhập':wallet()}${F.cfg.wallet?' (lần nhập gần nhất: TK '+F.cfg.wallet.bank+', tiền mặt '+F.cfg.wallet.cash+')':''}. Nợ hiện tại: thẻ tín dụng ${debtOf('card')}, MoMo ${debtOf('momo')}, tổng ${debt()}. Nguồn chi mặc định: ${F.cfg.defSrc||'card'}.
 Tháng trước (${mLabel(pm)}): thu ${pd_.s.in}, chi ${pd_.s.out}, theo danh mục ${JSON.stringify(pd_.byCat)}.
 Chi thẻ trung bình T8–T10/2026 trước khi lập plan: ${JSON.stringify(F.cfg.baseline||{})}.
@@ -936,8 +968,10 @@ Quy tắc:
 - Thanh toán thẻ tín dụng → tx_add type "pay", cat "trano"; trả MoMo → type "pay", cat "tramomo"; src bank hoặc cash (không tính là chi).
 - Ưu tiên trả nợ: khoản nhỏ, phí trễ hạn cao (MoMo) dứt điểm trước nếu được, rồi dồn vào thẻ tín dụng; luôn trả tối thiểu đúng hạn cả hai.
 - Lương về → tx_add type "in" cat "luong", không cộng thêm vào quỹ (lương đã nằm trong plan).
-- Tiền ngoài lương (thưởng, thu phụ, hoàn tiền lớn) → tx_add "in" + các op alloc_add chia vào quỹ. Khi còn nợ thẻ: ≥50% vào quỹ trano (và khuyên trả thẻ ngay), phần còn lại bù quỹ đang âm rồi linhhoat; tiêu dùng vui tối đa 10–20%. Nói rõ cách chia.
-- Sau khoản chi: nói quỹ đó còn bao nhiêu. Nếu quỹ âm/sắp hết, ví âm hoặc nợ thẻ tăng → cảnh báo rõ và đề xuất alloc_move từ quỹ còn dư (không lấy từ quỹ fixed hay debt trừ khi người dùng đồng ý).
+- Tiền ngoài lương (thưởng, thu phụ, hoàn tiền) → chỉ ghi tx_add "in", CHƯA chia vào quỹ. Trong reply đề xuất cách chia bằng số tiền cụ thể, cộng lại đúng bằng khoản vừa nhận, mỗi dòng kèm lý do ngắn, dựa trên tình hình thật ở trên. Thứ tự: (1) bù khoản cố định, khoản đến hạn hoặc quỹ đang âm tháng này; (2) dứt điểm MoMo; (3) trả thẻ tín dụng (lãi khoảng 22%/năm nên ưu tiên trước tiết kiệm và trả trước nợ nhà); (4) hết nợ thẻ rồi mới dồn quỹ dự phòng tới 1 tháng rồi 3 tháng chi phí thiết yếu; (5) sau đó mới trả trước nợ nhà (nhắc hỏi phí trả trước hạn). Thưởng cho bản thân tối đa 5–10%. Kết bằng câu hỏi "Chia như vậy nhé?".
+- Người dùng đồng ý cách chia vừa đề xuất (hoặc sửa số) → alloc_add cho từng quỹ theo số đã chốt, KHÔNG ghi lại khoản thu. Nhắc chuyển tiền/trả thẻ thật ngay hôm nay; khi nào họ báo đã trả mới ghi tx_add "pay".
+- Sau khoản chi: tự chọn đúng danh mục để tiền vào đúng quỹ, reply 1–2 câu nói đã xếp vào quỹ nào. App TỰ hiện số còn lại của tuần và tháng ngay bên dưới, nên đừng tự tính lại các số đó. Nếu khoản này làm quỹ âm, vượt mức tuần hoặc quẹt thẻ ngoài gói đăng ký → nhắc thẳng, nhẹ nhàng, kèm 1 việc cụ thể nên làm; muốn bù thì đề xuất alloc_move và hỏi trước, chưa tự chuyển (không lấy từ quỹ fixed hay debt).
+- Không rõ khoản chi thuộc mục nào → vẫn ghi vào mục gần nhất và hỏi lại 1 câu có đúng không.
 - "Mua X được không" → xét quỹ liên quan, số ngày còn lại, nợ thẻ; trả lời thẳng: nên / chưa nên / chờ. Với đồ mua sắm, làm đẹp không thiết yếu, gợi ý chờ 48 giờ. ops rỗng.
 - "Lập plan tháng" → plan_set {"month":"YYYY-MM","alloc":{id:số},"income":số}: cố định trước, rồi trano, rồi quỹ sinh hoạt theo chi thực tế tháng trước; tổng phân bổ = thu nhập. Giải thích 2–4 dòng.
 - Đổi phân bổ một quỹ → alloc_set {"fund","amount"}; chuyển giữa quỹ → alloc_move {"from","to","amount"}.
@@ -946,19 +980,30 @@ Quy tắc:
 - Thêm quỹ → fund_new {"id"(không dấu),"name","emoji","plan","cats":[id danh mục]}; sửa → fund_edit {"fund","set":{"name"?,"emoji"?,"plan"?,"cats"?}}.
 - Ghi nhầm → tx_edit {"id","set":{...}} hoặc tx_del {"id"} (khớp theo nội dung).
 - "Tổng kết hôm nay/tuần/tháng" → tóm tắt thu, chi, quỹ nổi bật, 1 lời khen + 1 điều chỉnh. ops rỗng.
-- Còn bao nhiêu để tiêu → nêu tổng quỹ tiêu dùng còn và trung bình/ngày.
+- Còn bao nhiêu để tiêu → nêu mức TUẦN NÀY còn trước và trung bình/ngày tới hết tuần, rồi mới tới quỹ tháng. Sau khoản chi thuộc quỹ chia tuần cũng nói tuần này còn bao nhiêu.
+- Bật/tắt chia một quỹ theo tuần → fund_edit với "set":{"weekly":true|false}.
 - Không bịa số. Bạn không phải chuyên gia tư vấn tài chính được cấp phép: với vay, đầu tư, quyết định lớn chỉ đưa thông tin để người dùng tự cân nhắc.
 - Mơ hồ → hỏi lại 1 câu, ops rỗng. reply không liệt kê lại từng op (app tự hiện).
 
 Chỉ trả về DUY NHẤT một JSON hợp lệ, không markdown:
 {"reply":"...","ops":[{"op":"tx_add","type":"out","amount":45000,"cat":"an_uong","src":"card","date":"${t}","note":"bún chả"}]}`}
-async function runFinOps(ops){const done=[],undo=[],m=mOff(0);
+/* Số còn lại sau khi ghi, do app tự tính (không để Claude tính) */
+function verdicts(fids,swiped){const out=[];if(preStart())return out;const W=weekOf().cur;
+ [...new Set(fids)].forEach(id=>{const x=fundSnap(id);if(!x)return;const n=(x.f.emoji||'')+' '+x.f.name,w=W&&W.funds.find(y=>y.f.id===id);
+  const mt=x.left<0?'quỹ tháng đã vượt '+kk(-x.left):'quỹ tháng còn '+kk(x.left);
+  if(w){const bad=w.left<0||x.left<0,low=!bad&&w.budget&&w.spent/w.budget>=.8;
+   out.push({lv:bad?'bad':low?'warn':'ok',t:(bad?'🔴 ':low?'🟠 ':'🟢 ')+n+': '+(w.left<0?'vượt mức tuần này '+kk(-w.left):'tuần này còn '+kk(w.left))+', '+mt+(w.left<0&&x.left>0?'. Các tuần sau tự giảm để bù.':'')})}
+  else out.push({lv:x.left<0?'bad':x.st==='low'?'warn':'ok',t:(x.left<0?'🔴 ':x.st==='low'?'🟠 ':'🟢 ')+n+': '+mt})});
+ if(swiped)out.push({lv:'warn',t:'💳 Đã ghi là quẹt thẻ/trả sau, nợ tăng '+kk(swiped)+' (tổng nợ '+kk(debt())+'). Nếu trả bằng tài khoản hay tiền mặt thì nhắn mình sửa nhé.'});
+ return out}
+async function runFinOps(ops){const done=[],undo=[],m=mOff(0),fids=[];let swiped=0;
  const fid=x=>{if(!x)return null;x=String(x).toLowerCase();const fs=funds();return ((fs.find(f=>f.id===x)||fs.find(f=>f.name.toLowerCase().includes(x)||x.includes(f.name.toLowerCase())))||{}).id||null};
  for(const o of ops||[]){try{
   if(o.op==='tx_add'){const type=['in','out','pay'].includes(o.type)?o.type:'out',amt=parseAmt(o.amount);if(!(amt>0))continue;
    const cat=CATS[type].some(c=>c[0]===o.cat)?o.cat:type==='pay'?'trano':type==='in'?'khac_in':'khac';
    let src=SRC[o.src]?o.src:type==='out'?(F.cfg.defSrc||'card'):'bank';if(type==='pay'&&DEBTS[src])src='bank';
    const r=await saveTx({type,amount:amt,cat,src,date:/^\d{4}-\d{2}-\d{2}$/.test(o.date||'')?o.date:today(),note:o.note||null});
+   if(type==='out'){if(r.rec.date.slice(0,7)===m)fids.push(r.rec.fund);if(DEBTS[src]&&cat!=='ai')swiped+=amt}
    undo.push(()=>r.ref.delete());done.push((type==='in'?'+':type==='out'?'−':'💳 ')+vnd(amt)+' '+CAT[cat].e+' '+CAT[cat].n+(o.note?' · '+o.note:'')+' ('+SRC[src]+')')}
   else if(o.op==='tx_edit'&&o.set){const t=F.tx.find(x=>x.id===String(o.id));if(!t)continue;const n={...t,...o.set};n.amount=parseAmt(n.amount);if(!(n.amount>0))continue;if(!CATS[n.type]||!CATS[n.type].some(c=>c[0]===n.cat))n.cat=t.cat;if(!SRC[n.src])n.src=t.src;
    const r=await saveTx(n,t.id);undo.push(()=>db.doc('fin_tx/'+t.id).set(strip(r.before)));done.push('Sửa: '+CAT[n.cat].e+' '+CAT[n.cat].n+' → '+vnd(n.amount))}
@@ -984,10 +1029,10 @@ async function runFinOps(ops){const done=[],undo=[],m=mOff(0);
    const cats=(o.cats||[]).filter(c=>CATS.out.some(x=>x[0]===c)),nf={id,name:String(o.name).slice(0,40),emoji:String(o.emoji||'✨').slice(0,8),plan:parseAmt(o.plan)||0,cats};
    const fs=funds().map(f=>({...f,cats:(f.cats||[]).filter(c=>!cats.includes(c))}));undo.push(await cfgUpd({funds:fs.concat([nf])}));done.push('Quỹ mới: '+nf.emoji+' '+nf.name+' ('+kk(nf.plan)+'/tháng)')}
   else if(o.op==='fund_edit'&&o.set){const f=fid(o.fund);if(!f)continue;const s=o.set,cats=Array.isArray(s.cats)?s.cats.filter(c=>CATS.out.some(x=>x[0]===c)):null;
-   const fs=funds().map(x=>{if(x.id!==f)return cats?{...x,cats:(x.cats||[]).filter(c=>!cats.includes(c))}:x;const n={...x};if(s.name)n.name=String(s.name).slice(0,40);if(s.emoji)n.emoji=String(s.emoji).slice(0,8);if(s.plan!=null&&parseAmt(s.plan)>=0)n.plan=parseAmt(s.plan);if(cats)n.cats=cats;return n});
+   const fs=funds().map(x=>{if(x.id!==f)return cats?{...x,cats:(x.cats||[]).filter(c=>!cats.includes(c))}:x;const n={...x};if(s.name)n.name=String(s.name).slice(0,40);if(s.emoji)n.emoji=String(s.emoji).slice(0,8);if(s.plan!=null&&parseAmt(s.plan)>=0)n.plan=parseAmt(s.plan);if(cats)n.cats=cats;if(typeof s.weekly==='boolean')n.weekly=s.weekly;return n});
    undo.push(await cfgUpd({funds:fs}));done.push('Sửa quỹ '+fundName(f))}
  }catch(e){console.warn(e)}}
- return {done,undo}}
+ return {done,undo,fids,swiped}}
 async function sendFin(text){
  if(!sample){bubble('a err','Phần chat cần quyền "hỏi Claude" của trang. Hãy mở app trong Claude và cho phép khi được hỏi.');return}
  if(!db||!F.loaded||!F.cfg){bubble('a err','Sổ thu chi chưa tải xong. Đợi chút rồi thử lại nhé.');return}
@@ -998,13 +1043,15 @@ async function sendFin(text){
   if(out.ops&&out.ops.length){const b=await runFinOps(out.ops);
    if(b.done.length){const box=document.createElement('div');box.className='done';const ul=document.createElement('ul');b.done.forEach(x=>{const li=document.createElement('li');li.textContent=x;ul.appendChild(li)});box.appendChild(ul);
     if(b.undo.length){const u=document.createElement('button');u.textContent='Hoàn tác';u.onclick=async()=>{u.disabled=true;try{for(const f of b.undo.slice().reverse())await f();u.textContent='Đã hoàn tác'}catch(e){u.disabled=false;u.textContent='Hoàn tác thất bại — thử lại'}};box.appendChild(u)}
-    w.appendChild(box)}}
+    w.appendChild(box);
+    if(b.fids.length){await new Promise(r=>setTimeout(r,60));verdicts(b.fids,b.swiped).forEach(v=>{const d=document.createElement('div');d.className='vd '+v.lv;d.textContent=v.t;w.insertBefore(d,box)})}}}
  }catch(e){w.className='m a err';w.textContent=e&&e.code==='rate_limited'?'Claude đang bận, thử lại sau ít phút.':e&&e.code==='not_granted'?(e.message||'Chưa có Claude API key — vào ⚙️ Cài đặt.')+'':'Có lỗi: '+(e&&e.message||'không rõ')+'. Thử lại nhé.';console.warn(e)}
  finally{S.busy=false;$('send').disabled=!$('inp').value.trim();w.scrollIntoView({block:'end'})}}
 function moneyCheer(){if(preStart())return;const t=today();try{if(localStorage.getItem('mcheer-'+t))return;localStorage.setItem('mcheer-'+t,'1')}catch(e){if(S.mcheered)return}S.mcheered=1;
  const a=alerts(),bad=a.filter(x=>x.lv==='bad'),fl=freeLeft(fundStats()),dl=daysLeft(),d=new Date();
  if(d.getDate()<=3&&!F.plans[mOff(0)])return popup('🗓️','Tháng mới rồi!','Lập plan '+mLabel(mOff(0)).toLowerCase()+' trước khi tiêu nha: chốt plan mặc định hoặc nhờ Claude đề xuất theo tình hình nợ thẻ 💪',['🗓️','✨','💰'],'Mở Quỹ & Plan',()=>{F.tab='plan';F.po=0;render()});
  if(bad.length)return popup('🫣','Có '+bad.length+' cảnh báo tài chính',bad[0].t,['⚠️'],'Xem ngay');
+ const W=weekOf(),wk=W.cur;if(wk&&wk.funds.length)return popup('🗓️',wk.left>0?'Tuần này còn '+kk(wk.left):'Tuần này hết mức tiêu rồi',(wk.left>0?'Khoảng '+kk(wk.left/W.daysLeft)+'/ngày tới '+fmtW(wk.to)+'. ':'Ráng giữ tới '+fmtW(wk.to)+' nha, tuần sau có mức mới. ')+'Ghi lại từng khoản để cuối ngày Claude tổng kết cho bạn ✍️✨',['💰','🌱','✨']);
  popup('💰','Hôm nay tiêu ~'+kk(fl/dl)+' thôi nha','Quỹ tiêu dùng còn '+kk(fl)+' cho '+dl+' ngày. Ghi lại từng khoản để cuối ngày Claude tổng kết cho bạn ✍️✨',['💰','🌱','✨'])}
 
 /* ---------- render ---------- */
@@ -1216,6 +1263,7 @@ document.addEventListener('click',e=>{
   saveItems(m,fid,its).then(()=>setTimeout(()=>{const xs=document.querySelectorAll('[data-fit^="'+fid+'|"][data-fit$="|n"]');const x=xs[xs.length-1];if(x)x.focus()},250)).catch(()=>toast('Chưa lưu được — thử lại nhé'));return}
  const fid_=e.target.closest('[data-fitdel]');if(fid_){const[fid,i]=fid_.dataset.fitdel.split('|'),m=mOff(F.po),its=(itemsOf(m,fid)||[]).map(x=>({...x})),gone=its.splice(+i,1)[0];
   saveItems(m,fid,its).then(u=>toast('Đã xóa '+((gone&&gone.n)||'khoản')+' · tổng quỹ '+kk(sumIt(its)),u)).catch(()=>toast('Chưa lưu được — thử lại nhé'));return}
+ const fw=e.target.closest('[data-fwk]');if(fw){const id=fw.dataset.fwk,on=!WeekBudget.isWeekly(funds().find(f=>f.id===id));cfgUpd({funds:funds().map(f=>f.id===id?{...f,weekly:on}:f)}).then(u=>{render();toast(fundName(id)+(on?': đã chia theo tuần':': tính theo cả tháng'),u)}).catch(()=>toast('Chưa lưu được — thử lại nhé'));return}
  const ff=e.target.closest('[data-ffund]');if(ff){F.openF=F.openF===ff.dataset.ffund?null:ff.dataset.ffund;render();return}
  const fm=e.target.closest('[data-fm]');if(fm){const[k,n]=fm.dataset.fm.split('|'),v=F[k]+(+n);if(v<=(k==='po'?poMax():0)){F[k]=v;render()}return}
  const frk=e.target.closest('[data-frk]');if(frk){F.rk=frk.dataset.frk;F.ro=0;render();return}

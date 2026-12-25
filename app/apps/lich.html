@@ -7,7 +7,7 @@
 <script src="../core/config.js"></script>
 <script src="../core/life.js"></script>
 <script src="../core/week.js?v=1"></script>
-<script src="../core/sao-ke.js?v=1"></script>
+<script src="../core/sao-ke.js?v=2"></script>
 <style>[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Lịch của tôi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1063,12 +1063,19 @@ function skRow(r,i){const S0=F.sk,c=CATS[r.kind]||[];
  return '<div class="skr"><div class="t"><input type="checkbox" id="sk'+i+'" data-ski="'+i+'"'+(r.on?' checked':'')+'><label for="sk'+i+'">'+esc(r.odd||/^chưa rõ/i.test(r.about)?r.desc:(r.about||r.desc))+'<small>'+esc(fmtW(r.date)+(r.odd?'':' · '+r.desc))+'</small>'+
   (r.odd?'<span class="skt">❓ Chưa rõ là gì</span>':'')+(r.dup?'<span class="skt">👯 Giống hệt một khoản khác, xem có bị trừ 2 lần không</span>':'')+(r.cat==='phi'&&r.kind==='out'?'<span class="skt">🏦 Phí hoặc lãi</span>':'')+(r.check?'<span class="skt">🔎 So lại số tiền trên sao kê</span>':'')+'</label><b class="'+(r.kind==='in'?'pos':'')+'">'+(r.kind==='in'?'+':r.kind==='pay'?'💳 ':'−')+vnd(r.amount)+'</b></div>'+
   '<div class="c">'+(r.kind==='pay'?'<span style="font-size:13px;color:var(--mute)">Khoản trả nợ</span>':'<select data-skc="'+i+'" aria-label="Nhóm">'+c.map(([id,e,n])=>'<option value="'+id+'"'+(r.cat===id?' selected':'')+'>'+e+' '+esc(n)+'</option>').join('')+'</select>')+(r.kind==='out'?'<button class="sb" data-sk="un" data-i="'+i+'" aria-pressed="'+!!r.un+'">❓ Không nhận ra</button>':'')+'</div></div>'}
+/* Gom theo nơi bán cho dễ soát; khoản lạ lên đầu */
+const skNm=r=>!r.about||/^chưa rõ/i.test(r.about)?r.desc:r.about;
+function skGroups(ms){const g=new Map();ms.forEach((r,i)=>{const nm=r.kind==='pay'?'#'+i:r.kind+skNm(r);if(!g.has(nm))g.set(nm,[]);g.get(nm).push(i)});
+ const T=a=>a.reduce((s,i)=>s+ms[i].amount,0),rank=a=>a.some(i=>ms[i].un)?0:1;
+ return [...g.entries()].sort((a,b)=>rank(a[1])-rank(b[1])||T(b[1])-T(a[1])).map(([nm,a])=>a.length===1?skRow(ms[a[0]],a[0]):'<details data-g="'+esc(nm)+'"'+(F.sk.open&&F.sk.open.has(nm)?' open':'')+'><summary><span style="display:inline-grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;width:calc(100% - 30px);vertical-align:top;overflow-wrap:anywhere"><span>'+esc(skNm(ms[a[0]]))+(ms[a[0]].odd?' ❓':'')+' <small style="color:var(--mute);font-weight:500">· '+a.length+' khoản'+(a.some(i=>ms[i].dup)?' · 👯':'')+'</small></span><span>'+(ms[a[0]].kind==='in'?'+':'−')+vnd(T(a))+'</span></span></summary>'+a.map(i=>skRow(ms[i],i)).join('')+'</details>').join('')}
+document.addEventListener('toggle',e=>{const d=e.target;if(!F.sk||!d.dataset||!d.dataset.g)return;(F.sk.open=F.sk.open||new Set())[d.open?'add':'delete'](d.dataset.g)},true);
 function skHTML(){const k=F.sk;if(!k)return '';
  const top=(t,p)=>'<h3>'+t+'</h3>'+(p?'<p>'+p+'</p>':''),cl='<div class="ckb" style="margin-top:14px"><button type="button" data-sk="close">Đóng</button></div>';
  if(k.st==='odd'){const xs=oddList();return top('❓ Khoản lạ trên sao kê',xs.length?'Thử tìm lại email, hóa đơn hoặc hỏi người nhà. Nếu chắc chắn không phải bạn: khóa thẻ trong app ngân hàng, rồi gọi số in ở mặt sau thẻ để tra soát.':'Không còn khoản lạ nào 🎉')+xs.map(x=>'<div class="skr"><div class="t"><label>'+esc(x.desc)+'<small>'+esc(fmtW(x.date))+' · '+skN(x.src)+'</small></label><b>−'+vnd(x.amount)+'</b></div><div class="c" style="margin-left:0"><button class="sb" data-sk="clear" data-r="'+esc(x.rid)+'" data-i="'+x.i+'">✅ Đã rõ</button></div></div>').join('')+cl}
  if(k.st==='pick')return top('📄 Đối soát sao kê','App so sao kê với sổ của bạn rồi chỉ ra khoản chưa ghi, phí, và khoản lạ. Chưa ghi gì cho tới khi bạn đồng ý.')+
   '<div class="lbl">Sao kê của</div><div class="sc">'+['card','bank','momo'].map(s=>'<button type="button" data-sk="src" data-v="'+s+'" aria-pressed="'+(k.src===s)+'">'+skN(s)+'</button>').join('')+'</div>'+
   '<label class="file"><input type="file" id="skFile" multiple accept=".pdf,.xlsx,.xls,.csv,.txt,application/pdf,image/*"><span>📎 Chọn file sao kê<small>PDF, Excel, CSV hoặc ảnh chụp (chọn được nhiều)</small></span></label>'+
+  '<details style="border:0"><summary>📧 Sao kê nằm trong mail thì sao?</summary><p>Trong Gmail trên iPhone: mở mail, bấm dấu <b>⋯</b> → <b>In</b> → bấm nút <b>Chia sẻ</b> → <b>Lưu vào Tệp</b>. Rồi quay lại đây chọn file PDF vừa lưu.</p></details>'+
   (k.err?'<p style="color:var(--red);margin-top:10px">'+esc(k.err)+'</p>':'')+'<p style="margin-top:12px;font-size:13px">🔒 File không được lưu lại. Phần chữ được gửi cho Claude để đọc, số tài khoản và số thẻ dài đã che trước. Ảnh chụp thì gửi nguyên ảnh, bạn cắt bớt phần số thẻ nếu muốn.</p>'+cl;
  if(k.st==='pw')return top('🔑 File có mật khẩu',(k.wrong?'<b style="color:var(--red)">Chưa đúng, thử lại nhé.</b> ':'')+'Mật khẩu ngân hàng gửi kèm email sao kê. Chỉ dùng để mở file trên máy này, không lưu và không gửi đi.')+'<form id="skPwF"><input type="password" id="skPw" autocomplete="off" aria-label="Mật khẩu file"><div class="ckb" style="margin-top:12px"><button type="button" data-sk="close">Hủy</button><button type="submit" class="go">Mở file</button></div></form>';
  if(k.st==='run')return top('⏳ Đang đọc sao kê',esc(k.msg||'Đang mở file…'))+'<div class="pb" style="height:10px;background:var(--card);border-radius:5px;overflow:hidden"><i style="display:block;height:100%;width:'+(k.p||4)+'%;background:var(--ink)"></i></div><p style="margin-top:12px">Thường mất dưới 1 phút. Bạn giữ màn hình này nhé.</p>'+cl;
@@ -1079,7 +1086,7 @@ function skHTML(){const k=F.sk;if(!k)return '';
  const w=[];if(k.x.total&&Math.abs(k.x.total-so)>1000)w.push('Sao kê in tổng '+vnd(k.x.total)+', lệch '+vnd(Math.abs(k.x.total-so))+' so với tổng đọc được. Có thể sót dòng, hoặc ngân hàng tính tổng theo cách khác.');
  if(k.x.bad)w.push(k.x.bad+' dòng đọc không rõ nên đã bỏ qua.');if(k.cut)w.push('File dài quá nên chỉ đọc 10 trang đầu.');
  w.forEach(t=>h+='<div class="vd warn">⚠️ '+esc(t)+'</div>');
- if(M.miss.length)h+='<div class="lbl" style="margin-top:16px">Sao kê có, sổ chưa có'+(ms?' · '+vnd(ms):'')+'</div>'+M.miss.map(skRow).join('');
+ if(M.miss.length)h+='<div class="lbl" style="margin-top:16px">Sao kê có, sổ chưa có'+(ms?' · '+vnd(ms):'')+'</div>'+'<p style="margin:4px 0 8px"><button class="sb" data-sk="all">'+(n?'Bỏ chọn hết':'Chọn hết')+'</button></p>'+(k.old?'<p>Khoản trước '+esc(fmt(k.old))+' (ngày sổ bắt đầu) đang để không chọn. Bạn chỉ cần lướt xem có khoản nào lạ.</p>':'')+skGroups(M.miss);
  else h+='<div class="vd">🎉 Mọi khoản trên sao kê đều đã có trong sổ.</div>';
  if(wr.length)h+='<details open><summary>🔀 Ghi khác cách trả ('+wr.length+')</summary><p>Có trong sao kê '+skN(k.src)+' nhưng sổ ghi kiểu khác.</p>'+wr.map(x=>'<div class="skr"><div class="t"><label>'+esc((CAT[x.t.cat]||{}).n||'')+(x.t.note?' · '+esc(x.t.note):'')+'<small>'+esc(fmtW(x.t.date))+' · sổ ghi '+SRC[x.t.src]+' · sao kê: '+esc(x.r.desc)+'</small></label><b>'+vnd(x.t.amount)+'</b></div><div class="c" style="margin-left:0"><button class="sb" data-sk="fix" data-id="'+esc(x.t.id)+'">Đổi sang '+SRC[k.src]+'</button></div></div>').join('')+'</details>';
  if(M.extra.length)h+='<details open><summary>👀 Sổ có, sao kê không có ('+M.extra.length+')</summary><p>Có thể ghi trùng, ghi nhầm cách trả, hoặc ngân hàng chưa cập nhật.</p><ul class="txl">'+M.extra.map(txRow).join('').replace(/data-ftx=/g,'data-sk="edit" data-id=')+'</ul></details>';
@@ -1097,7 +1104,7 @@ async function skRun(files){const k=F.sk,live=()=>F.sk===k;
   if(!live())return;x.rows=x.rows.filter(r=>r.date<=addD(today(),1)&&r.date>=addD(today(),-500));
   if(!x.rows.length)throw new Error('Không thấy giao dịch nào trong file này. Kiểm tra đúng file sao kê chưa nhé.');
   x.rows.forEach(r=>{if(CATS[r.kind]&&!CATS[r.kind].some(c=>c[0]===r.cat))r.cat=r.kind==='pay'?(k.src==='momo'?'tramomo':'trano'):r.kind==='in'?(k.src==='bank'?'khac_in':'hoantien'):'khac'});
-  k.x=x;k.m=SaoKe.match(x.rows,F.tx,k.src);k.m.miss.forEach(r=>{r.on=true;r.un=r.odd});k.st='res';$('skBox').scrollTop=0;skDraw()
+  k.x=x;k.m=SaoKe.match(x.rows,F.tx,k.src);{const st=mStart();k.m.miss.forEach(r=>{r.on=!(st&&r.date<st);r.un=r.odd});k.old=k.m.miss.some(r=>!r.on)?st:null}k.st='res';$('skBox').scrollTop=0;skDraw()
  }catch(e){if(!live()||e.cancel)return;console.warn(e);k.st='pick';k.err=e.code==='rate_limited'?'Claude đang bận, thử lại sau ít phút nhé.':(e.message||'Có lỗi khi đọc file.');skDraw()}}
 async function skSave(){const k=F.sk;if(k.busy)return;k.busy=true;skDraw();const M=k.m,ids=[];
  try{
@@ -1116,6 +1123,7 @@ async function skGo(a,el){const k=F.sk;
  else if(a==='close')skClose();
  else if(a==='src'){k.src=el.dataset.v;skDraw()}
  else if(a==='un'){const r=k.m.miss[+el.dataset.i];r.un=!r.un;skDraw()}
+ else if(a==='all'){const on=!k.m.miss.some(r=>r.on);k.m.miss.forEach(r=>r.on=on);skDraw()}
  else if(a==='save')skSave();
  else if(a==='edit'){const id=el.dataset.id;skClose();openTx(null,id)}
  else if(a==='fix'){const id=el.dataset.id;el.disabled=true;try{await db.doc('fin_tx/'+id).update({src:k.src,updated:stamp()});const x=k.m.ok.find(x=>x.t.id===id);if(x){x.wrong=false;x.t={...x.t,src:k.src}}skDraw()}catch(e){el.disabled=false;toast('Chưa đổi được')}}

@@ -6,7 +6,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../core/config.js"></script>
 <script src="../core/life.js"></script>
-<script src="../core/week.js?v=1"></script>
+<script src="../core/week.js?v=2"></script>
 <script src="../core/sao-ke.js?v=3"></script>
 <style>[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Lịch của tôi</title>
@@ -781,7 +781,7 @@ function alerts(){const a=[];if(!F.cfg||preStart())return a;const m=mOff(0),fs=f
  if(new Date().getHours()>=20&&!F.tx.some(t=>t.date===today()))a.push({lv:'info',e:'✍️',t:'Hôm nay chưa ghi khoản nào. Có chi gì không?',act:'add',b:'Ghi'});
  const o={bad:0,warn:1,info:2};return a.sort((x,y)=>o[x.lv]-o[y.lv])}
 function subFin(){
- db.doc('fin/cfg').onSnapshot(s=>{if(s.exists)F.cfg=s.data();else if(!s.metadata.fromCache)F.cfg=null;if(!s.metadata.fromCache)F.cfgSeen=true;render()},e=>console.warn(e));
+ db.doc('fin/cfg').onSnapshot(s=>{if(s.exists)F.cfg=WeekBudget.live(s.data());else if(!s.metadata.fromCache)F.cfg=null;if(!s.metadata.fromCache)F.cfgSeen=true;render()},e=>console.warn(e));
  db.collection('fin_tx').onSnapshot(s=>{F.tx=s.docs.map(d=>({id:d.id,...d.data()})).filter(t=>t.date&&+t.amount>0).map(t=>({...t,amount:+t.amount}));F.loaded=true;render()},e=>console.warn(e));
  db.collection('fin_rec').onSnapshot(s=>{F.rec=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.warn(e));
  db.collection('fin_plan').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());F.plans=o;render()},e=>console.warn(e))}
@@ -813,7 +813,7 @@ function moneyHead(){
  $('prog').hidden=!al;$('pBar').style.width=Math.min(100,Math.round(p*100))+'%';$('pTxt').textContent='Đã chi '+kk(sp)+'/'+kk(al);
  $('pMood').textContent=p>1?'😱':p>dp+.1?'🐇':p<dp-.1?'🌱':'🐢'}
 function alertsHTML(n){const a=alerts().slice(0,n);return a.length?'<ul class="al">'+a.map(x=>'<li class="'+x.lv+'"><span>'+x.e+'</span><span>'+esc(x.t)+'</span>'+(x.act?'<button data-falert="'+x.act+'">'+esc(x.b||'Xem')+'</button>':'')+'</li>').join('')+'</ul>':''}
-const poMax=()=>preStart()?Math.max(1,Math.round((pd(F.cfg.start.slice(0,7)+'-01')-pd(mOff(0)+'-01'))/(30.4*864e5))):0;
+const poMax=()=>preStart()?Math.max(1,Math.round((pd(F.cfg.start.slice(0,7)+'-01')-pd(mOff(0)+'-01'))/(30.4*864e5))):1;
 const navHTML=(k,label,off)=>'<div class="fnav"><button data-fm="'+k+'|-1" aria-label="Trước">‹</button><b>'+esc(label)+'</b><button data-fm="'+k+'|1" aria-label="Sau"'+(off>=(k==='po'?poMax():0)?' disabled style="opacity:.3"':'')+'>›</button></div>';
 function txRow(t){const c=CAT[t.cat]||{e:'❔',n:t.cat},sign=t.type==='in'?'+':t.type==='pay'?'':'−';
  const sub=[t.note,t.type==='out'?fundName(t.fund||fundOf(t.cat)):null,SRC[t.src]].filter(Boolean).join(' · ');
@@ -838,7 +838,8 @@ function prepHTML(){const c=F.cfg,s=c.start,sm=s.slice(0,7),w=c.wallet||{},n=dif
   '</ul>'}
 /* Tổng quan theo ngày / tuần / tháng, tính từ ngày đang xem F.d */
 const mStart=()=>F.cfg&&F.cfg.start||'';
-const maxD=()=>{const a=mStart()>today()?mStart():today();return mRange(a.slice(0,7)).to};
+const draft=()=>!!(F.cfg&&F.cfg.real&&today()<F.cfg.real);
+const maxD=()=>{const a=[today(),mStart(),draft()?F.cfg.real:''].sort().pop();return mRange(a.slice(0,7)).to};
 function overview(){
  const d=F.d||today(),m=d.slice(0,7),W=weekOf(m),w=W.weeks.find(x=>d>=x.from&&d<=x.to),k=F.per,mr=mRange(m);
  const r=k==='day'?{from:d,to:d}:k==='week'?{from:w.from,to:w.to}:{from:mr.from,to:mr.to};
@@ -857,7 +858,7 @@ const leftTxt=(b,v)=>v>b?'<em>Lố '+kk(v-b)+'</em>':b>v?'Còn '+kk(b-v):'Hết 
 function ovCard(o){
  const cell=x=>'<div><b>'+esc((x.f.emoji||'')+' '+x.f.name)+'</b><small>'+(o.on?leftTxt(x.budget,x.spent)+' / '+kk(x.budget):'Đã chi '+kk(x.spent))+'</small>'+(o.on?bgBar(x.budget,x.spent):'')+'</div>';
  let h='<div class="card ov">';
- if(!o.on)h+='<div class="kc"><b>'+kk(o.out.reduce((s,t)=>s+t.amount,0))+'</b><span>đã chi</span></div><p>Mức tiêu tính từ '+esc(fmt(mStart()))+'. Giờ bạn cứ ghi thử cho quen tay.</p><div class="btns"><button class="btn alt" data-fd="'+esc(mStart())+'">Xem trước mức '+(o.k==='day'?'ngày':o.k==='week'?'tuần':'tháng')+' đầu tiên</button></div>';
+ if(!o.on)h+='<div class="kc"><b>'+kk(o.out.reduce((s,t)=>s+t.amount,0))+'</b><span>đã chi</span></div>'+(preStart()?'<p>Mức tiêu tính từ '+esc(fmt(mStart()))+'. Giờ bạn cứ ghi thử cho quen tay.</p><div class="btns"><button class="btn alt" data-fd="'+esc(mStart())+'">Xem trước mức '+(o.k==='day'?'ngày':o.k==='week'?'tuần':'tháng')+' đầu tiên</button></div>':'<p>Kỳ này chưa có plan nên chỉ xem đã chi bao nhiêu.</p>');
  else{h+='<div class="kc"><b>'+(o.left<0?'<em>Lố '+kk(-o.left)+'</em>':'Còn '+kk(o.left))+'</b><span>đã chi '+kk(o.X)+' / '+kk(o.B)+'</span></div>'+bgBar(o.B,o.X);
   if(o.main.length)h+='<div class="mac">'+o.main.map(cell).join('')+'</div>';
   if(o.fixed.length)h+='<div class="pays" style="display:block"><b>Cố định & để dành</b> (không tính vào số trên)</div><div class="mac" style="margin-top:8px">'+o.fixed.map(cell).join('')+'</div>'}
@@ -895,6 +896,7 @@ function logHTML(){
  const tx=o.tx.slice().sort((a,b)=>a.date!==b.date?(a.date<b.date?1:-1):((a.added||'')<(b.added||'')?1:-1));
  let h=perHTML();
  h+='<div class="fnav"><button data-fd="'+o.prev+'" aria-label="Trước">‹</button><b>'+esc(o.lab)+'</b><button data-fd="'+o.next+'" aria-label="Sau"'+(o.next>maxD()?' disabled style="opacity:.3"':'')+'>›</button></div>';
+ if(draft()&&o.on&&o.d<F.cfg.real)h+='<p class="tip" style="margin:0 0 10px">🧪 Đang chạy nháp như thật. Sổ chính thức từ '+esc(fmt(F.cfg.real))+'.</p>';
  h+=netCard(o,s)+ovCard(o);
  h+='<div class="macts"><button class="main" data-fadd="out"><i>💸</i>Ghi chi</button><button data-fadd="in"><i>💰</i>Ghi thu</button><button data-fadd="pay"><i>💳</i>Trả nợ</button></div>';
  const days=[...new Set(tx.map(t=>t.date))];
@@ -1142,7 +1144,7 @@ function finPrompt(text){const t=today(),m=mOff(0),fs=fundStats(m),pm=mOff(-1),p
 Hôm nay: ${fmtW(t)}/${t.slice(0,4)} (${t}). Ngày gần đây: ${cal.join('; ')}.
 Mục tiêu người dùng: nắm rõ tài chính, chi tiêu có chủ đích, trả dứt nợ thẻ tín dụng, xây tài chính dài hạn. Họ tự nhận hay tiêu ngay khi có tiền, nhất là mua sắm & làm đẹp.
 
-${preStart()?'Sổ chính thức bắt đầu từ '+F.cfg.start+' (plan tháng '+(+F.cfg.start.slice(5,7))+'/'+F.cfg.start.slice(0,4)+' là plan đầu tiên); trước đó là giai đoạn chuẩn bị, khoản ghi thử không cần phân tích sâu. "Lập plan" lúc này mặc định là plan tháng bắt đầu.\n':''}Ngày nhận lương: ${F.cfg.payday||'chưa biết'}.
+${preStart()?'Sổ chính thức bắt đầu từ '+F.cfg.start+' (plan tháng '+(+F.cfg.start.slice(5,7))+'/'+F.cfg.start.slice(0,4)+' là plan đầu tiên); trước đó là giai đoạn chuẩn bị, khoản ghi thử không cần phân tích sâu. "Lập plan" lúc này mặc định là plan tháng bắt đầu.\n':''}${draft()?'Tháng 12/2026 là tháng chạy nháp nhưng xử lý y như thật (cảnh báo, nhận xét đầy đủ); sổ chính thức từ '+F.cfg.real+'. Plan tháng 1/2027 đã có: '+JSON.stringify(allocOf('2027-01'))+'; muốn sửa plan đó thì dùng "month":"2027-01".\n':''}Ngày nhận lương: ${F.cfg.payday||'chưa biết'}.
 Thu nhập/tháng: ${incomeOf(m)}. Plan ${mLabel(m)}: ${F.plans[m]?'đã chốt':'đang dùng mặc định'}. Còn ${daysLeft()} ngày trong tháng.
 Quỹ tháng này (id, tên, phân bổ, đã chi, còn, trạng thái, danh mục). Quỹ kind=debt: "đã chi" = số nợ giảm ròng (trả − quẹt thêm), "còn" = còn phải giảm thêm:
 ${JSON.stringify(fs.map(x=>({id:x.f.id,ten:x.f.name,kind:x.f.kind||(x.f.fixed?'fixed':'flex'),phan_bo:x.a,da_chi:x.spent,con:x.left,trang_thai:x.st,danh_muc:x.f.cats,gom:itemsOf(m,x.f.id)||undefined})))}${preStart()?'\nKhoản nhỏ đã lên cho '+mLabel(F.cfg.start.slice(0,7))+': '+JSON.stringify(itemsMap(F.cfg.start.slice(0,7)))+' · phân bổ: '+JSON.stringify(allocOf(F.cfg.start.slice(0,7))):''}

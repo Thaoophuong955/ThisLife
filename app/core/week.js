@@ -47,5 +47,8 @@
     const cur = weeks.find(w => w.state === 'now') || null;
     return { weeks, cur, daysLeft: cur ? +cur.to.slice(8) - +today.slice(8) + 1 : 0 };
   }
-  window.WeekBudget = { calc, isWeekly };
+  /* Tháng 12/2026 chạy nháp như thật: sổ chính thức từ 1/1/2027 nhưng mức tiêu và cảnh báo bật từ 1/12.
+     Không ghi đè dữ liệu gốc, chỉ đổi khi đọc. */
+  const live = cfg => cfg && cfg.start === '2027-01-01' ? { ...cfg, start: '2026-12-01', real: '2027-01-01' } : cfg;
+  window.WeekBudget = { calc, isWeekly, live };
 })();

@@ -41,6 +41,7 @@ h1,h2,h3,p{margin:0}
 .btn:disabled{opacity:.4;cursor:default}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.acts.four{grid-template-columns:repeat(4,1fr);gap:7px}.acts.four button{font-size:clamp(12px,3.3vw,14px)}
 .acts button{min-height:72px;border-radius:16px;background:var(--card);font-weight:600;font-size:14px;text-align:center;line-height:1.25;padding:8px 4px}
 .acts button i{display:block;font-style:normal;font-size:24px;margin-bottom:2px}
 .acts button.main{background:var(--ink);color:var(--bg)}
@@ -332,6 +333,17 @@ function shrink(file,max,q){return new Promise((res,rej)=>{const u=URL.createObj
  im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=R(im.width*k);c.height=R(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
   const url=c.toDataURL('image/jpeg',q);c.toBlob(b=>res({blob:b,url}),'image/jpeg',q)};
  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Không đọc được ảnh này, thử chụp lại hoặc chọn ảnh JPG/PNG.'))};im.src=u})}
+/* Ngày giờ chụp ghi trong ảnh JPG (EXIF). Ảnh chụp màn hình hoặc ảnh tải từ Zalo, Facebook thường không có. */
+async function exifTime(file){try{
+ const v=new DataView(await file.slice(0,262144).arrayBuffer());if(v.getUint16(0)!==0xFFD8)return null;
+ let o=2;while(o+4<v.byteLength){const mk=v.getUint16(o),len=v.getUint16(o+2);
+  if(mk===0xFFE1&&v.getUint32(o+4)===0x45786966){const b=o+10,le=v.getUint16(b)===0x4949,u2=p=>v.getUint16(p,le),u4=p=>v.getUint32(p,le);
+   const find=(ifd,tag)=>{const n=u2(ifd);for(let i=0;i<n;i++){const e=ifd+2+i*12;if(u2(e)===tag)return e}return 0};
+   const i0=b+u4(b+4),ex=find(i0,0x8769),e=ex&&find(b+u4(ex+8),0x9003)||find(i0,0x0132);if(!e)return null;
+   const p=b+u4(e+8);let t='';for(let i=0;i<19;i++)t+=String.fromCharCode(v.getUint8(p+i));
+   const m=t.match(/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d)/);return m&&+m[1]>2000?{d:m[1]+'-'+m[2]+'-'+m[3],t:m[4]+':'+m[5]}:null}
+  if((mk&0xFF00)!==0xFF00||mk===0xFFDA)return null;o+=2+len}
+ return null}catch(e){return null}}
 const photoUrl=m=>m.thumb||(m.photo?Life.photoSrc(m.photo):'');
 Life.onPhotos(()=>{if(S.tab==='day')render()});
 
@@ -361,7 +373,7 @@ function vDay(){
   '</div>';
  const cups=Math.max(6,R(t.water/250)),wn=water(d);
  h+='<div class="water" aria-label="Nước uống">'+Array.from({length:cups},(_,i)=>'<button class="cup'+(i<wn?' on':'')+'" data-a="cup" data-i="'+(i+1)+'" aria-label="'+(i+1)+' cốc nước"></button>').join('')+'<span>💧 '+n0(wn*250)+' / '+n0(t.water)+' ml</span></div></div>';
- h+='<div class="acts"><button class="main" data-a="addPhoto"><i>📷</i>Chụp bữa ăn</button><button data-a="addText"><i>✍️</i>Nhập món</button><button data-a="addWork"><i>🏋️</i>Ghi buổi tập</button></div>';
+ h+='<div class="acts four"><button class="main" data-a="addPhoto"><i>📷</i>Chụp bữa ăn</button><button data-a="addLib"><i>🖼️</i>Tải ảnh lên</button><button data-a="addText"><i>✍️</i>Nhập món</button><button data-a="addWork"><i>🏋️</i>Ghi buổi tập</button></div>';
  if(fl.length)h+='<div class="card"><h2>🩺 Nhận xét nhanh</h2>'+fl.map(f=>'<div class="fl '+(f.lv===2?'l2':f.lv===1?'l1':'ok')+'"><i>'+f.ic+'</i><div><b>'+esc(f.t)+'</b><small>'+esc(f.d)+'</small></div></div>').join('')+'</div>';
  // gợi ý từ hôm trước
  const prev=S.days[addD(d,-1)];
@@ -626,16 +638,18 @@ function openSheet(kind){S.sheet=kind;$('sheet').hidden=false;S.err='';drawSheet
 function closeSheet(){S.sheet=null;S.draft=null;S.wd=null;S.vid=null;$('sheet').hidden=true;$('sheetB').innerHTML='';render()}
 function drawSheet(){if(S.sheet==='vid')return;$('sheetB').innerHTML=S.sheet==='meal'?sMeal():S.sheet==='work'?sWork():''}
 function newMeal(photo){const hm=S.date===today()?nowHM():'12:00';S.draft={date:S.date,time:hm,slot:slotOf(hm),name:'',items:[],note:'',img:null,imgUrl:null,blob:null,photo:null,thumb:null,src:photo?'photo':'text',ed:-1,conf:'',aiNote:''};openSheet('meal');
- if(photo){const i=$('fCam');if(i)try{i.click()}catch(e){}}}
+ if(photo){const i=$(photo==='lib'?'fLib':'fCam');if(i)try{i.click()}catch(e){}}}
 function editMeal(id){const m=S.meals.find(x=>x.id===id);if(!m)return;S.draft=Object.assign({ed:-1,img:null,imgUrl:null,blob:null,aiNote:''},JSON.parse(JSON.stringify(m)));openSheet('meal')}
 function sMeal(){
  const d=S.draft,tot=mealTot(d),u=d.imgUrl||photoUrl(d);
  let h='<h2>'+(d.id?'Sửa bữa ăn':'Thêm bữa ăn')+'<button data-a="close">Đóng</button></h2>';
  if(u)h+='<div class="ph"><img src="'+esc(u)+'" alt="Ảnh bữa ăn"><button data-a="rmPhoto" aria-label="Bỏ ảnh">✕</button></div>';
  else h+='<div class="pick"><label><input type="file" id="fCam" accept="image/*" capture="environment"><span><i>📷</i>Chụp ảnh</span></label><label><input type="file" id="fLib" accept="image/*"><span><i>🖼️</i>Chọn từ thư viện</span></label></div>';
- h+='<label>Mô tả thêm <small>(tùy chọn, giúp ước tính chuẩn hơn)</small><textarea id="mNote" data-f="note" placeholder="vd: nửa bát cơm, 2 miếng gà rán, trà sữa ít đường 50%">'+esc(d.note)+'</textarea></label>';
+ h+='<label>Ghi chú <small>(để tính đúng phần bạn đã ăn)</small><textarea id="mNote" data-f="note" placeholder="vd: ăn nửa bát cơm, bỏ mỡ, đĩa thịt chia 2 người, thêm 1 trà sữa ít đường">'+esc(d.note)+'</textarea></label>';
+ const y=addD(today(),-1);
+ h+='<label>Ăn hôm nào</label><div class="chips"><button data-a="mDay" data-v="'+today()+'" aria-pressed="'+(d.date===today())+'">Hôm nay</button><button data-a="mDay" data-v="'+y+'" aria-pressed="'+(d.date===y)+'">Hôm qua</button><input type="date" id="mDate" data-f="date" max="'+today()+'" value="'+esc(d.date)+'" aria-label="Ngày ăn" style="flex:1;min-width:140px;margin:0"></div>'+(d.exif?'<p class="mute" style="margin-top:6px">🕒 Lấy theo giờ chụp của ảnh, chưa đúng thì sửa lại nhé.</p>':'');
  h+='<div class="f2"><label>Bữa<select id="mSlot" data-f="slot">'+SLOTS.map(([k,ic,l])=>'<option value="'+k+'"'+(d.slot===k?' selected':'')+'>'+ic+' '+l+'</option>').join('')+'</select></label><label>Giờ<input id="mTime" data-f="time" type="time" value="'+esc(d.time||'')+'"></label></div>';
- h+=S.busy==='meal'?'<div class="load"><i></i></div><p class="mute" style="margin-top:6px">Claude đang nhìn món ăn…</p>':'<div class="btns"><button class="btn" data-a="analyze"'+(u||d.note.trim()?'':' disabled')+'>✨ '+(d.items.length?'Ước tính lại':'Claude ước tính')+'</button><button class="btn alt" data-a="addItem">＋ Tự thêm món</button></div>';
+ h+=S.busy==='meal'?'<div class="load"><i></i></div><p class="mute" style="margin-top:6px">Claude đang nhìn món ăn…</p>':'<div class="btns"><button class="btn" data-a="analyze"'+(u||d.note.trim()?'':' disabled')+'>✨ '+(d.items.length?'Tính lại theo ghi chú':'Claude tính giúp')+'</button><button class="btn alt" data-a="addItem">＋ Tự thêm món</button></div>';
  if(S.err&&S.errAt==='meal')h+='<p class="err">'+esc(S.err)+'</p>';
  if(d.items.length){
   h+='<label>Tên bữa<input id="mName" data-f="name" value="'+esc(d.name)+'" placeholder="vd: Phở bò + trà đá"></label>';
@@ -646,7 +660,7 @@ function sMeal(){
  }
  h+='<div class="btns"><button class="btn" data-a="saveMeal"'+(d.items.length?'':' disabled')+' style="flex:1">Lưu bữa ăn</button>'+(d.id?'<button class="btn alt" data-a="delMeal">Xóa</button>':'')+'</div>';
  return h}
-const SYS_FOOD=`Bạn là chuyên gia dinh dưỡng, ước tính khẩu phần món ăn (đặc biệt món Việt Nam) từ ảnh và mô tả. Ước lượng theo lượng thực tế nhìn thấy: bát cơm Việt ~150–200g cơm, bát phở/bún ~500–650ml, cốc trà sữa M ~500ml. Mô tả của người dùng đúng hơn ảnh khi hai bên khác nhau.
+const SYS_FOOD=`Bạn là chuyên gia dinh dưỡng, ước tính khẩu phần món ăn (đặc biệt món Việt Nam) từ ảnh và mô tả. Ước lượng theo lượng thực tế nhìn thấy: bát cơm Việt ~150–200g cơm, bát phở/bún ~500–650ml, cốc trà sữa M ~500ml. Mô tả của người dùng đúng hơn ảnh khi hai bên khác nhau. Chỉ tính PHẦN NGƯỜI DÙNG ĐÃ ĂN: nếu ghi chú nói ăn một nửa, bỏ lại món nào, chia nhiều người, bỏ da/mỡ hoặc ăn thêm món không có trong ảnh thì cộng trừ đúng như vậy và ghi khẩu phần đã điều chỉnh vào q. Nếu ghi chú nói ảnh chụp lúc ăn dở hoặc đã ăn xong thì ước tính cả phần đã ăn trước đó.
 Chỉ trả về MỘT JSON hợp lệ, không giải thích ngoài JSON:
 {"name":"tên bữa ngắn gọn tiếng Việt","items":[{"n":"tên món","q":"khẩu phần ước tính, vd 1 bát ~180g","kcal":0,"p":0,"c":0,"f":0,"sugar":0,"fiber":0,"veg":0,"fried":false}],"conf":"cao|vừa|thấp","note":"1 câu ngắn: điều chưa chắc hoặc mẹo nhỏ, có thể rỗng"}
 - p, c, f, fiber: gram protein, tinh bột, chất béo, chất xơ. veg: gram rau củ (không tính khoai, ngô).
@@ -673,7 +687,7 @@ async function analyze(){
   if(!d.items.length){S.err=d.aiNote||'Claude không thấy món ăn nào trong ảnh.';S.errAt='meal'}
  }catch(e){S.err=e.code==='rate_limited'?'Claude đang bận, thử lại sau ít phút nhé.':(e.message||'Có lỗi khi gọi Claude.');S.errAt='meal'}
  S.busy=false;if(S.sheet==='meal')drawSheet()}
-function syncInputs(){const d=S.draft;if(!d)return;$('sheetB').querySelectorAll('[data-f]').forEach(el=>{d[el.dataset.f]=el.value})}
+function syncInputs(){const d=S.draft;if(!d)return;$('sheetB').querySelectorAll('[data-f]').forEach(el=>{if(el.dataset.f==='date'&&(!el.value||el.value>today()))return;d[el.dataset.f]=el.value})}
 async function saveMeal(){
  const d=S.draft;syncInputs();
  if(!d.items.length)return;
@@ -686,6 +700,7 @@ async function saveMeal(){
  await Life.db.doc('hl_meal/'+id).set(rec);
  const t=mealTot(rec);
  toast((t.fried?'🍟 ':t.sugar>=15?'🍬 ':t.p>=25?'💪 ':'✅ ')+'Đã lưu '+n0(t.kcal)+' kcal'+(t.p>=25?' · giàu đạm':''));
+ if(S.tab==='day')S.date=rec.date;
  load();closeSheet()}
 
 /* ---------- sheet: buổi tập ---------- */
@@ -771,6 +786,7 @@ document.getElementById('main').addEventListener('click',async e=>{
  else if(a==='next'){if(S.date<today()){S.date=addD(S.date,1);S.err='';render()}}
  else if(a==='today'){S.date=today();render()}
  else if(a==='addPhoto')newMeal(true);
+ else if(a==='addLib')newMeal('lib');
  else if(a==='addText')newMeal(false);
  else if(a==='addWork')newWork();
  else if(a==='cup'){const i=+b.dataset.i,cur=water(S.date),v=cur===i?i-1:i,prev=S.days[S.date]||{},p=Object.assign({},prev);delete p.id;await Life.db.doc('hl_day/'+S.date).set(Object.assign(p,{water:v,updated:stamp()}));load();render()}
@@ -794,7 +810,8 @@ document.getElementById('sheet').addEventListener('click',async e=>{
  if(a==='close')return closeSheet();
  if(S.sheet==='vid'){if(a==='vidDone')vidToWork(S.vid);return}
  if(S.sheet==='meal'){const d=S.draft;
-  if(a==='analyze')analyze();
+  if(a==='mDay'){syncInputs();d.date=b.dataset.v;d.exif=false;drawSheet()}
+  else if(a==='analyze')analyze();
   else if(a==='rmPhoto'){syncInputs();d.img=d.imgUrl=d.blob=null;d.photo=null;d.thumb=null;drawSheet()}
   else if(a==='addItem'){syncInputs();d.items.push({n:'',q:'',kcal:0,p:0,c:0,f:0,sugar:0,fiber:0,veg:0,fried:false});d.ed=d.items.length-1;drawSheet();const el=$('sheetB').querySelector('[data-it="n"][data-i="'+d.ed+'"]');if(el)el.focus()}
   else if(a==='edIt'){syncInputs();const i=+b.dataset.i;d.ed=d.ed===i?-1:i;drawSheet()}
@@ -812,21 +829,25 @@ document.getElementById('sheet').addEventListener('click',async e=>{
 document.getElementById('sheet').addEventListener('input',e=>{
  const el=e.target;
  if(S.sheet==='meal'){const d=S.draft;
-  if(el.dataset.f){d[el.dataset.f]=el.value;if(el.dataset.f==='time'&&el.value)d.slot=slotOf(el.value),$('mSlot').value=d.slot;if(el.dataset.f==='note'){const btn=$('sheetB').querySelector('[data-a="analyze"]');if(btn)btn.disabled=!(d.imgUrl||photoUrl(d)||el.value.trim())}}
+  if(el.dataset.f){if(el.dataset.f==='date'&&(!el.value||el.value>today()))return;d[el.dataset.f]=el.value;if(el.dataset.f==='time'&&el.value)d.slot=slotOf(el.value),$('mSlot').value=d.slot;if(el.dataset.f==='note'){const btn=$('sheetB').querySelector('[data-a="analyze"]');if(btn)btn.disabled=!(d.imgUrl||photoUrl(d)||el.value.trim())}}
   if(el.dataset.it){const i=d.items[+el.dataset.i];if(!i)return;const f=el.dataset.it;i[f]=f==='fried'?el.checked:(f==='n'||f==='q')?el.value:N(el.value)}}
  else if(S.sheet==='work'&&el.dataset.w){S.wd[el.dataset.w]=el.value;const k=$('wK');if(k)k.textContent=n0(estK(S.wd))}});
 document.getElementById('sheet').addEventListener('change',async e=>{
  const el=e.target;
  if(S.sheet==='meal'&&el.dataset.it){const i=S.draft.items[+el.dataset.i];if(i){const f=el.dataset.it;i[f]=f==='fried'?el.checked:(f==='n'||f==='q')?el.value:N(el.value)}drawSheet();return}
+ if(S.sheet==='meal'&&el.dataset.f==='slot'){const d=S.draft;d.slot=el.value;if(slotOf(d.time||'12:00')!==d.slot){d.time={sang:'07:30',trua:'12:00',phu:'15:30',toi:'19:00'}[d.slot];$('mTime').value=d.time}return}
+ if(S.sheet==='meal'&&el.dataset.f==='date'){S.draft.exif=false;drawSheet();return}
  if(el.type!=='file'||!el.files||!el.files[0])return;
- syncInputs();
- try{const x=await shrink(el.files[0],1024,.8);const d=S.draft;d.img=x.url.split(',')[1];d.imgUrl=x.url;d.blob=x.blob;d.photo=null;d.thumb=null;drawSheet();
-  if(Life.getKey())analyze()}
+ syncInputs();const lib=el.id==='fLib',taken=lib&&!S.draft.id?await exifTime(el.files[0]):null;if(!S.draft)return;
+ try{const x=await shrink(el.files[0],1024,.8);const d=S.draft;d.img=x.url.split(',')[1];d.imgUrl=x.url;d.blob=x.blob;d.photo=null;d.thumb=null;
+  if(taken&&taken.d<=today()&&taken.d>=addD(today(),-30)){d.date=taken.d;d.time=taken.t;d.slot=slotOf(taken.t);d.exif=true}
+  drawSheet();
+  if(!lib&&Life.getKey())analyze()}
  catch(err){S.err=err.message;S.errAt='meal';drawSheet()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet)closeSheet()});
 
 /* mở từ màn Hôm nay của app chính */
-window.__hlOpen=sub=>{S.tab=sub==='work'||sub==='plan'?'work':'day';if(sub==='plan'){S.wsub='plan';S.date=today();render();return}S.date=today();render();if(sub==='photo')newMeal(true);else if(sub==='text')newMeal(false);else if(sub==='work')newWork()};
+window.__hlOpen=sub=>{S.tab=sub==='work'||sub==='plan'?'work':'day';if(sub==='plan'){S.wsub='plan';S.date=today();render();return}S.date=today();render();if(sub==='photo')newMeal(true);else if(sub==='lib')newMeal('lib');else if(sub==='text')newMeal(false);else if(sub==='work')newWork()};
 
 /* ---------- khởi động ---------- */
 let rT=null;

@@ -6,7 +6,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../core/config.js"></script>
 <script src="../core/life.js"></script>
-<script src="../core/week.js?v=3"></script>
+<script src="../core/week.js?v=4"></script>
 <script src="../core/sao-ke.js?v=6"></script>
 <style>[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Lịch của tôi</title>
@@ -740,10 +740,11 @@ const txIn=p=>F.tx.filter(t=>t.date>=p.from&&t.date<=p.to);
 function sums(tx){const s={in:0,out:0,pay:0};tx.forEach(t=>{if(t.type in s)s[t.type]+=t.amount});return s}
 const netOf=(tx,k)=>tx.reduce((v,t)=>v+(t.type==='out'&&t.src===k?t.amount:t.type==='pay'&&(t.cat||'trano')===DEBTS[k].pay?-t.amount:t.type==='in'&&t.src===k?-t.amount:0),0);
 const cardNet=tx=>netOf(tx,'card')+netOf(tx,'momo');
-function itemsOf(m,fid){const p=F.plans[m];if(p){if(p.items&&Array.isArray(p.items[fid]))return p.items[fid];if(p.alloc&&p.alloc[fid]!=null)return null}
+function itemsOf(m,fid){const p=F.plans[m];if(p){if(p.items&&Array.isArray(p.items[fid]))return p.items[fid];if(p.alloc)return null}
  const f=funds().find(x=>x.id===fid);return f&&Array.isArray(f.items)&&f.items.length?f.items:null}
 const sumIt=a=>(a||[]).reduce((s,x)=>s+(+x.amount||0),0);
-function allocOf(m){const p=F.plans[m],o={};funds().forEach(f=>{const its=itemsOf(m,f.id);o[f.id]=its&&its.length?sumIt(its):p&&p.alloc&&p.alloc[f.id]!=null?+p.alloc[f.id]:(+f.plan||0)});return o}
+/* Plan đã chốt là trọn vẹn: quỹ tạo sau khi chốt thì tháng đó 0đ, không tự lấy mức mặc định (nếu không tổng sẽ vượt thu nhập) */
+function allocOf(m){const p=F.plans[m],o={};funds().forEach(f=>{const its=itemsOf(m,f.id);o[f.id]=its&&its.length?sumIt(its):p&&p.alloc?+p.alloc[f.id]||0:(+f.plan||0)});return o}
 function itemsMap(m){const o={};funds().forEach(f=>{const t=itemsOf(m,f.id);if(t)o[f.id]=t.map(x=>({n:x.n||'',amount:+x.amount||0}))});return o}
 const exAmt=n=>{n=Math.round(+n||0);const s=kk(n);return parseAmt(s)===n?s:n.toLocaleString('vi-VN')};
 const incomeOf=m=>{const p=F.plans[m];return p&&p.income!=null?+p.income:(F.cfg&&+F.cfg.income)||0};
@@ -873,7 +874,7 @@ function ovCard(o,s){
  if(!o.on){h+='<div class="nh">'+esc(wh)+' đã tiêu</div><div class="kc"><b>'+kk(s.out)+'</b></div>'+(preStart()?'<p>Mức tiêu tính từ '+esc(fmt(mStart()))+'. Giờ bạn cứ ghi thử cho quen tay.</p><div class="btns"><button class="btn alt" data-fd="'+esc(mStart())+'">Xem trước mức '+(o.k==='day'?'ngày':o.k==='week'?'tuần':'tháng')+' đầu tiên</button></div>':'<p>Kỳ này chưa có plan nên chỉ xem đã tiêu bao nhiêu.</p>');
   const ids=Object.keys(by).sort((a,b)=>by[b]-by[a]);if(ids.length)h+='<div class="go">'+ids.map(id=>row(id,by[id])).join('')+'</div>'}
  else{const inM={};o.main.forEach(x=>inM[x.f.id]=1);
-  h+='<div class="nh">'+esc(wh)+(o.left<0?' tiêu lố':o.left?' còn được tiêu':' vừa hết mức')+'</div>'+(o.left?'<div class="kc"><b class="'+(o.left<0?'negc':'pos')+'">'+kk(Math.abs(o.left))+'</b></div>':'')+'<p class="nf">Mức '+kk(o.B)+', đã tiêu '+kk(o.X)+'</p>'+bgBar(o.B,o.X);
+  h+='<div class="nh">'+esc(wh)+(o.left<0?' tiêu lố':o.left?' còn được tiêu':' hết mức tiêu rồi')+'</div>'+(o.left?'<div class="kc"><b class="'+(o.left<0?'negc':'pos')+'">'+kk(Math.abs(o.left))+'</b></div>':'')+'<p class="nf">Mức '+kk(o.B)+', đã tiêu '+kk(o.X)+'</p>'+bgBar(o.B,o.X);
   const m=o.main.slice().sort((a,b)=>b.spent-a.spent);
   if(m.length)h+='<div class="go">'+m.map(x=>{const l=x.budget-x.spent,z=!x.budget&&o.k==='day';
    return row(x.f.id,x.spent,l<0||z?'bad':'',z?'đã hết mức tuần này':l<0?'lố '+kk(-l):l?'còn '+kk(l):'vừa hết mức',o.k==='day'?null:x.budget)}).join('')+'</div>';
@@ -941,7 +942,7 @@ function planHTML(){
  const tm=txIn(mRange(mOff(0))),paid=tm.filter(t=>t.type==='pay'&&t.cat!=='tranguoi').reduce((s,t)=>s+t.amount,0),swiped=tm.filter(t=>t.type==='out'&&DEBTS[t.src]).reduce((s,t)=>s+t.amount,0);
  let h=navHTML('po',mLabel(m),F.po);
  h+='<div class="card"><h3>'+(saved?'✅ Plan '+esc(mLabel(m).toLowerCase())+' đã chốt':'📝 Đang dùng plan mặc định')+'</h3><p>'+(saved?'Sửa từng quỹ bên dưới, hoặc nhờ Claude cân lại.':'Chốt để giữ nguyên plan tháng này, kể cả khi bạn đổi plan mặc định sau này.')+'</p><div class="btns">'+(saved?'':'<button class="btn" data-fact="saveplan">Chốt plan tháng này</button>')+'<button class="btn alt" data-q="Lập plan chi tiêu '+esc(mLabel(m).toLowerCase())+' giúp mình dựa trên nợ thẻ, số dư và chi tiêu tháng trước">✨ Claude đề xuất plan</button></div></div>';
- h+='<div class="kp"><div><b>'+kk(inc)+'</b>'+(ext?'Thu nhập (có '+kk(ext)+' ngoài lương)':'Thu nhập dự kiến')+'</div><div><b>'+kk(tot)+'</b>Đã phân bổ</div><div><b class="'+(inc-tot<0?'negc':'')+'">'+kk(inc-tot)+'</b>Chưa phân bổ</div></div>';
+ h+='<div class="kp"><div><b>'+kk(inc)+'</b>'+(ext?'Thu nhập (có '+kk(ext)+' ngoài lương)':'Thu nhập dự kiến')+'</div><div><b>'+kk(tot)+'</b>Đã phân bổ</div><div><b class="'+(inc-tot<0?'negc':'')+'">'+kk(Math.abs(inc-tot))+'</b>'+(inc-tot<0?'Chia lố thu nhập':'Chưa phân bổ')+'</div></div>';
  h+=weekPlan(m);
  h+='<h2>Các quỹ<span>bấm để sửa</span></h2>'+fs.map(x=>fundCard(x,m)).join('');
  h+='<div class="card"><h3>💳 Tổng nợ</h3><div class="big negc">'+kk(d)+'</div>'+Object.keys(DEBTS).map(k=>'<p>'+DEBTS[k].e+' '+DEBTS[k].name+': <b>'+kk(debtOf(k))+'</b></p>').join('')+'<p>Tháng này: trả '+kk(paid)+' · quẹt thêm '+kk(swiped)+'</p>'+(payM?'<p>Nếu mỗi tháng giảm ròng '+kk(dq.a)+' và không phát sinh thêm: khoảng <b>'+payM+' tháng</b> nữa hết nợ (chưa tính lãi).</p>':'')+
@@ -1195,7 +1196,7 @@ Quy tắc:
 - Đổi phân bổ một quỹ → alloc_set {"fund","amount"}; chuyển giữa quỹ → alloc_move {"from","to","amount"}.
 - Mỗi quỹ có thể chia thành các khoản nhỏ ("gom"); tổng quỹ = tổng các khoản. Thêm/sửa một khoản → fund_item {"fund","name","amount","month"?} (amount 0 = xóa khoản). plan_set có thể kèm "items":{id:[{"n","amount"}]}.
 - Báo số dư → wallet_set {"total"} = tổng mọi tài khoản cộng tiền mặt; nếu họ mới nói một phần thì hỏi phần còn lại trước, chưa gửi op; số nợ theo sao kê → debt_set {"which":"card|momo","amount"}; đổi thu nhập → income_set {"amount"}; ngày nhận lương → payday_set {"day":số 1–31}.
-- Thêm quỹ → fund_new {"id"(không dấu),"name","emoji","plan","cats":[id danh mục]}; sửa → fund_edit {"fund","set":{"name"?,"emoji"?,"plan"?,"cats"?}}.
+- Thêm quỹ → fund_new {"id"(không dấu),"name","emoji","plan","cats":[id danh mục]} (tháng đã chốt plan thì quỹ mới bắt đầu 0đ; muốn có tiền ngay thì đề xuất alloc_move từ quỹ khác); sửa → fund_edit {"fund","set":{"name"?,"emoji"?,"plan"?,"cats"?}}.
 - Ghi nhầm → tx_edit {"id","set":{...}} hoặc tx_del {"id"} (khớp theo nội dung).
 - "Tổng kết hôm nay/tuần/tháng" → tóm tắt thu, chi, quỹ nổi bật, 1 lời khen + 1 điều chỉnh. ops rỗng.
 - Còn bao nhiêu để tiêu → nêu mức TUẦN NÀY còn trước và trung bình/ngày tới hết tuần, rồi mới tới quỹ tháng. Sau khoản chi thuộc quỹ chia tuần cũng nói tuần này còn bao nhiêu.

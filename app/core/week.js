@@ -21,7 +21,7 @@
   }
   function allocFor(f, plan) {
     if (plan && plan.items && Array.isArray(plan.items[f.id]) && plan.items[f.id].length) return sum(plan.items[f.id]);
-    if (plan && plan.alloc && plan.alloc[f.id] != null) return +plan.alloc[f.id] || 0;
+    if (plan && plan.alloc) return +plan.alloc[f.id] || 0; // plan đã chốt: quỹ không có trong plan là 0đ
     return Array.isArray(f.items) && f.items.length ? sum(f.items) : (+f.plan || 0);
   }
   function calc(cfg, plan, tx, m, today) {

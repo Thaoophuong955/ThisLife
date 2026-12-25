@@ -47,8 +47,19 @@
     const cur = weeks.find(w => w.state === 'now') || null;
     return { weeks, cur, daysLeft: cur ? +cur.to.slice(8) - +today.slice(8) + 1 : 0 };
   }
+  /* Mức của một ngày = mức tuần còn lại tính tới hôm trước ÷ số ngày còn lại của tuần (cùng công thức với thẻ Ngày trong tab Tiền) */
+  function day(cfg, plan, tx, d, today) {
+    const w = calc(cfg, plan, tx, d.slice(0, 7), today).weeks.find(x => d >= x.from && d <= x.to); if (!w || !w.funds.length) return null;
+    const all = cfg.funds || [], of = t => t.fund || (all.find(f => (f.cats || []).includes(t.cat)) || {}).id, n = +w.to.slice(8) - +d.slice(8) + 1, r = { budget: 0, spent: 0, left: 0 };
+    w.funds.forEach(x => {
+      const mine = tx.filter(t => t.type === 'out' && of(t) === x.f.id);
+      r.budget += Math.floor(Math.max(0, x.budget - sum(mine.filter(t => t.date >= w.from && t.date < d))) / n / 1000) * 1000;
+      r.spent += sum(mine.filter(t => t.date === d));
+    });
+    r.left = r.budget - r.spent; return r;
+  }
   /* Tháng 12/2026 chạy nháp như thật: sổ chính thức từ 1/1/2027 nhưng mức tiêu và cảnh báo bật từ 1/12.
      Không ghi đè dữ liệu gốc, chỉ đổi khi đọc. */
   const live = cfg => cfg && cfg.start === '2027-01-01' ? { ...cfg, start: '2026-12-01', real: '2027-01-01' } : cfg;
-  window.WeekBudget = { calc, isWeekly, live };
+  window.WeekBudget = { calc, day, isWeekly, live };
 })();

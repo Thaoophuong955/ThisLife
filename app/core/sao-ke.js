@@ -182,5 +182,5 @@ ${cats.known ? '- Khoản người dùng đã biết trong kế hoạch, khớp 
     const extra = tx.filter((t, j) => !ut.has(j) && t.type === 'out' && t.src === src && t.date >= from && t.date <= to);
     return { ok, miss, skip, extra, from, to };
   }
-  window.SaoKe = { read, extract, match, mask };
+  window.SaoKe = { read, readImg, extract, match, mask };
 })();

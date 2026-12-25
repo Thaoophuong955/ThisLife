@@ -7,7 +7,7 @@
 <script src="../core/config.js"></script>
 <script src="../core/life.js"></script>
 <script src="../core/week.js?v=2"></script>
-<script src="../core/sao-ke.js?v=4"></script>
+<script src="../core/sao-ke.js?v=5"></script>
 <style>[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Lịch của tôi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1057,8 +1057,10 @@ function defaultCfg(){return {income:36e6,defSrc:'card',debt:{amount:96e6,at:sta
  {id:'linhhoat',name:'Linh hoạt & dự phòng',emoji:'🎈',plan:1.5e6,cats:['giaitri','qua','gym','tietkiem','khac']}]}}
 
 /* ---------- finance: đối soát sao kê ---------- */
+/* Tài khoản của chính người dùng (lưu trong dữ liệu riêng, chỉ vài số cuối) */
+const ownTxt=()=>{const o=F.cfg&&F.cfg.own;return o&&(o.banks||[]).length?'Người dùng có tài khoản tại '+o.banks.join(', ')+((o.tails||[]).length?'; số tài khoản của chính họ có đuôi '+o.tails.join(', '):'')+'.':''};
 const oddList=()=>F.rec.flatMap(r=>(r.odd||[]).map((x,i)=>({...x,rid:r.id,i,src:r.src}))).filter(x=>!x.done);
-const skN=s=>({card:'💳 Thẻ tín dụng',bank:'🏦 Tài khoản',momo:'🟣 MoMo'})[s];
+const skN=s=>({card:'💳 Thẻ tín dụng',bank:'🏦 Tài khoản'+(k2=>k2.length?' ('+k2.join(', ')+')':'')((F.cfg&&F.cfg.own&&F.cfg.own.banks)||[]),momo:'🟣 MoMo'})[s];
 const skDraw=()=>{const b=$('skBox'),y=b.scrollTop;b.innerHTML=skHTML();b.scrollTop=y;$('skm').hidden=!F.sk};
 const skClose=()=>{if(F.sk&&F.sk.pw)F.sk.pw(null);F.sk=null;$('skm').hidden=true;$('skBox').innerHTML='';render()};
 function skRow(r,i){const S0=F.sk,c=CATS[r.kind]||[];
@@ -1103,7 +1105,7 @@ async function skRun(files){const k=F.sk,live=()=>F.sk===k;
   const inp=await SaoKe.read(files,wrong=>new Promise(res=>{if(!live())return res(null);k.st='pw';k.wrong=wrong;k.pw=res;skDraw();setTimeout(()=>{const i=$('skPw');if(i)i.focus()},60)}));
   if(!live())return;k.st='run';k.cut=inp.cut;k.bal=inp.bal||null;skDraw();
   const L=t=>CATS[t].map(c=>c[0]+'='+c[2]).join(', ');
-  const x=await SaoKe.extract(inp,k.src,{out:L('out'),in:L('in'),known:funds().flatMap(f=>(itemsOf(mOff(0),f.id)||f.items||[]).map(i=>i.n)).filter(Boolean).join('; ').slice(0,600)},today(),(d,n)=>{if(!live())return;k.msg='Claude đang đọc phần '+Math.min(d+1,n)+'/'+n+'…';k.p=Math.max(6,Math.round(d/n*100));skDraw()});
+  const x=await SaoKe.extract(inp,k.src,{out:L('out'),in:L('in'),own:ownTxt(),known:funds().flatMap(f=>(itemsOf(mOff(0),f.id)||f.items||[]).map(i=>i.n)).filter(Boolean).join('; ').slice(0,600)},today(),(d,n)=>{if(!live())return;k.msg='Claude đang đọc phần '+Math.min(d+1,n)+'/'+n+'…';k.p=Math.max(6,Math.round(d/n*100));skDraw()});
   if(!live())return;x.rows=x.rows.filter(r=>r.date<=addD(today(),1)&&r.date>=addD(today(),-500));
   if(!x.rows.length)throw new Error('Không thấy giao dịch nào trong file này. Kiểm tra đúng file sao kê chưa nhé.');
   x.rows.forEach(r=>{if(CATS[r.kind]&&!CATS[r.kind].some(c=>c[0]===r.cat))r.cat=r.kind==='pay'?(k.src==='momo'?'tramomo':'trano'):r.kind==='in'?(k.src==='bank'?'khac_in':'hoantien'):'khac'});
@@ -1171,6 +1173,7 @@ Quy tắc:
 - Thanh toán thẻ tín dụng → tx_add type "pay", cat "trano"; trả MoMo → type "pay", cat "tramomo"; src bank hoặc cash (không tính là chi).
 - Ưu tiên trả nợ: khoản nhỏ, phí trễ hạn cao (MoMo) dứt điểm trước nếu được, rồi dồn vào thẻ tín dụng; luôn trả tối thiểu đúng hạn cả hai.
 - Lương về → tx_add type "in" cat "luong", không cộng thêm vào quỹ (lương đã nằm trong plan).
+- ${ownTxt()} Chuyển tiền qua lại giữa các tài khoản của chính người dùng, rút tiền mặt → KHÔNG ghi thu hay chi, giải thích 1 câu, ops rỗng.
 - Tiền ngoài lương (thưởng, thu phụ, hoàn tiền) → chỉ ghi tx_add "in", CHƯA chia vào quỹ. Trong reply đề xuất cách chia bằng số tiền cụ thể, cộng lại đúng bằng khoản vừa nhận, mỗi dòng kèm lý do ngắn, dựa trên tình hình thật ở trên. Thứ tự: (1) bù khoản cố định, khoản đến hạn hoặc quỹ đang âm tháng này; (2) dứt điểm MoMo; (3) trả thẻ tín dụng (lãi khoảng 22%/năm nên ưu tiên trước tiết kiệm và trả trước nợ nhà); (4) hết nợ thẻ rồi mới dồn quỹ dự phòng tới 1 tháng rồi 3 tháng chi phí thiết yếu; (5) sau đó mới trả trước nợ nhà (nhắc hỏi phí trả trước hạn). Thưởng cho bản thân tối đa 5–10%. Kết bằng câu hỏi "Chia như vậy nhé?".
 - Người dùng đồng ý cách chia vừa đề xuất (hoặc sửa số) → alloc_add cho từng quỹ theo số đã chốt, KHÔNG ghi lại khoản thu. Nhắc chuyển tiền/trả thẻ thật ngay hôm nay; khi nào họ báo đã trả mới ghi tx_add "pay".
 - Sau khoản chi: tự chọn đúng danh mục để tiền vào đúng quỹ, reply 1–2 câu nói đã xếp vào quỹ nào. App TỰ hiện số còn lại của tuần và tháng ngay bên dưới, nên đừng tự tính lại các số đó. Nếu khoản này làm quỹ âm, vượt mức tuần hoặc quẹt thẻ ngoài gói đăng ký → nhắc thẳng, nhẹ nhàng, kèm 1 việc cụ thể nên làm; muốn bù thì đề xuất alloc_move và hỏi trước, chưa tự chuyển (không lấy từ quỹ fixed hay debt).

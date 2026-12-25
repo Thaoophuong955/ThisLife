@@ -121,7 +121,7 @@ Chỉ trả về MỘT JSON, không markdown:
 - pay = trả nợ thẻ tín dụng hoặc MoMo. skip = rút tiền mặt, chuyển giữa các tài khoản của chính chủ, gửi hoặc tất toán tiết kiệm.
 - Phí thường niên, phí ngoại tệ, lãi thẻ, phí SMS: out, danh mục "phi". Mỗi dòng phí là một giao dịch riêng.
 - Giải thích: nói tên thương hiệu và loại dịch vụ nếu nhận ra (vd "OPENAI *CHATGPT" → "Gói ChatGPT trừ hằng tháng"). Không nhận ra thì ghi đúng chữ "Chưa rõ". Không đoán bừa.
-${cats.known ? '- Khoản người dùng đã biết trong kế hoạch, khớp tên thì nhận ra được: ' + cats.known + '\n' : ''}- Danh mục chi: ${cats.out}. Danh mục thu: ${cats.in}. pay/skip để "".
+${cats.known ? '- Khoản người dùng đã biết trong kế hoạch, khớp tên thì nhận ra được: ' + cats.known + '\n' : ''}${cats.own ? '- ' + cats.own + ' Chuyển tiền giữa các tài khoản này là skip, cả chiều vào lẫn chiều ra, không phải thu nhập hay chi tiêu.\n' : ''}- Danh mục chi: ${cats.out}. Danh mục thu: ${cats.in}. pay/skip để "".
 - total_out: tổng tiền ra/tổng phát sinh nợ của cả kỳ nếu sao kê có in rõ, không có thì null. Không tự cộng.`;
 
   async function extract(inp, src, cats, today, onStep) {

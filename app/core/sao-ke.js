@@ -18,7 +18,7 @@
 
   /* Bảng sao kê thẻ BIDV (mail in ra PDF): mỗi ô xuống dòng nên một giao dịch vỡ thành nhiều dòng chữ.
      Neo theo dòng có "số tham chiếu | tiền gốc | ghi nợ | ghi có", gom chữ gần nhất phía trái thành ngày + mô tả. */
-  const ANCHOR = /(?:^|[\s|])(\d{4,12})[\s|]+(-?[\d,]+\.\d{2})\s*([A-Z]{3})[\s|]+(-?[\d,]+\.\d{2})[\s|]+(-?[\d,]+\.\d{2})\s*$/;
+  const ANCHOR = /(?:^|[\s|])(\d{1,12})[\s|]+(-?[\d,]+\.\d{2})\s*([A-Z]{3})[\s|]+(-?[\d,]+\.\d{2})[\s|]+(-?[\d,]+\.\d{2})\s*$/;
   const num = t => Math.round(Math.abs(parseFloat(t.replace(/,/g, ''))));
   function bidvPage(rows, out) {
     const an = []; rows.forEach(r => { const m = r.s.match(ANCHOR); if (m) an.push({ y: r.y, ref: m[1], cur: m[3], deb: num(m[4]), cre: num(m[5]), parts: [{ y: r.y, s: r.s.slice(0, m.index) }] }); });
@@ -57,10 +57,14 @@
     }
     if (lines.join('').length > 80 * Math.max(1, doc.numPages) / 2) {
       const cnt = lines.filter(l => /[\d,]+\.\d{2}\s*[A-Z]{3}(?=[\s|])/.test(l)).length;
-      const good = table.length >= 2 && table.length >= cnt * .95 && table.filter(r => r.date && r.desc).length >= table.length * .9;
+      const good = table.length >= 2 && table.length >= cnt * .98 && table.filter(r => r.date && r.desc).length >= table.length * .9;
       if (!good) return { lines };
       let last = table.find(r => r.date).date; table.forEach(r => { if (r.date) last = r.date; else { r.date = last; r.check = true; } if (!r.desc) r.desc = 'Không đọc được mô tả, số tham chiếu ' + r.ref; });
-      return { table: table.filter(r => r.amount > 0) };
+      // dư nợ đầu kỳ + tiền ra − tiền vào phải bằng dư nợ cuối kỳ in trên sao kê
+      const all = lines.join(' ').replace(/\|/g, ' ').replace(/\s+/g, ' '), bal = re => { const m = all.match(re); return m ? num(m[1]) : null; };
+      const op = bal(/Opening Balance\s*(-?[\d,]+\.\d{2})/i), cl = bal(/Closing Balance\s*(-?[\d,]+\.\d{2})/i);
+      const net = table.reduce((s, r) => s + (r.out ? r.amount : -r.amount), 0);
+      return { table: table.filter(r => r.amount > 0), bal: op != null && cl != null ? { op, cl, gap: op + net - cl } : null, lost: Math.max(0, cnt - table.length) };
     }
     for (let n = 1; n <= Math.min(doc.numPages, 10); n++) {      // PDF dạng ảnh quét
       const pg = await doc.getPage(n), v = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 1500 / Math.max(v.width, v.height) });
@@ -78,7 +82,7 @@
     const out = { lines: [], images: [], table: [], cut: false };
     for (const f of files) {
       if (f.size > 25e6) throw new Error('File ' + f.name + ' nặng quá 25MB.');
-      if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') { const r = await readPdf(f, askPw); out.lines.push(...(r.lines || [])); out.images.push(...(r.images || [])); out.table.push(...(r.table || [])); out.cut = out.cut || !!r.cut; }
+      if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') { const r = await readPdf(f, askPw); out.lines.push(...(r.lines || [])); out.images.push(...(r.images || [])); out.table.push(...(r.table || [])); if (r.bal) out.bal = r.bal; out.cut = out.cut || !!r.cut; }
       else if (/^image\//.test(f.type)) out.images.push(await readImg(f));
       else if (/\.(xlsx?|csv|txt)$/i.test(f.name)) {
         await lib('xlsx.full.min.js'); let wb;

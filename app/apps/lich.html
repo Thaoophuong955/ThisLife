@@ -7,7 +7,7 @@
 <script src="../core/config.js"></script>
 <script src="../core/life.js"></script>
 <script src="../core/week.js?v=2"></script>
-<script src="../core/sao-ke.js?v=3"></script>
+<script src="../core/sao-ke.js?v=4"></script>
 <style>[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Lịch của tôi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1085,7 +1085,8 @@ function skHTML(){const k=F.sk;if(!k)return '';
  const un=M.miss.filter(r=>r.un).length;
  let h=top('📄 '+skN(k.src)+' · '+fmt(M.from)+' – '+fmt(M.to),'Đọc được '+k.x.rows.length+' giao dịch, tổng tiền ra '+vnd(so)+'.')+
   '<div class="big"><div><b>'+M.ok.length+'</b>✅ khớp sổ</div><div><b>'+M.miss.length+'</b>📝 chưa ghi</div><div><b>'+un+'</b>❓ khoản lạ</div></div>';
- const w=[];if(k.x.total&&Math.abs(k.x.total-so)>1000)w.push('Sao kê in tổng '+vnd(k.x.total)+', lệch '+vnd(Math.abs(k.x.total-so))+' so với tổng đọc được. Có thể sót dòng, hoặc ngân hàng tính tổng theo cách khác.');
+ if(k.bal&&Math.abs(k.bal.gap)<2)h+='<div class="vd">✅ Đọc đủ: cộng lại khớp đúng dư nợ cuối kỳ '+vnd(k.bal.cl)+' in trên sao kê.</div>';
+ const w=[];if(k.bal&&Math.abs(k.bal.gap)>=2)w.push('Cộng lại lệch '+vnd(Math.abs(k.bal.gap))+' so với dư nợ cuối kỳ '+vnd(k.bal.cl)+' in trên sao kê, tức là còn sót giao dịch. File có thể bị cắt bớt.');if(k.x.total&&Math.abs(k.x.total-so)>1000)w.push('Sao kê in tổng '+vnd(k.x.total)+', lệch '+vnd(Math.abs(k.x.total-so))+' so với tổng đọc được. Có thể sót dòng, hoặc ngân hàng tính tổng theo cách khác.');
  if(k.x.bad)w.push(k.x.bad+' dòng đọc không rõ nên đã bỏ qua.');if(k.cut)w.push('File dài quá nên chỉ đọc 10 trang đầu.');
  w.forEach(t=>h+='<div class="vd warn">⚠️ '+esc(t)+'</div>');
  if(M.miss.length)h+='<div class="lbl" style="margin-top:16px">Sao kê có, sổ chưa có'+(ms?' · '+vnd(ms):'')+'</div>'+'<p style="margin:4px 0 8px"><button class="sb" data-sk="all">'+(n?'Bỏ chọn hết':'Chọn hết')+'</button></p>'+(k.old?'<p>Các khoản trước '+esc(fmt(k.old))+' vẫn ghi vào sổ bình thường, chỉ không tính vào mức tiêu từ '+esc(fmt(k.old))+'.</p>':'')+skGroups(M.miss);
@@ -1100,7 +1101,7 @@ async function skRun(files){const k=F.sk,live=()=>F.sk===k;
  k.err='';k.st='run';k.msg='Đang mở file…';k.p=4;skDraw();
  try{
   const inp=await SaoKe.read(files,wrong=>new Promise(res=>{if(!live())return res(null);k.st='pw';k.wrong=wrong;k.pw=res;skDraw();setTimeout(()=>{const i=$('skPw');if(i)i.focus()},60)}));
-  if(!live())return;k.st='run';k.cut=inp.cut;skDraw();
+  if(!live())return;k.st='run';k.cut=inp.cut;k.bal=inp.bal||null;skDraw();
   const L=t=>CATS[t].map(c=>c[0]+'='+c[2]).join(', ');
   const x=await SaoKe.extract(inp,k.src,{out:L('out'),in:L('in'),known:funds().flatMap(f=>(itemsOf(mOff(0),f.id)||f.items||[]).map(i=>i.n)).filter(Boolean).join('; ').slice(0,600)},today(),(d,n)=>{if(!live())return;k.msg='Claude đang đọc phần '+Math.min(d+1,n)+'/'+n+'…';k.p=Math.max(6,Math.round(d/n*100));skDraw()});
   if(!live())return;x.rows=x.rows.filter(r=>r.date<=addD(today(),1)&&r.date>=addD(today(),-500));

@@ -7,7 +7,7 @@
 <script src="../core/config.js"></script>
 <script src="../core/life.js"></script>
 <script src="../core/week.js?v=1"></script>
-<script src="../core/sao-ke.js?v=2"></script>
+<script src="../core/sao-ke.js?v=3"></script>
 <style>[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Lịch của tôi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1086,13 +1086,13 @@ function skHTML(){const k=F.sk;if(!k)return '';
  const w=[];if(k.x.total&&Math.abs(k.x.total-so)>1000)w.push('Sao kê in tổng '+vnd(k.x.total)+', lệch '+vnd(Math.abs(k.x.total-so))+' so với tổng đọc được. Có thể sót dòng, hoặc ngân hàng tính tổng theo cách khác.');
  if(k.x.bad)w.push(k.x.bad+' dòng đọc không rõ nên đã bỏ qua.');if(k.cut)w.push('File dài quá nên chỉ đọc 10 trang đầu.');
  w.forEach(t=>h+='<div class="vd warn">⚠️ '+esc(t)+'</div>');
- if(M.miss.length)h+='<div class="lbl" style="margin-top:16px">Sao kê có, sổ chưa có'+(ms?' · '+vnd(ms):'')+'</div>'+'<p style="margin:4px 0 8px"><button class="sb" data-sk="all">'+(n?'Bỏ chọn hết':'Chọn hết')+'</button></p>'+(k.old?'<p>Khoản trước '+esc(fmt(k.old))+' (ngày sổ bắt đầu) đang để không chọn. Bạn chỉ cần lướt xem có khoản nào lạ.</p>':'')+skGroups(M.miss);
+ if(M.miss.length)h+='<div class="lbl" style="margin-top:16px">Sao kê có, sổ chưa có'+(ms?' · '+vnd(ms):'')+'</div>'+'<p style="margin:4px 0 8px"><button class="sb" data-sk="all">'+(n?'Bỏ chọn hết':'Chọn hết')+'</button></p>'+(k.old?'<p>Các khoản trước '+esc(fmt(k.old))+' vẫn ghi vào sổ bình thường, chỉ không tính vào mức tiêu từ '+esc(fmt(k.old))+'.</p>':'')+skGroups(M.miss);
  else h+='<div class="vd">🎉 Mọi khoản trên sao kê đều đã có trong sổ.</div>';
  if(wr.length)h+='<details open><summary>🔀 Ghi khác cách trả ('+wr.length+')</summary><p>Có trong sao kê '+skN(k.src)+' nhưng sổ ghi kiểu khác.</p>'+wr.map(x=>'<div class="skr"><div class="t"><label>'+esc((CAT[x.t.cat]||{}).n||'')+(x.t.note?' · '+esc(x.t.note):'')+'<small>'+esc(fmtW(x.t.date))+' · sổ ghi '+SRC[x.t.src]+' · sao kê: '+esc(x.r.desc)+'</small></label><b>'+vnd(x.t.amount)+'</b></div><div class="c" style="margin-left:0"><button class="sb" data-sk="fix" data-id="'+esc(x.t.id)+'">Đổi sang '+SRC[k.src]+'</button></div></div>').join('')+'</details>';
  if(M.extra.length)h+='<details open><summary>👀 Sổ có, sao kê không có ('+M.extra.length+')</summary><p>Có thể ghi trùng, ghi nhầm cách trả, hoặc ngân hàng chưa cập nhật.</p><ul class="txl">'+M.extra.map(txRow).join('').replace(/data-ftx=/g,'data-sk="edit" data-id=')+'</ul></details>';
  if(M.skip.length)h+='<details><summary>↔️ Không tính là chi tiêu ('+M.skip.length+')</summary>'+M.skip.map(r=>'<div class="cgh"><span>'+esc(fmt(r.date)+' · '+r.desc)+'</span><span>'+vnd(r.amount)+'</span></div>').join('')+'</details>';
  if(M.ok.length)h+='<details><summary>✅ Đã khớp ('+M.ok.length+')</summary>'+M.ok.map(x=>'<div class="cgh"><span>'+esc(fmt(x.r.date)+' · '+(x.t.note||(CAT[x.t.cat]||{}).n||x.r.desc))+'</span><span>'+vnd(x.r.amount)+'</span></div>').join('')+'</details>';
- return h+'<div class="foot"><div class="ckb"><button type="button" data-sk="close">Đóng</button><button type="button" class="go" data-sk="save"'+(k.busy?' disabled':'')+'>'+(n?'Ghi '+n+' khoản vào sổ':'Xong đối soát')+'</button></div></div>'}
+ return h+'<div class="foot"><div class="ckb"><button type="button" data-sk="close">Đóng</button><button type="button" class="go" data-sk="save"'+(k.busy?' disabled':'')+'>'+(k.busy?'Đang ghi…':n?'Ghi '+n+' khoản vào sổ':M.miss.length?'Không ghi gì, chỉ đóng':'Xong')+'</button></div></div>'}
 async function skRun(files){const k=F.sk,live=()=>F.sk===k;
  if(!Life.getKey()){k.err='Chưa có Claude API key. Mở ⚙️ Cài đặt ở màn Hôm nay để thêm nhé.';return skDraw()}
  k.err='';k.st='run';k.msg='Đang mở file…';k.p=4;skDraw();
@@ -1100,11 +1100,11 @@ async function skRun(files){const k=F.sk,live=()=>F.sk===k;
   const inp=await SaoKe.read(files,wrong=>new Promise(res=>{if(!live())return res(null);k.st='pw';k.wrong=wrong;k.pw=res;skDraw();setTimeout(()=>{const i=$('skPw');if(i)i.focus()},60)}));
   if(!live())return;k.st='run';k.cut=inp.cut;skDraw();
   const L=t=>CATS[t].map(c=>c[0]+'='+c[2]).join(', ');
-  const x=await SaoKe.extract(inp,k.src,{out:L('out'),in:L('in')},today(),(d,n)=>{if(!live())return;k.msg='Claude đang đọc phần '+Math.min(d+1,n)+'/'+n+'…';k.p=Math.max(6,Math.round(d/n*100));skDraw()});
+  const x=await SaoKe.extract(inp,k.src,{out:L('out'),in:L('in'),known:funds().flatMap(f=>(itemsOf(mOff(0),f.id)||f.items||[]).map(i=>i.n)).filter(Boolean).join('; ').slice(0,600)},today(),(d,n)=>{if(!live())return;k.msg='Claude đang đọc phần '+Math.min(d+1,n)+'/'+n+'…';k.p=Math.max(6,Math.round(d/n*100));skDraw()});
   if(!live())return;x.rows=x.rows.filter(r=>r.date<=addD(today(),1)&&r.date>=addD(today(),-500));
   if(!x.rows.length)throw new Error('Không thấy giao dịch nào trong file này. Kiểm tra đúng file sao kê chưa nhé.');
   x.rows.forEach(r=>{if(CATS[r.kind]&&!CATS[r.kind].some(c=>c[0]===r.cat))r.cat=r.kind==='pay'?(k.src==='momo'?'tramomo':'trano'):r.kind==='in'?(k.src==='bank'?'khac_in':'hoantien'):'khac'});
-  k.x=x;k.m=SaoKe.match(x.rows,F.tx,k.src);{const st=mStart();k.m.miss.forEach(r=>{r.on=!(st&&r.date<st);r.un=r.odd});k.old=k.m.miss.some(r=>!r.on)?st:null}k.st='res';$('skBox').scrollTop=0;skDraw()
+  k.x=x;k.m=SaoKe.match(x.rows,F.tx,k.src);k.m.miss.forEach(r=>{r.on=true;r.un=r.odd});k.old=k.m.miss.some(r=>mStart()&&r.date<mStart())?mStart():null;k.st='res';$('skBox').scrollTop=0;skDraw()
  }catch(e){if(!live()||e.cancel)return;console.warn(e);k.st='pick';k.err=e.code==='rate_limited'?'Claude đang bận, thử lại sau ít phút nhé.':(e.message||'Có lỗi khi đọc file.');skDraw()}}
 async function skSave(){const k=F.sk;if(k.busy)return;k.busy=true;skDraw();const M=k.m,ids=[];
  try{
@@ -1113,8 +1113,9 @@ async function skSave(){const k=F.sk;if(k.busy)return;k.busy=true;skDraw();const
   for(const r of rs){await db.doc('fin_tx/'+r.id).set({date:r.date,type:r.kind,amount:r.amount,cat:r.cat,fund:r.kind==='out'?fundOf(r.cat):null,src:r.kind==='pay'?'bank':k.src,note:((r.un?'❓ ':'')+(!r.about||/^chưa rõ/i.test(r.about)?r.desc:r.about)).slice(0,120),added:new Date(r.date+'T05:00:00Z').toISOString(),updated:stamp(),from:'saoke'});ids.push(r.id)}
   const rid=k.src+'-'+M.from+'-'+M.to,old=F.rec.find(r=>r.id===rid),odd=((old&&old.odd)||[]).concat(M.miss.filter(r=>r.un).map(r=>({id:r.id,date:r.date,amount:r.amount,desc:r.desc,done:false}))).filter((x,i,a)=>a.findIndex(y=>y.id===x.id)===i);
   await db.doc('fin_rec/'+rid).set({src:k.src,from:M.from,to:M.to,day:today(),n:k.x.rows.length,matched:M.ok.length,added:rs.length,odd,updated:stamp()});
-  const un=M.miss.filter(r=>r.un).length;skClose();
-  toast(ids.length?'Đã ghi '+ids.length+' khoản từ sao kê':'Đã đối soát xong ✅',ids.length?async()=>{for(const i of ids)await db.doc('fin_tx/'+i).delete();if(old)await db.doc('fin_rec/'+rid).set(strip(old));else await db.doc('fin_rec/'+rid).delete()}:null);
+  const un=M.miss.filter(r=>r.un).length;if(rs.length){F.tab='log';F.per='month';F.d=M.to.slice(0,7)===today().slice(0,7)?null:M.to.slice(0,7)+'-01'}skClose();scrollTo(0,0);
+  const pm={};rs.forEach(r=>pm[r.date.slice(0,7)]=(pm[r.date.slice(0,7)]||0)+1);
+  toast(ids.length?'Đã ghi '+ids.length+' khoản ('+Object.keys(pm).sort().map(m=>'tháng '+(+m.slice(5))+': '+pm[m]).join(', ')+')':'Đã đối soát xong ✅',ids.length?async()=>{for(const i of ids)await db.doc('fin_tx/'+i).delete();if(old)await db.doc('fin_rec/'+rid).set(strip(old));else await db.doc('fin_rec/'+rid).delete()}:null);
   if(un)setTimeout(()=>popup('❓','Có '+un+' khoản lạ cần hỏi lại','Mình đã lưu lại. Nếu chắc chắn không phải bạn thì khóa thẻ trong app ngân hàng và gọi số ở mặt sau thẻ để tra soát.',['❓','🔎'],'Xem',()=>skGo('odd')),500)
  }catch(e){console.warn(e);k.busy=false;toast('Chưa lưu hết được, bấm lại nhé (không bị ghi trùng)');if(F.sk)skDraw()}}
 async function skGo(a,el){const k=F.sk;

@@ -229,6 +229,7 @@
   async function assess(wavBuf, ref) {
     const c = cfg(), key = get(LS.akey); if (!key) throw err('Chưa có Azure key.', 'no_key');
     const S = await sdk(), sc = S.SpeechConfig.fromSubscription(key, c.region); sc.speechRecognitionLanguage = 'en-US'; try { sc.setProperty('SPEECH-TransmitLengthBeforThrottleMs', '150000'); } catch (e) {}
+    if (ref) try { sc.setProperty(S.PropertyId.Speech_SegmentationSilenceTimeoutMs, '2500'); } catch (e) {} // ngắt hơi giữa câu không bị coi là đọc xong
     const au = S.AudioConfig.fromWavFileInput(new File([wavBuf], 'a.wav', { type: 'audio/wav' }));
     const rec = new S.SpeechRecognizer(sc, au);
     const pa = S.PronunciationAssessmentConfig.fromJSON(JSON.stringify({ referenceText: ref ? ref.replace(/’/g, "'") : '', gradingSystem: 'HundredMark', granularity: 'Phoneme', phonemeAlphabet: 'IPA', nBestPhonemeCount: 3, enableMiscue: !!ref }));
@@ -268,7 +269,8 @@
         return { p: p.Phoneme, s: Math.round(q.AccuracyScore == null ? 100 : q.AccuracyScore), as: nb && nb.Phoneme !== p.Phoneme ? nb.Phoneme : '' };
       });
       for (let i = ph.length - 1; i >= 0 && !VOW.test(ph[i].p); i--) ph[i].end = 1;
-      return { o: (w.Offset || 0) / 1e7, du: (w.Duration || 0) / 1e7, w: w.Word, s: Math.round(wp.AccuracyScore || 0), e: wp.ErrorType || 'None', ph };
+      const ps = (wp.Feedback || {}).Prosody || {}, et = (o, t) => ((o || {}).ErrorTypes || []).includes(t) ? 1 : 0;
+      return { mt: et(ps.Intonation, 'Monotone'), ub: et(ps.Break, 'UnexpectedBreak'), o: (w.Offset || 0) / 1e7, du: (w.Duration || 0) / 1e7, w: w.Word, s: Math.round(wp.AccuracyScore || 0), e: wp.ErrorType || 'None', ph };
     });
     const zz = words.filter(w => w.du), dur = zz.length > 1 ? zz[zz.length - 1].o + zz[zz.length - 1].du - zz[0].o : 0;
     return { dur, text: n.Display || j.DisplayText || '', score: Math.round(P.PronScore || 0), acc: Math.round(P.AccuracyScore || 0), flu: Math.round(P.FluencyScore || 0), pro: P.ProsodyScore == null ? null : Math.round(P.ProsodyScore), words };

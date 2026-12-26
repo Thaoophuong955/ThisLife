@@ -7,6 +7,7 @@
 <script src="../core/config.js"></script>
 <script src="../core/life.js"></script>
 <script src="../core/week.js?v=4"></script>
+<script src="../core/pend.js?v=1"></script>
 <script src="../core/sao-ke.js?v=6"></script>
 <style>[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Lịch của tôi</title>
@@ -795,6 +796,7 @@ function alerts(){const a=[];if(!F.cfg||preStart())return a;const m=mOff(0),fs=f
 function subFin(){
  db.doc('fin/cfg').onSnapshot(s=>{if(s.exists)F.cfg=WeekBudget.live(s.data());else if(!s.metadata.fromCache)F.cfg=null;if(!s.metadata.fromCache)F.cfgSeen=true;render()},e=>console.warn(e));
  db.collection('fin_tx').onSnapshot(s=>{F.tx=s.docs.map(d=>({id:d.id,...d.data()})).filter(t=>t.date&&+t.amount>0).map(t=>({...t,src:nSrc(t.src),amount:+t.amount}));F.loaded=true;render()},e=>console.warn(e));
+ Pend.bind($('vMoney'),toast,render);db.collection('fin_pend').onSnapshot(()=>render(),e=>console.warn(e));
  db.collection('fin_rec').onSnapshot(s=>{F.rec=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.warn(e));
  db.collection('fin_plan').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());F.plans=o;render()},e=>console.warn(e))}
 const strip=t=>{const r={...t};delete r.id;return r};
@@ -837,7 +839,7 @@ function renderMoney(){
  if(!F.loaded||!F.cfgSeen&&!F.cfg){$('vMoney').innerHTML=h+'<p class="empty">Đang tải sổ thu chi…</p>';return}
  if(!F.cfg){$('vMoney').innerHTML=h+'<div class="card"><h3>Chưa thiết lập quỹ</h3><p>Tạo bộ quỹ gợi ý (thu nhập 36tr, nợ thẻ 96tr) rồi sửa lại theo ý bạn.</p><div class="btns"><button class="btn" data-fact="init">Tạo bộ quỹ gợi ý</button></div></div>';return}
  if(preStart()&&!F.poInit){F.poInit=1;F.po=poMax()}
- h+=F.tab==='plan'?planHTML():F.tab==='ana'?anaHTML():logHTML();
+ h+=F.tab==='plan'?planHTML():F.tab==='ana'?anaHTML():Pend.html()+logHTML();
  $('vMoney').innerHTML=h;
  const ai=F.ai[F.rk+F.ro],box=$('fAiOut');if(box&&ai){const d=document.createElement('div');d.className='air';d.textContent=ai;box.appendChild(d)}}
 function prepHTML(){const c=F.cfg,s=c.start,sm=s.slice(0,7),w=c.wallet||{},n=diff(s);

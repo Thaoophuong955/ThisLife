@@ -19,6 +19,7 @@
 <script src="core/config.js"></script>
 <script src="core/life.js?v=2"></script>
 <script src="core/week.js?v=4"></script>
+<script src="core/pend.js?v=1"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#0b0b0b,#f3f3f3);--mute:light-dark(#6a6a6a,#9b9b9b);--line:light-dark(#e9e9e9,#242424);--card:light-dark(#f5f5f5,#161616);--acc:#b8f5d0;--peach:#ffd3c4;--sun:#ffe7a1;--lav:#e3dcff;--red:light-dark(#d93036,#ff6b70);--tabH:64px;--safeB:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
@@ -37,6 +38,9 @@ h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif}
 #tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;font-size:clamp(9px,2.55vw,11px);letter-spacing:-.02em;white-space:nowrap;font-weight:600;color:var(--mute)}
 #tabs button .ic{font-size:22px;line-height:1;width:46px;height:30px;display:grid;place-items:center;border-radius:15px;transition:background .2s}
 #tabs button[aria-selected=true]{color:var(--ink)}
+#tabs button{position:relative}
+#pendN{position:absolute;top:4px;left:calc(50% + 10px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:light-dark(#fff,#0b0b0b);font:700 11px/18px Inter,sans-serif;text-align:center}
+#pendN[hidden]{display:none}
 #tabs button[aria-selected=true] .ic{background:var(--acc)}
 
 /* ---------- Hôm nay ---------- */
@@ -172,6 +176,7 @@ h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif}
   </div></header>
   <div class="wrap">
    <div id="banners"></div>
+   <div id="pend"></div>
 
    <div class="card ai" id="aiCard">
     <h2>✨ Trợ lý Claude<span id="aiModel"></span></h2>
@@ -244,7 +249,7 @@ h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif}
 <nav id="tabs" role="tablist" aria-label="Các phần của app">
  <button role="tab" data-tab="today" aria-selected="true"><span class="ic">🏠</span>Hôm nay</button>
  <button role="tab" data-tab="lich" aria-selected="false"><span class="ic">📅</span>Lịch</button>
- <button role="tab" data-tab="tien" aria-selected="false"><span class="ic">💰</span>Tiền</button>
+ <button role="tab" data-tab="tien" aria-selected="false"><span class="ic">💰</span>Tiền<i id="pendN" hidden></i></button>
  <button role="tab" data-tab="tienganh" aria-selected="false"><span class="ic">🏔️</span>Tiếng Anh</button>
  <button role="tab" data-tab="suckhoe" aria-selected="false"><span class="ic">🥗</span>Sức khỏe</button>
  <button role="tab" data-tab="nhatky" aria-selected="false"><span class="ic">📖</span>Nhật ký</button>
@@ -328,10 +333,10 @@ const stamp=()=>new Date().toISOString();
 const isOpenT=t=>t.status!=='Xong'&&t.status!=='Hủy';
 const endOf=t=>t.end&&t.end>t.deadline?t.end:t.deadline;
 let signed=false;
-let tt;function toast(m){const b=$('toast');b.innerHTML='<div>'+esc(m)+'</div>';b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,3500)}
+let tt;function toast(m,undo){const b=$('toast');b.innerHTML='<div>'+esc(m)+(undo?' <button style="margin-left:10px;font-weight:700;text-decoration:underline">Hoàn tác</button>':'')+'</div>';if(undo)b.querySelector('button').onclick=()=>{b.hidden=true;undo()};b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,undo?6000:3500)}
 
 /* ---------- tabs & khung ---------- */
-const FR={lich:'apps/lich.html?v=13#cong-viec',tien:'apps/lich.html?v=13&tab=money',tienganh:'apps/english.html?v=12',suckhoe:'suckhoe.html?v=4',nhatky:'thislife.html?v=2',thegioi:'myworld.html?v=2'};
+const FR={lich:'apps/lich.html?v=14#cong-viec',tien:'apps/lich.html?v=14&tab=money',tienganh:'apps/english.html?v=12',suckhoe:'suckhoe.html?v=4',nhatky:'thislife.html?v=2',thegioi:'myworld.html?v=2'};
 const frames={};
 let cur='today';
 function frame(k){
@@ -561,6 +566,7 @@ function render(){
  const W=weekNow(fin),wk=W&&W.cur&&W.cur.funds.length?W.cur:null;
  const dn=wk?WeekBudget.day(WeekBudget.live(fin),Life.docs('fin_plan').find(x=>x.id===mo),tx,t,t):null;
  $('mToday').innerHTML=fin?(dn?'<p class="sub">Hôm nay '+(dn.left<0?'tiêu lố':dn.left?'còn được tiêu':'hết mức tiêu rồi')+'</p>'+(dn.left?'<div class="big"'+(dn.left<0?' style="color:var(--red)"':'')+'>'+kk(Math.abs(dn.left))+'</div>':'')+'<p class="sub">Mức '+kk(dn.budget)+', đã tiêu '+kk(dn.spent)+(sT>dn.spent?'. Khoản khác '+kk(sT-dn.spent):'')+'</p>':'<div class="big">'+kk(sT)+'</div><p class="sub">đã tiêu hôm nay</p>')+'<button class="btn" data-go="tien|out">+ Ghi chi tiêu</button>':'<p class="empty">Chưa có sổ thu chi.</p><button class="btn" data-go="tien">Mở sổ thu chi</button>';
+ paintPend();
  paintEng(t);
  paintHl(t);
  paintRv();
@@ -579,6 +585,10 @@ function render(){
   $('wQuote').innerHTML='<p class="quote">“'+esc(e.text.slice(0,220))+'”<small>'+esc((r.icon||'💫')+' '+(r.short||r.name||''))+(e.date?' · '+fmt(e.date):'')+'</small></p><button class="btn alt" data-go="thegioi">Mở thế giới</button>'}
  else $('wQuote').innerHTML='<p class="empty">Thế giới của bạn đang chờ được vẽ ra.</p><button class="btn alt" data-go="thegioi">Mở My World</button>';
  paintAi()}
+/* khoản chờ ghi: thẻ trên màn Hôm nay + số trên tab Tiền */
+function paintPend(){const n=Pend.list().length,b=$('pend'),a=document.activeElement;$('pendN').hidden=!n;$('pendN').textContent=n;
+ if(a&&b.contains(a)&&/^(INPUT|SELECT)$/.test(a.tagName))return;const h=Pend.html();if(b._h!==h){b._h=h;b.innerHTML=h}}
+Pend.bind($('pend'),toast,paintPend);
 document.getElementById('v-today').addEventListener('click',async e=>{
  const g=e.target.closest('[data-go]');if(g){const[k,sub]=g.dataset.go.split('|');show(k,sub);return}
  const tk=e.target.closest('[data-tick]');if(tk){const x=tasks().find(z=>z.id===tk.dataset.tick);if(!x)return;const dn=x.status==='Xong';
@@ -684,7 +694,7 @@ function paintSync(s){s=s||Life.syncState();const el=$('syncl');let c='',t='';
  el.innerHTML='<i class="'+c+'"></i><span>'+esc(t)+'</span>';
  $('syncInfo').textContent=t}
 Life.onSync(paintSync);
-let rT=null;Life.onChange(()=>{clearTimeout(rT);rT=setTimeout(async()=>{await loadKv();if(cur==='today')render()},250)});
+let rT=null;Life.onChange(()=>{clearTimeout(rT);rT=setTimeout(async()=>{await loadKv();if(cur==='today')render();else paintPend()},250)});
 
 /* ---------- đăng nhập ---------- */
 async function checkAuth(){

@@ -58,9 +58,11 @@ let C = null, IDX = {}, view = 'map', cur = null, step = 'listen', sub = 'sound'
 const recs = () => { const o = {}; Life.docs('eng').forEach(r => { if (r.steps && !r.steps.speak && (r.steps.shadow || r.steps.call)) r.steps = Object.assign({}, r.steps, { speak: 1 }); o[r.id] = r; }); return o; };
 let R = {};
 const rec = d => R[d] || {};
+// dữ liệu đã nằm trong bộ nhớ rồi nên không bắt màn hình chờ ổ đĩa quá 0,8 giây
+const soon = p => { p.catch(() => {}); return Promise.race([p, new Promise(r => setTimeout(r, 800))]); };
 async function save(d, patch) {
   const p = Object.assign({}, rec(d), patch, { updated: stamp() }); delete p.id; R[d] = Object.assign({ id: d }, p);
-  try { await Life.db.doc('eng/' + d).set(p); } catch (e) { console.warn(e); toast('Chưa lưu được trên máy này. Kiểm tra bộ nhớ trống.'); }
+  try { await soon(Life.db.doc('eng/' + d).set(p)); } catch (e) { console.warn(e); toast('Chưa lưu được trên máy này. Kiểm tra bộ nhớ trống.'); }
 }
 const secs = r => { const s = r.sec || {}; return (s.shadow || 0) + (s.call || 0) + (s.manual || 0); };
 const onAdd = (d, n) => { const o = Object.assign({}, rec(d).on); if (!rec(d).on && secs(rec(d))) o[actD(rec(d))] = secs(rec(d)); o[today()] = Math.round(((o[today()] || 0) + n) * 10) / 10; return o; };
@@ -276,6 +278,7 @@ function seq(list, p, opt, fin) {
     const bad = list.length - good, rows = '<div class="card"><h2>' + (bad ? 'Đạt ' + good + '/' + list.length + ' câu' : '✓ Đạt cả ' + list.length + ' câu') + '</h2>' + list.map((x, k) => '<div class="rs"><b style="color:var(--' + (b[k] >= PASS ? 'ok' : 'bad') + ')">' + (b[k] >= PASS ? '✓' : '✗') + '</b><span lang="en">' + esc(x.t) + '</span><small>' + (b[k] > 0 ? b[k] : '') + '</small></div>').join('') + '</div>';
     return dots + rows + (fin ? fin(bad) : '<div class="ft">' + (bad ? big('Luyện lại ' + bad + ' câu chưa đạt', 'fredo', 0, ' data-p="' + p + '"') + '<button class="lnk" data-a="fnext">Thôi, sang bước sau</button>' : big('Sang bước sau →', 'fnext')) + '</div>');
   }
+  nxSay = list.slice(i + 1, i + 3).map(y => [y.t, opt(y).emo || '']).concat(list[i + 1] && list[i + 1].w && p !== 's' ? [[list[i + 1].w, '']] : []);
   const x = list[i], u = lineH(p + i, x.t, opt(x)), tried = ((F.n || {})[p + i] || 0) > 0;
   return dots + u.h + '<div class="ft">' + big(u.ok ? '✓ Câu tiếp →' : 'Đạt ' + PASS + ' để sang câu tiếp', 'fseq', !u.ok, ' data-p="' + p + '" data-i="' + i + '" data-s="' + (u.sc == null ? PASS : u.sc) + '"') + (tried ? '<button class="lnk" data-a="flater" data-p="' + p + '" data-i="' + i + '" data-s="' + (u.sc || 0) + '">Để câu này lại, làm câu khác trước</button><br>' : '') + (view === 'snd' ? '' : '<button class="lnk" data-a="fskip">Bỏ qua bước này</button>') + '</div>';
 }
@@ -336,7 +339,11 @@ function waitH(k) { const f = fl(), miss = k === 'say1' ? !f.s1 : k === 'call' |
 
 /* ---------- nghe lại giọng mình (chỉ nằm trên máy này) ---------- */
 const mkey = k => 'me|' + cur + '|' + k, minePl = (k, n) => '<div class="card me" data-me="' + esc(mkey(k)) + '" hidden><p class="mute">▶ ' + (n || 'Nghe lại bài bạn vừa nói') + '</p></div>';
+// tải sẵn giọng đọc của câu đang hiện và câu kế tiếp
+function preSay() { if (!V.hasAzure() || !['day', 'snd', 'voc'].includes(view)) return; const l = [], add = (t, e) => { if (t && !l.some(x => x[0] === t && x[1] === (e || ''))) l.push([t, e || '']); }; document.querySelectorAll('#main [data-a=say]').forEach(b => { if (l.length < 5) add(b.dataset.t, b.dataset.e); }); nxSay.forEach(x => add(x[0], x[1])); V.prefetch(l); }
+let nxSay = [];
 function mountRec() {
+  setTimeout(preSay, 60);
   document.querySelectorAll('[data-pit]').forEach(pitH);
   document.querySelectorAll('[data-me]').forEach(async el => { if (el.dataset.on) return; el.dataset.on = 1; const b = await V.kept(el.dataset.me); if (!b || !el.isConnected) return; const a = document.createElement('audio'); a.controls = true; a.src = URL.createObjectURL(new Blob([b.buf], { type: b.type })); el.appendChild(a); el.hidden = false; });
   const t = $('talk'); if (t && !t.dataset.on) { t.dataset.on = 1; const X = t.dataset.b ? { body: t.dataset.b } : L_(cur); V.long(/^A: /.test(X.body) ? X.body.split('\n').map(x => [x[0], x.slice(3)]) : X.body).then(b => { if (t.isConnected && b) t.innerHTML = '<audio controls preload="metadata" src="' + URL.createObjectURL(b) + '"></audio><div class="spd" role="group" aria-label="Tốc độ">' + [.8, 1, 1.15].map(x => '<button data-a="spd" data-r="' + x + '" aria-pressed="' + (x === 1) + '">' + String(x).replace('.', ',') + '×</button>').join('') + '</div>'; }).catch(e => { if (t.isConnected) t.innerHTML = '<p class="mute">' + esc(e.message) + '</p><button class="btn" data-a="fplay">Nghe bằng giọng của máy</button>'; }); }
@@ -1311,7 +1318,7 @@ const A = {
   step(b) { stopAll(); closeSheet(); step = b.dataset.s; if (step === 'speak') sub = isBusy() ? 'shadow' : 'sound'; renderDay(); scrollTo(0, 0); }, sub(b) { stopAll(); sub = b.dataset.s; renderDay(); scrollTo(0, 0); },
   async next(b) { stopAll(); const ok = ready(step); if (ok === true) await save(cur, { steps: Object.assign({}, rec(cur).steps, { [step]: 1 }) }); else toast(ok); step = b.dataset.s; if (step === 'speak') sub = isBusy() ? 'shadow' : 'sound'; renderDay(); scrollTo(0, 0); },
   async busy() { stopAll(); await save(cur, { busy: !isBusy() }); renderDay(); }, async hide() { await save(cur, { hide: !rec(cur).hide }); renderDay(); },
-  async say(b) { try { await V.say(b.dataset.t, '', +b.dataset.r || 1); } catch (e) { toast(e.message); } }, async line(b) { const l = day(cur).s[b.dataset.n - 1]; try { await V.say(l[0], l[1], +b.dataset.r); } catch (e) { toast(e.message); } },
+  async say(b) { const lb = b.innerHTML, on = document.querySelector('.ldg'); if (on) on.classList.remove('ldg'); b.classList.add('ldg'); b.setAttribute('aria-busy', 'true'); const off = () => { b.classList.remove('ldg'); b.removeAttribute('aria-busy'); }; try { await V.say(b.dataset.t, b.dataset.e || '', +b.dataset.r || 1, off); } catch (e) { toast(e.message); } off(); }, async line(b) { const l = day(cur).s[b.dataset.n - 1]; try { await V.say(l[0], l[1], +b.dataset.r); } catch (e) { toast(e.message); } },
   rec(b) { toggleRec(b); }, word(b) { wordSheet(b); }, async mine(b) { const o = lastRec[b.dataset.id]; if (o) try { V.stopSay(); await V.playBlob(new Blob([o.wav], { type: 'audio/wav' })); } catch (e) { toast(e.message); } },
   async redo(b) { const e = errs().find(x => x.id === b.dataset.id); if (e) { const p = Object.assign({}, e, { stage: (e.stage || 0) + 1, last: today() }); delete p.id; await Life.db.doc('eng_err/' + e.id).set(p); renderDay(); } },
   call() { startCall(); }, copycall() { const D = day(cur); copy('Luyện nói tiếng Anh với mình bằng giọng nói. Hãy mở lời đúng câu: "' + talk(D, rec(cur)).open + '". Sau 2 lượt trả lời của mình, đưa biến cố này vào tự nhiên: ' + talk(D, rec(cur)).twist + ' Khi mình nói "feedback", nhận xét tối đa 2 lỗi.\n\n' + brief(D)); },
@@ -1321,7 +1328,7 @@ const A = {
   async flag() { await save(cur, { flag: true }); closeSheet(); view = 'map'; selP = phase(day(cur).w); render(); scrollTo(0, 0); toast('🚩 Bạn vừa cắm cờ trên đỉnh ' + MT[selP].n + '!'); }, async undone() { await save(cur, { done: false }); await tickHabit(false); closeSheet(); render(); },
   snd(b) { const p = b.dataset.p, e = b.dataset.e, ds = C.days.filter(x => x.f.includes('/' + p + '/')).slice(0, 4); sheet('<div class="row"><h2 class="grow">/' + esc(p) + '/ ' + (e ? 'cuối từ' : '') + '</h2>' + xbtn + '</div><p style="margin-top:8px">' + esc(tipOf(p)) + '</p>' + (ds.length ? '<h3>Bài luyện âm này</h3><ul class="dl">' + ds.map(x => '<li><button data-a="open" data-d="' + x.d + '"><span class="dd">' + WD[pd(x.d).getDay()] + '<b>' + fmt(x.d) + '</b></span><span class="tt">' + esc(x.t) + '<small lang="en">' + esc(x.pair) + '</small></span><span></span></button></li>').join('') + '</ul>' : '')); }
 };
-document.addEventListener('click', e => { if (e.target === $('sheet')) return closeSheet(); const b = e.target.closest('[data-a]'); if (b && !b.disabled && A[b.dataset.a]) A[b.dataset.a](b); });
+document.addEventListener('click', e => { if (e.target === $('sheet')) return closeSheet(); const b = e.target.closest('[data-a]'); if (b && !b.disabled && A[b.dataset.a]) { let p; try { p = A[b.dataset.a](b); } catch (x) { p = Promise.reject(x); } if (p && p.catch) p.catch(x => { console.error(x); toast((x && x.message) || 'Có lỗi nhỏ, bạn chạm lại nhé.'); }); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('g[data-a]')) { e.preventDefault(); A[e.target.dataset.a](e.target); } });
 let wt; document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; const d = cur, v = e.target.value; R[d] = Object.assign({ id: d }, rec(d), { [k]: v }); clearTimeout(wt); wt = setTimeout(() => save(d, { [k]: v }), 600); });
 addEventListener('pagehide', () => { stopAll(); if (G && !$('call').hidden) G.end(); });

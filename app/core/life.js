@@ -29,13 +29,15 @@
     if (!idbP) idbP = new Promise((res, rej) => {
       const q = indexedDB.open('life-cache-v1', 1);
       q.onupgradeneeded = () => { const d = q.result; ['docs', 'kv', 'out', 'meta'].forEach(n => d.createObjectStore(n)); };
-      q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+      q.onsuccess = () => { q.result.onclose = () => { idbP = null; }; res(q.result); }; q.onerror = () => { idbP = null; rej(q.error); };
     });
     return idbP;
   }
+  // iPhone hay tự ngắt kết nối khi app nằm nền: mở lại rồi ghi tiếp
+  async function txn(stores, mode) { let d = await idb(); try { return d.transaction(stores, mode); } catch (e) { idbP = null; d = await idb(); return d.transaction(stores, mode); } }
   const rq = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
   async function T(store, mode, fn) {
-    const d = await idb(), t = d.transaction(store, mode), s = t.objectStore(store);
+    const t = await txn(store, mode), s = t.objectStore(store);
     const out = fn(s);
     await new Promise((res, rej) => { t.oncomplete = res; t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); });
     return out instanceof IDBRequest ? out.result : out;
@@ -65,7 +67,7 @@
     });
   }
   async function reloadKeys(keys) {
-    const d = await idb(), t = d.transaction(['docs', 'kv'], 'readonly');
+    const t = await txn(['docs', 'kv'], 'readonly');
     const colls = new Set(), kvs = [];
     await Promise.all(keys.map(k => {
       if (k.startsWith('d:')) {
@@ -126,7 +128,7 @@
     coll(c).set(id, rec);
     const key = 'd:' + c + '/' + id;
     OUT.add(key);
-    const d = await idb(), t = d.transaction(['docs', 'out'], 'readwrite');
+    const t = await txn(['docs', 'out'], 'readwrite');
     t.objectStore('docs').put({ c, id, data: rec.data, u: rec.u, del: rec.del }, c + '/' + id);
     t.objectStore('out').put(1, key);
     await new Promise((res, rej) => { t.oncomplete = res; t.onerror = () => rej(t.error); });
@@ -137,7 +139,7 @@
     const rec = { v: del ? null : v, u: now(), del: !!del, local };
     K.set(key, rec);
     const okey = 'k:' + key;
-    const d = await idb(), t = d.transaction(['kv', 'out'], 'readwrite');
+    const t = await txn(['kv', 'out'], 'readwrite');
     t.objectStore('kv').put(rec, key);
     if (!local) { OUT.add(okey); t.objectStore('out').put(1, okey); }
     await new Promise((res, rej) => { t.oncomplete = res; t.onerror = () => rej(t.error); });

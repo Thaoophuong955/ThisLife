@@ -42,7 +42,7 @@
     if (!sdkP) sdkP = new Promise((res, rej) => {
       const s = document.createElement('script'); s.src = SDK;
       s.onload = () => (window.SpeechSDK ? res(window.SpeechSDK) : rej(err('Không tải được bộ chấm phát âm.', 'network')));
-      s.onerror = () => { sdkP = null; rej(err('Không tải được bộ chấm phát âm. Kiểm tra mạng.', 'network')); };
+      s.onerror = () => { sdkP = null; rej(err('Không tải được bộ chấm phát âm. Kiểm tra mạng.', 'network')); }; setTimeout(() => { if (!window.SpeechSDK) { sdkP = null; rej(err('Mạng chậm, chưa tải được bộ chấm phát âm. Thử lại nhé.', 'network')); } }, 20000);
       document.head.appendChild(s);
     });
     return sdkP;
@@ -68,9 +68,9 @@
   const styleOf = e => { for (const [r, s] of STYLE) if (r.test(e || '')) return s; return 'friendly'; };
   let adb = null;
   const cache = {
-    open() { return adb || (adb = new Promise((res, rej) => { const q = indexedDB.open('eng-audio', 1); q.onupgradeneeded = () => q.result.createObjectStore('a'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); })); },
-    async get(k) { try { const d = await this.open(); return await new Promise(r => { const q = d.transaction('a').objectStore('a').get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); }); } catch (e) { return null; } },
-    async set(k, v) { try { const d = await this.open(); d.transaction('a', 'readwrite').objectStore('a').put(v, k); } catch (e) {} }
+    open() { return adb || (adb = new Promise((res, rej) => { const q = indexedDB.open('eng-audio', 1); q.onupgradeneeded = () => q.result.createObjectStore('a'); q.onsuccess = () => { q.result.onclose = () => { adb = null; }; res(q.result); }; q.onerror = () => { adb = null; rej(q.error); }; })); },
+    async get(k, ms) { try { return await timeout((async () => { const d = await this.open(); return await new Promise(r => { const q = d.transaction('a').objectStore('a').get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); }); })(), ms || 6000, 'cache'); } catch (e) { adb = null; return null; } },
+    async set(k, v) { try { const d = await timeout(this.open(), 4000, 'cache'); d.transaction('a', 'readwrite').objectStore('a').put(v, k); } catch (e) { adb = null; } }
   };
   // bản thu của người học: chỉ nằm trên máy này, tự xóa sau 60 ngày
   const keep = (k, buf, type) => cache.set(k, { buf, type, at: Date.now() }), kept = k => cache.get(k);
@@ -96,9 +96,15 @@
     const inner = seg.map(([v, t]) => '<voice name="' + v + '"><mstts:express-as style="friendly">' + xml(t) + '</mstts:express-as><break time="' + (Array.isArray(src) ? 250 : 550) + 'ms"/></voice>').join('');
     return new Blob([await synth(null, null, inner, 'L|' + JSON.stringify(seg))], { type: 'audio/mpeg' });
   }
-  async function synth(text, emotion, inner, lid) {
-    const c = cfg(), key = get(LS.akey), st = styleOf(emotion), id = lid || c.tts + '|' + st + '|' + text;
-    const hit = await cache.get(id); if (hit) return hit;
+  // câu đã tải nằm sẵn trong bộ nhớ để chạm là phát ngay; câu đang tải thì dùng chung, không tải hai lần
+  const mem = new Map(), wait = new Map(), sid = (t, e) => cfg().tts + '|' + styleOf(e) + '|' + t;
+  function synth(text, emotion, inner, lid) {
+    const id = lid || sid(text, emotion); if (mem.has(id)) return Promise.resolve(mem.get(id)); if (wait.has(id)) return wait.get(id);
+    const p = synth0(text, emotion, inner, id).then(b => { if (!lid) { mem.set(id, b); if (mem.size > 60) mem.delete(mem.keys().next().value); } return b; }).finally(() => wait.delete(id)); wait.set(id, p); return p;
+  }
+  async function synth0(text, emotion, inner, id) {
+    const c = cfg(), key = get(LS.akey), st = styleOf(emotion);
+    const hit = await cache.get(id, 1500); if (hit) return hit;
     const S = await sdk(), sc = S.SpeechConfig.fromSubscription(key, c.region);
     sc.speechSynthesisOutputFormat = S.SpeechSynthesisOutputFormat.Audio24Khz48KBitRateMonoMp3;
     const sy = new S.SpeechSynthesizer(sc, null);
@@ -107,48 +113,69 @@
       const buf = await timeout(new Promise((res, rej) => sy.speakSsmlAsync(ssml, r => {
         if (r.reason === S.ResultReason.SynthesizingAudioCompleted && r.audioData && r.audioData.byteLength) res(r.audioData);
         else rej(azErr(r.errorDetails));
-      }, e => rej(azErr(e)))), inner ? 60000 : 15000, 'Azure đọc mẫu quá lâu. Kiểm tra mạng.');
+      }, e => rej(azErr(e)))), inner ? 60000 : 10000, 'Azure đọc mẫu quá lâu. Kiểm tra mạng.');
       cache.set(id, buf); return buf;
     } finally { try { sy.close(); } catch (e) {} }
   }
-  const player = new Audio(); player.preload = 'auto';
+  const newEl = () => { const a = new Audio(); a.preload = 'auto'; a.playsInline = true; return a; };
+  let player = newEl();
   const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
-  let unlocked = false, lastUrl = null, playTok = 0;
+  let unlocked = false, lastUrl = null, playTok = 0, node = null;
+  // 'playback': iPhone để im lặng vẫn phát ra loa ngoài; thu âm thì trả về 'auto'
+  const sess = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) {} };
   // iPhone chỉ cho phát tiếng sau một lần chạm: mở khóa ngay trong lần chạm đầu
-  function unlock() { if (unlocked) return; unlocked = true; try { player.src = SILENT; const p = player.play(); p && p.catch(() => { unlocked = false; }); } catch (e) {} }
-  function playBlob(blob, rate) {
-    const tok = ++playTok;
-    if (lastUrl) URL.revokeObjectURL(lastUrl);
-    lastUrl = URL.createObjectURL(blob); player.src = lastUrl; player.playbackRate = rate || 1; player.preservesPitch = true;
+  function unlock() {
+    try { const c = ac(); if (c.state !== 'running') c.resume().catch(() => {}); } catch (e) {}
+    if (unlocked) return; unlocked = true; try { player.src = SILENT; const p = player.play(); p && p.catch(() => { unlocked = false; }); } catch (e) {}
+  }
+  function playBlob(blob, rate, on) {
+    const tok = ++playTok, me = player; if (node) { try { node.stop(); } catch (e) {} node = null; }
+    if (lastUrl) URL.revokeObjectURL(lastUrl); sess('playback');
+    lastUrl = URL.createObjectURL(blob); me.src = lastUrl; me.playbackRate = rate || 1; me.preservesPitch = true;
     return new Promise((res, rej) => {
-      player.onended = () => res(); player.onpause = () => { if (tok !== playTok || player.ended) res(); };
-      player.onerror = () => rej(err('Không phát được âm thanh.', 'audio'));
-      const p = player.play(); p && p.catch(e => rej(err('Chạm lại nút nghe một lần nữa nhé.', 'gesture')));
+      let live = false, over = false; const fin = f => { if (over) return; over = true; clearTimeout(wd); f(); };
+      const go = () => { if (!live) { live = true; clearTimeout(wd); on && on(); } };
+      // trình phát của iPhone thỉnh thoảng đứng im: chuyển sang đường phát thứ hai
+      const alt = async () => { if (over || live || tok !== playTok) return fin(res); unlocked = false; try { me.onpause = me.onended = me.onerror = null; me.pause(); } catch (e) {} player = newEl();
+        try { const c = ac(); if (c.state !== 'running') await timeout(c.resume(), 1500, 'ctx'); const b = await c.decodeAudioData(await blob.arrayBuffer()); if (tok !== playTok) return fin(res); const n = node = c.createBufferSource(); n.buffer = b; n.playbackRate.value = rate || 1; n.connect(c.destination); n.onended = () => fin(res); n.start(); go(); }
+        catch (e) { fin(() => rej(err('iPhone chưa cho phát tiếng. Chạm nút nghe thêm lần nữa nhé.', 'gesture'))); } };
+      const wd = setTimeout(alt, 2500);
+      me.onplaying = go; me.ontimeupdate = () => { if (me.currentTime > 0) go(); };
+      me.onended = () => fin(res); me.onpause = () => { if (tok !== playTok || me.ended) fin(res); }; me.onerror = alt;
+      const p = me.play(); p && p.catch(() => { clearTimeout(wd); alt(); });
     });
   }
-  async function device(text, rate) {
-    const tok = ++playTok, parts = String(text).match(/[^.!?…]+[.!?…]*[”"']?\s*/g) || [text];
-    for (const p of parts) { if (tok !== playTok) return; await device1(p, rate); }
+  async function device(text, rate, on) {
+    const tok = ++playTok, parts = String(text).match(/[^.!?…]+[.!?…]*[”"']?\s*/g) || [text]; sess('playback');
+    for (const p of parts) { if (tok !== playTok) return; await device1(p, rate, on); }
   }
-  function device1(text, rate) {
+  let utt = null; // giữ tham chiếu, không thì Safari dọn mất giữa chừng
+  function device1(text, rate, on) {
     return new Promise((res, rej) => {
       const s = window.speechSynthesis; if (!s) return rej(err('Máy này chưa có giọng đọc. Thêm Azure key trong ⚙️.', 'no_tts'));
-      s.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate || 1;
+      const u = utt = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate || 1;
       const v = s.getVoices().filter(v => /en[-_]US/i.test(v.lang)); u.voice = v.find(x => /premium|enhanced|samantha|ava|google/i.test(x.name)) || v[0] || null;
-      u.onend = () => res(); u.onerror = e => (/interrupted|canceled/.test(e.error) ? res() : rej(err('Máy chưa đọc được câu này.', 'no_tts'))); s.speak(u);
+      const wd = setTimeout(() => { try { s.cancel(); } catch (e) {} rej(err('Giọng của máy không chạy. Tắt chế độ im lặng của iPhone, hoặc thêm Azure key trong ⚙️.', 'no_tts')); }, 4000);
+      u.onstart = () => { clearTimeout(wd); on && on(); }; u.onend = () => { clearTimeout(wd); res(); }; u.onerror = e => { clearTimeout(wd); /interrupted|canceled/.test(e.error) ? res() : rej(err('Máy chưa đọc được câu này.', 'no_tts')); };
+      try { s.resume(); } catch (e) {} s.speak(u);
     });
   }
-  async function say(text, emotion, rate) {
-    unlock(); stopSay();
-    if (!get(LS.akey)) return device(text, rate === 1 ? .95 : rate);
-    let buf; try { buf = await synth(text, emotion); } catch (e) { if (e.code === 'bad_key') throw e; return device(text, rate); }
-    return playBlob(new Blob([buf], { type: 'audio/mpeg' }), rate);
+  let sayTok = 0;
+  async function say(text, emotion, rate, on) {
+    const t = ++sayTok; hush();
+    if (!get(LS.akey)) return device(text, rate === 1 ? .95 : rate, on);
+    const m = mem.get(sid(text, emotion)); if (m) { try { const c = ac(); if (c.state !== 'running') c.resume().catch(() => {}); } catch (e) {} unlocked = true; return playBlob(new Blob([m], { type: 'audio/mpeg' }), rate, on); }
+    unlock();
+    let buf; try { buf = await synth(text, emotion); } catch (e) { if (t !== sayTok) return; if (e.code === 'bad_key') throw e; return device(text, rate, on); }
+    if (t !== sayTok) return; return playBlob(new Blob([buf], { type: 'audio/mpeg' }), rate, on);
   }
-  function stopSay() { playTok++; try { player.pause(); } catch (e) {} try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} }
-  const prefetch = lines => { if (get(LS.akey)) lines.reduce((p, l) => p.then(() => synth(l[0], l[1])), Promise.resolve()).catch(() => {}); };
+  function hush() { playTok++; if (node) { try { node.stop(); } catch (e) {} node = null; } try { if (!player.paused && player.src !== SILENT) player.pause(); } catch (e) {} try { const s = window.speechSynthesis; if (s && (s.speaking || s.pending)) s.cancel(); } catch (e) {} }
+  function stopSay() { sayTok++; hush(); }
+  let preTok = 0; const prefetch = async lines => { if (!get(LS.akey)) return; const t = ++preTok; for (const l of lines) { if (t !== preTok) return; try { await synth(l[0], l[1]); } catch (e) { return; } } };
 
   /* ---------- thu âm ---------- */
   async function mic() {
+    sess('auto');
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw err('Trình duyệt này không cho dùng micro. Mở app bằng Safari hoặc Chrome qua địa chỉ https.', 'no_mic');
     try { return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
     catch (e) { throw err(e && e.name === 'NotFoundError' ? 'Không tìm thấy micro.' : 'Chưa được phép dùng micro. Vào cài đặt trình duyệt, cho phép Micro cho trang này.', 'no_mic'); }

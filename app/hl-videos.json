@@ -1,5 +1,5 @@
 {
- "note": "Thư viện video tab Sức khỏe. Thêm video: copy 1 dòng, đổi id (phần sau v= trong link YouTube), t (tên tiếng Việt), c (kênh), m (phút, null nếu không rõ), cat: full | abs | legs | upper | strength | cardio | walk | pilates | yoga | stretch.",
+ "note": "Thư viện video tab Sức khỏe. Thêm video: copy 1 dòng, đổi id (phần sau v= trong link YouTube), t (tên tiếng Việt), c (kênh), m (phút, null nếu không rõ), cat: full | abs | legs | upper | strength | cardio | walk | pilates | yoga | stretch | warm.",
  "creators": [
   "Chloe Ting",
   "Emi Wong",
@@ -584,6 +584,99 @@
    "m": null,
    "cat": [
     "pilates"
+   ]
+  },
+  {
+   "id": "-HEHDNr8FN8",
+   "t": "Khởi động toàn thân trước mọi buổi tập",
+   "c": "Chloe Ting",
+   "m": 5,
+   "cat": [
+    "warm"
+   ]
+  },
+  {
+   "id": "IbEzhffCZww",
+   "t": "Khởi động toàn thân · có động tác trên thảm",
+   "c": "Chloe Ting",
+   "m": 5,
+   "cat": [
+    "warm"
+   ]
+  },
+  {
+   "id": "f3zOrYCwquE",
+   "t": "Khởi động toàn thân tại nhà",
+   "c": "MadFit",
+   "m": 7,
+   "cat": [
+    "warm"
+   ]
+  },
+  {
+   "id": "CSrBaHX3HxQ",
+   "t": "Khởi động không nhảy, êm cho chung cư",
+   "c": "MadFit",
+   "m": 7,
+   "cat": [
+    "warm"
+   ],
+   "nj": true
+  },
+  {
+   "id": "DgjiFOKWsfg",
+   "t": "Khởi động ngày chân mông · mở hông",
+   "c": "MadFit",
+   "m": 9,
+   "cat": [
+    "warm",
+    "legs"
+   ]
+  },
+  {
+   "id": "Hk25D509S_M",
+   "t": "Khởi động ngày chân · kích hoạt mông",
+   "c": "Heather Robertson",
+   "m": 7,
+   "cat": [
+    "warm",
+    "legs"
+   ]
+  },
+  {
+   "id": "rzrpvmHDKlg",
+   "t": "Khởi động nhanh trước khi tập",
+   "c": "Heather Robertson",
+   "m": 5,
+   "cat": [
+    "warm"
+   ]
+  },
+  {
+   "id": "c0VxUFHdYzs",
+   "t": "Khởi động toàn thân 5 phút",
+   "c": "Caroline Girvan",
+   "m": 5,
+   "cat": [
+    "warm"
+   ]
+  },
+  {
+   "id": "Wf7BDS2KHGs",
+   "t": "Khởi động toàn thân kỹ 9 phút",
+   "c": "Caroline Girvan",
+   "m": 10,
+   "cat": [
+    "warm"
+   ]
+  },
+  {
+   "id": "67eD2Y1lqO0",
+   "t": "Khởi động toàn thân 10 phút",
+   "c": "growwithjo",
+   "m": 12,
+   "cat": [
+    "warm"
    ]
   }
  ],

@@ -6,7 +6,7 @@
 <title>Sức khỏe</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="core/config.js"></script>
-<script src="core/life.js?v=2"></script>
+<script src="core/life.js?v=4"></script>
 <script src="core/embed.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -387,7 +387,7 @@ function vDay(){
  h+='</div>';
  if(ws.length)h+='<div class="card"><h2>🏋️ Tập luyện</h2>'+ws.map(wRow).join('')+'</div>';
  const dd=S.days[d]||{};
- h+='<div class="card tint"><h2>✨ Claude nhận xét'+(dd.advAt?'<span>'+new Date(dd.advAt).toTimeString().slice(0,5)+'</span>':'')+'</h2>'+
+ h+='<div class="card tint"><h2>✨ Claude nhận xét'+(dd.adv&&dd.advAt?'<span>'+new Date(dd.advAt).toTimeString().slice(0,5)+'</span>':'')+'</h2>'+
   (dd.adv?'<div class="adv">'+esc(dd.adv)+'<small>Số calo ước tính từ ảnh có sai số ±15–25%, nên nhìn xu hướng cả tuần.</small></div>':'<p class="mute">Cuối ngày bấm để Claude xem hôm nay bạn ăn và tập thế nào, cảnh báo cái cần chú ý và gợi ý thực đơn, bài tập cho ngày mai.</p>')+
   (S.busy==='adv'?'<div class="load"><i></i></div>':'<div class="btns"><button class="btn" data-a="adv"'+(ms.length||ws.length?'':' disabled')+'>'+(dd.adv?'Nhận xét lại':'Nhận xét & gợi ý ngày mai')+'</button></div>')+
   (S.err&&S.errAt==='adv'?'<p class="err">'+esc(S.err)+'</p>':'')+'</div>';
@@ -412,8 +412,8 @@ function vLog(){
 
 /* ---------- Tập: lộ trình + video + nhật ký ---------- */
 let DATA=null;
-fetch('hl-videos.json?v=1').then(r=>r.ok?r.json():null).then(j=>{DATA=j;if(S.tab==='work'&&!S.sheet)render()}).catch(()=>{});
-const CATS=[['all','Tất cả'],['fav','♥ Đã lưu'],['full','Full body'],['strength','Tạ / xây cơ'],['abs','Bụng'],['legs','Chân & mông'],['upper','Tay & vai'],['cardio','Cardio'],['walk','Đi bộ'],['pilates','Pilates'],['yoga','Yoga'],['stretch','Giãn cơ']];
+fetch('hl-videos.json?v=2').then(r=>r.ok?r.json():null).then(j=>{DATA=j;if(S.tab==='work'&&!S.sheet)render()}).catch(()=>{});
+const CATS=[['all','Tất cả'],['fav','♥ Đã lưu'],['warm','🔥 Khởi động'],['full','Full body'],['strength','Tạ / xây cơ'],['abs','Bụng'],['legs','Chân & mông'],['upper','Tay & vai'],['cardio','Cardio'],['walk','Đi bộ'],['pilates','Pilates'],['yoga','Yoga'],['stretch','Giãn cơ']];
 const LEN=[['any','Mọi độ dài'],['s','≤ 15 phút'],['m','16–30 phút'],['l','> 30 phút']];
 const VS={cat:'all',cr:'',len:'any',nj:false};
 const vcfg=()=>Life.docs('hl').find(x=>x.id==='vid')||{fav:[],start:1};
@@ -473,7 +473,7 @@ function openVideo(id){const v=DATA.videos.find(x=>x.id===id);if(!v)return;S.vid
  $('sheetB').innerHTML='<h2 style="font-size:18px">'+esc(v.t)+'<button data-a="close">Đóng</button></h2><p class="mute">'+esc(v.c)+(v.m?' · '+v.m+' phút':'')+'</p>'+
   '<div class="vf"><iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(v.id)+'?playsinline=1&rel=0&modestbranding=1&autoplay=1" title="'+esc(v.t)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>'+
   '<a class="alt" href="https://www.youtube.com/watch?v='+encodeURIComponent(v.id)+'" target="_blank" rel="noopener">Video không phát được? Mở bằng YouTube</a>'+
-  '<div class="btns"><button class="btn" data-a="vidDone" style="flex:1">✅ Tập xong, ghi lại</button><button class="btn alt" data-fav="'+esc(v.id)+'">'+((vcfg().fav||[]).includes(v.id)?'♥ Đã lưu':'♡ Lưu')+'</button></div>'+
+  '<div class="btns">'+(v.cat.includes('warm')?'<button class="btn" data-a="warmDone" style="flex:1">🔥 Xong, chọn bài tập</button>':'<button class="btn" data-a="vidDone" style="flex:1">✅ Tập xong, ghi lại</button>')+'<button class="btn alt" data-fav="'+esc(v.id)+'">'+((vcfg().fav||[]).includes(v.id)?'♥ Đã lưu':'♡ Lưu')+'</button></div>'+
   '<p class="note">Mẹo: xoay ngang điện thoại hoặc bấm ⛶ trong video để xem toàn màn hình.</p>'}
 function vidToWork(v){const c=v.cat,type=c.includes('pilates')?'pilates':c.includes('yoga')?'yoga':c.includes('walk')?'walk':c.includes('strength')?'gym':c.includes('cardio')?'cardio':'other';
  const groups=c.includes('full')?['full']:[...(c.includes('abs')?['core']:[]),...(c.includes('legs')?['leg']:[]),...(c.includes('upper')?['arm','shoulder']:[])];
@@ -752,7 +752,8 @@ async function adv(){
  try{
   const ctx={hom_nay:dayCtx(d),sau_ngay_truoc:Array.from({length:6},(_,i)=>shortDay(addD(d,i-6))),lich_su_tap_14_ngay:workHist(d),muc_tieu_buoi_tap_tuan:prof().gymWeek,can_nang_gan_day:S.body.slice(-4).map(b=>fmt(b.id)+': '+b.w+'kg'+(b.waist?' eo '+b.waist:'')),canh_bao_tu_dong:flags(d).filter(f=>f.lv).map(f=>f.t)};
   const inst='Nhận xét ngày '+fmtW(d)+' theo 4 phần, tối đa 220 từ:\n1) Làm tốt: 1–2 điều cụ thể.\n2) Cần chú ý: đồ ngọt, chiên rán, thiếu đạm hoặc rau, vượt hoặc thiếu năng lượng, nước. Chỉ rõ món nào. Nếu không có gì đáng lo thì nói ngắn.\n3) Thực đơn ngày mai: sáng, trưa, tối, 1 bữa phụ, mỗi bữa 1 dòng có ước tính protein; bù cái hôm nay thiếu, tổng gần mục tiêu kcal và protein.\n4) Tập ngày mai: tập gì hoặc nghỉ, nhóm cơ nào, dựa trên lịch sử tập 14 ngày (tránh tập lại nhóm vừa tập hôm qua, ưu tiên nhóm lâu chưa tập, đủ số buổi mục tiêu tuần).';
-  const r=await Life.ai({system:SYS_COACH(),messages:[{role:'user',content:'Dữ liệu (JSON):\n'+JSON.stringify(ctx)+'\n\nYêu cầu:\n'+inst}],max_tokens:1100});
+  const r=await Life.ai({system:SYS_COACH(),messages:[{role:'user',content:'Dữ liệu (JSON):\n'+JSON.stringify(ctx)+'\n\nYêu cầu:\n'+inst}],max_tokens:2000,output_config:{effort:'medium'}});
+  if(!r.text)throw new Error('Claude chưa viết ra được câu trả lời, bấm thử lại nhé.');
   const txt=r.text.replace(/\*\*/g,'').replace(/^#+\s*/gm,'').trim();
   const prev=S.days[d]||{},p=Object.assign({},prev);delete p.id;
   await Life.db.doc('hl_day/'+d).set(Object.assign(p,{adv:txt,advAt:stamp()}));load()
@@ -764,7 +765,8 @@ async function weekAdv(){
  try{
   const ctx={bay_ngay:Array.from({length:7},(_,i)=>shortDay(addD(t,i-6))),bay_ngay_truoc_do:Array.from({length:7},(_,i)=>shortDay(addD(t,i-13))),lich_su_tap_14_ngay:workHist(t),can_nang:S.body.filter(b=>b.id>addD(t,-42)).map(b=>fmt(b.id)+': '+b.w+'kg'+(b.waist?' eo '+b.waist:'')),muc_tieu_buoi_tap_tuan:prof().gymWeek};
   const inst='Tổng kết 7 ngày qua, tối đa 230 từ: 1) Xu hướng ăn uống (kcal, đạm, đồ ngọt, chiên rán) so với tuần trước; 2) Tập luyện: số buổi, nhóm cơ cân bằng chưa; 3) Cân nặng/vòng eo nếu có, nhắc rằng tăng cơ giảm mỡ đi chậm; 4) Kế hoạch tuần tới: 3 thói quen ăn uống cụ thể và lịch tập gợi ý theo ngày (T2–CN).';
-  const r=await Life.ai({system:SYS_COACH(),messages:[{role:'user',content:'Dữ liệu (JSON):\n'+JSON.stringify(ctx)+'\n\nYêu cầu:\n'+inst}],max_tokens:1200});
+  const r=await Life.ai({system:SYS_COACH(),messages:[{role:'user',content:'Dữ liệu (JSON):\n'+JSON.stringify(ctx)+'\n\nYêu cầu:\n'+inst}],max_tokens:2000,output_config:{effort:'medium'}});
+  if(!r.text)throw new Error('Claude chưa viết ra được câu trả lời, bấm thử lại nhé.');
   await Life.db.doc('hl_sum/'+ws).set({from:ws,to:t,text:r.text.replace(/\*\*/g,'').replace(/^#+\s*/gm,'').trim(),created:stamp()});load()
  }catch(e){S.err=e.code==='rate_limited'?'Claude đang bận, thử lại sau ít phút nhé.':(e.message||'Có lỗi khi gọi Claude.');S.errAt='week'}
  S.busy=false;render()}
@@ -808,7 +810,7 @@ document.getElementById('sheet').addEventListener('click',async e=>{
  const fv=e.target.closest('[data-fav]');if(fv&&S.sheet==='vid'){const f=new Set(vcfg().fav||[]),id=fv.dataset.fav;f.has(id)?f.delete(id):f.add(id);await setVcfg({fav:[...f]});fv.textContent=f.has(id)?'♥ Đã lưu':'♡ Lưu';return}
  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
  if(a==='close')return closeSheet();
- if(S.sheet==='vid'){if(a==='vidDone')vidToWork(S.vid);return}
+ if(S.sheet==='vid'){if(a==='vidDone')vidToWork(S.vid);else if(a==='warmDone'){S.tab='work';S.wsub='vid';VS.cat='all';closeSheet();scrollTo(0,0);toast('🔥 Người nóng rồi, chọn bài tập thôi!')}return}
  if(S.sheet==='meal'){const d=S.draft;
   if(a==='mDay'){syncInputs();d.date=b.dataset.v;d.exif=false;drawSheet()}
   else if(a==='analyze')analyze();

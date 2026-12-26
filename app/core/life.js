@@ -439,11 +439,13 @@
       all[m] = x; localStorage.setItem(USAGE, JSON.stringify(all));
     } catch (e) {}
   }
+  const THINK_ROOM = 6000;
   async function ai(opt) {
     const key = getKey();
     if (!key) throw Object.assign(new Error('Chưa có Claude API key — vào ⚙️ Cài đặt để thêm.'), { code: 'not_granted' });
     const model = opt.model || getModel();
-    const body = { model, max_tokens: opt.max_tokens || 1500, messages: opt.messages };
+    // Claude 5.x tự suy nghĩ trước khi viết, và phần đó cũng tính vào max_tokens: chừa thêm chỗ để không hết lượt trước khi ra chữ
+    const body = { model, max_tokens: (opt.max_tokens || 1500) + THINK_ROOM, messages: opt.messages };
     if (opt.system) body.system = opt.system;
     if (opt.output_config) body.output_config = opt.output_config;
     if (opt.temperature != null) body.temperature = opt.temperature;

@@ -20,8 +20,10 @@
 <script src="core/life.js?v=4"></script>
 <script src="core/week.js?v=4"></script>
 <script src="core/pend.js?v=1"></script>
-<script src="core/hud.js?v=3"></script>
-<link rel="stylesheet" href="core/hud.css?v=3">
+<script src="core/hud.js?v=4"></script>
+<script src="core/eng-voice.js?v=21"></script>
+<script src="core/jarvis.js?v=1"></script>
+<link rel="stylesheet" href="core/hud.css?v=4">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#0b0b0b,#f3f3f3);--mute:light-dark(#6a6a6a,#9b9b9b);--line:light-dark(#e9e9e9,#242424);--card:light-dark(#f5f5f5,#161616);--acc:#b8f5d0;--peach:#ffd3c4;--sun:#ffe7a1;--lav:#e3dcff;--red:light-dark(#d93036,#ff6b70);--tabH:64px;--safeB:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
@@ -279,6 +281,13 @@ h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif}
  <p style="margin-top:12px">Đã dùng tháng này (máy này, ước tính):</p>
  <div class="usage" id="usage"></div>
 
+ <h3>🎙️ Giọng Jarvis</h3>
+ <p>Dùng chung Azure key với tab Tiếng Anh. Khi bạn bấm micro, tiếng nói được gửi tới Azure để chép lời, rồi câu chữ gửi tới Claude. App không lưu bản thu.</p>
+ <label for="jvV">Giọng đọc</label>
+ <select id="jvV"></select>
+ <div class="row"><button class="btn alt" id="jvTry">Nghe thử</button></div>
+ <p class="msg" id="jvMsg"></p>
+
  <h3>🌐 Giao diện trang chủ</h3>
  <p>Chọn riêng cho từng máy.</p>
  <div class="row"><button class="btn alt" id="hudOn">Bản đồ công nghệ</button><button class="btn alt" id="hudOff">Màu nhẹ như cũ</button></div>
@@ -344,7 +353,7 @@ let signed=false;
 let tt;function toast(m,undo){const b=$('toast');b.innerHTML='<div>'+esc(m)+(undo?' <button style="margin-left:10px;font-weight:700;text-decoration:underline">Hoàn tác</button>':'')+'</div>';if(undo)b.querySelector('button').onclick=()=>{b.hidden=true;undo()};b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,undo?6000:3500)}
 
 /* ---------- tabs & khung ---------- */
-const FR={lich:'apps/lich.html?v=14#cong-viec',tien:'apps/lich.html?v=14&tab=money',tienganh:'apps/english.html?v=20',suckhoe:'suckhoe.html?v=5',nhatky:'thislife.html?v=2',thegioi:'myworld.html?v=2'};
+const FR={lich:'apps/lich.html?v=14#cong-viec',tien:'apps/lich.html?v=14&tab=money',tienganh:'apps/english.html?v=21',suckhoe:'suckhoe.html?v=5',nhatky:'thislife.html?v=2',thegioi:'myworld.html?v=2'};
 const frames={};
 let cur='today';
 function frame(k){
@@ -354,7 +363,7 @@ function frame(k){
  $('v-'+k).appendChild(f);frames[k]=f;return f}
 function show(k,sub){
  if(!['today','lich','tien','tienganh','suckhoe','nhatky','thegioi'].includes(k))k='today';
- cur=k;Hud.home(k==='today');
+ cur=k;Hud.home(k==='today');if(k!=='today'&&window.Jarvis)Jarvis.stop();
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===k));
  ['today','lich','tien','tienganh','suckhoe','nhatky','thegioi'].forEach(x=>$('v-'+x).hidden=x!==k);
  if(k!=='today'){const f=frame(k);try{f.contentWindow.postMessage({t:'life-activate'},location.origin)}catch(e){}
@@ -813,6 +822,7 @@ function moneyNow(fin,tx){
  const w=(fin&&fin.wallet)||{};let bal=null;if(w.at){bal=(+w.bank||0)+(+w.cash||0);tx.forEach(x=>{if((x.added||'')<=w.at||DEBT_SRC[x.src])return;bal+=x.type==='in'?x.amount:-x.amount})}
  let debt=0;Object.keys(DEBT_SRC).forEach(k=>{const[c,pay]=DEBT_SRC[k],d=(fin&&fin[c])||{};debt+=+d.amount||0;tx.forEach(x=>{if((x.added||'')<=(d.at||''))return;if(x.type==='out'&&x.src===k)debt+=x.amount;else if(x.type==='pay'&&(x.cat||'trano')===pay)debt-=x.amount;else if(x.type==='in'&&x.src===k)debt-=x.amount})});
  return{bal,debt,at:w.at}}
+const NICK='Tessa';
 function paintHud(){
  if(!Hud.isOn())return;
  const t=today(),d=new Date(),h=d.getHours(),nm=CFG.userName||'bạn',ws=weekStart(t),N={};
@@ -867,10 +877,49 @@ function paintHud(){
  if(h>=20&&!ds.has(t))A.push(itm('Chưa viết nhật ký hôm nay','Một dòng cũng được','<button class="a" data-go="nhatky">Viết</button>'));
  if(h>=13&&cfg&&!s.n)A.push(itm('Chưa ghi bữa nào hôm nay','','<button class="a" data-go="suckhoe|text">Ghi</button>'));
  N.all={title:'Cần bạn để ý',btn:'Hỏi Claude',html:(seq.length?'<h3>Việc, theo thứ tự nên làm</h3>'+seq.slice(0,4).map(row).join(''):'')+(A.length?'<h3>Nhắc thêm</h3>'+A.slice(0,5).join(''):'')+(seq.length||A.length?'':'<p class="ft">Mọi thứ đang ổn. Bạn cứ thong thả.</p>'),foot:[seq.length>4?(seq.length-4)+' việc nữa ở vòng Việc':'',A.length>5?(A.length-5)+' nhắc nhở nữa ở các vòng khác':''].filter(Boolean).map(x=>'Còn '+x+'.').join(' ')};
- // một câu chào có số liệu
- const p=[];if(late.length)p.push(late.length+' việc đang trễ');if(tod.length-dn)p.push((tod.length-dn)+' việc cần làm hôm nay');
- const hi=(h<11?'Chào buổi sáng':h<14?'Chào buổi trưa':h<18?'Chào buổi chiều':'Chào buổi tối')+', '+nm+'. ';
- Hud.paint({say:hi+(p.length?'Có '+p.join(' và ')+'.':tod.length?'Việc hôm nay đã xong hết.':'Hôm nay trống lịch.'),sum,nodes:N})}
+ Hud.paint({say:'Hi '+NICK,sum,nodes:N});
+ // bản tin: sáng thì dùng bản viết sẵn (nếu mọi việc nhắc tới vẫn còn đó), còn lại app tự ghép
+ const bf=Life.docs('brief').find(x=>x.id===t),fresh=bf&&bf.say&&h<13&&(bf.ids||[]).every(i=>{const x=all.find(z=>z.id===i);return x&&isOpenT(x)});
+ Jarvis.news(fresh?String(bf.say).slice(0,600):say({t,h,seq,tod,dn,heavy,next,H,wk,day,ds,rm:$('v-today').hidden}))}
+function say(q){
+ const S=[],nm=x=>cut(x.task,60).replace(/[.!?]+$/,''),a=q.seq[0],lt=a&&endOf(a)<q.t?-diff(endOf(a)):0,eve=q.h>=18;
+ if(a){S.push(lt?(eve?'“'+nm(a)+'” trễ '+lt+' ngày rồi, nếu còn sức thì xử lý nốt, không thì dời hẳn sang mai cho nhẹ đầu.':'Bắt đầu với “'+nm(a)+'” nhé, việc này trễ '+lt+' ngày rồi.'):a.time?'Hôm nay nhớ “'+nm(a)+'” lúc '+a.time+'.':(eve?'Còn “'+nm(a)+'” là phần chính của hôm nay.':'Việc đáng làm nhất lúc này là “'+nm(a)+'”.'));
+  const n=q.seq.length-1;if(n&&!eve)S.push(n===1?'Sau đó chỉ còn “'+nm(q.seq[1])+'”.':'Sau đó còn '+n+' việc nữa.')}
+ else S.push(q.tod.length?'Việc hôm nay bạn làm xong hết rồi, '+q.dn+' trên '+q.tod.length+'.':'Hôm nay không có việc nào đến hạn.');
+ if(q.heavy){const[d,l]=q.heavy,p=l.find(x=>x.priority==='P1')||l[0],w=diff(d)===1?'Ngày mai':WD[pd(d).getDay()];S.push(w+' đang dồn '+l.length+' việc'+(q.seq.length<=2&&!eve?', hôm nay còn chỗ nên kéo bớt “'+nm(p)+'” lên trước.':', bạn nên tính trước cho “'+nm(p)+'”.'))}
+ else if(!a&&q.next[0])S.push('Gần nhất là “'+nm(q.next[0])+'”, '+(diff(q.next[0].deadline)===1?'ngày mai':fmtW(q.next[0].deadline))+'.');
+ const T=q.H.tests.find(x=>x.go);
+ if(!q.H.today&&!q.H.pause&&(q.h>=15||!a)){if(T&&T.b!=='Ôn')S.push(T.t+(T.t.startsWith('Hôm nay')?', tối nay làm nhé.':'.'));else if(q.H.open[0])S.push((eve?'Dành 20 phút học nốt “':'Tối rảnh thì học nốt “')+cut(q.H.open[0].t.replace(/^Tiếng Anh: /,''),50)+'”, bạn đang dở giữa bài.')}
+ else if(q.H.today&&eve)S.push('Hôm nay bạn cũng đã học rồi, giỏi lắm.');
+ if(!Hud.masked()&&S.length<3){if(q.wk&&q.wk.left<0)S.push('Tuần này tiêu quá '+kk(-q.wk.left)+' rồi, mình giữ nhẹ tay nhé.');else if(q.day&&q.day.left>0&&q.h>=10&&q.h<21)S.push('Hôm nay còn tiêu được '+kk(q.day.left)+'.')}
+ if(q.h>=21&&!q.ds.has(q.t))S.push('Viết một dòng nhật ký rồi nghỉ nhé.');
+ return S.slice(0,3).join(' ')}
+/* thao tác Jarvis được làm từ câu nói: việc, thói quen, khoản chi, trải nghiệm. Không có xóa. */
+async function jvOps(ops){
+ const done=[],undo=[],hit=new Set();let miss=0;const D=v=>{const s=String(v||'');return /^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(pd(s))&&iso(pd(s))===s?s:null},TM=v=>{const m=String(v||'').match(/^(\d{1,2})[:h](\d{2})?$/);return m&&+m[1]<24&&+(m[2]||0)<60?pad(m[1])+':'+(m[2]||'00'):null},PR=v=>['P1','P2','P3'].includes(v)?v:null,ST=v=>['Chưa làm','Đang làm','Xong','Hủy'].includes(v)?v:null,when=d=>diff(d)===0?'hôm nay':diff(d)===1?'ngày mai':fmtW(d);
+ for(const o of ops){try{
+  if(o.op==='add'&&String(o.task||'').trim()){const id='j-'+Life.genId(),dl=D(o.deadline),tm=TM(o.time),n=String(o.task).trim().slice(0,200);
+   await Life.db.doc('tasks/'+id).set({cal:o.cal==='personal'?'personal':'work',task:n,group:null,deadline:dl,end:null,time:tm,priority:PR(o.priority)||'P2',status:'Chưa làm',people:null,note:null,added:today(),updated:stamp()});undo.push(()=>Life.db.doc('tasks/'+id).delete());done.push('Thêm việc: '+n+(dl?', '+when(dl):'')+(tm?' lúc '+tm:''));hit.add('viec')}
+  else if(o.op==='update'&&o.set){const x=tasks().find(z=>z.id===String(o.id));if(!x){miss++;continue}const s={},b={},c=[],put=(k,v,l)=>{s[k]=v;b[k]=x[k]??null;c.push(l)};
+   if(String(o.set.task||'').trim())put('task',String(o.set.task).trim().slice(0,200),'đổi tên');
+   if('deadline' in o.set){const d=D(o.set.deadline);if(d){put('deadline',d,'dời sang '+when(d));if(x.end&&x.deadline){s.end=addD(d,Math.max(0,Math.round((pd(x.end)-pd(x.deadline))/864e5)));b.end=x.end}}else if(o.set.deadline===null&&x.deadline)put('deadline',null,'bỏ hạn')}
+   if(TM(o.set.time))put('time',TM(o.set.time),'lúc '+TM(o.set.time));
+   if(PR(o.set.priority))put('priority',o.set.priority,'ưu tiên '+o.set.priority);
+   if(ST(o.set.status)&&o.set.status!==x.status){put('status',o.set.status,o.set.status==='Xong'?'xong':o.set.status==='Hủy'?'bỏ':o.set.status.toLowerCase());s.doneAt=o.set.status==='Xong'?stamp():null;b.doneAt=x.doneAt??null}
+   if(!c.length){miss++;continue}await Life.db.doc('tasks/'+x.id).update({...s,updated:stamp()});undo.push(()=>Life.db.doc('tasks/'+x.id).update({...b,updated:stamp()}));done.push(cut(x.task,60)+': '+c.join(', '));hit.add('viec')}
+  else if(o.op==='habit'){const x=habits().find(z=>z.id===String(o.id)),d=D(o.date)||today();if(!x||d>today()){miss++;continue}const p=Object.assign({},dayDoc(d));delete p.id;const was=!!(p.h||{})[x.id],on=o.done!==false;if(was===on){done.push((x.name)+': đã '+(on?'tick':'bỏ')+' từ trước');continue}
+   const put=async v=>{const q=Object.assign({},dayDoc(d));delete q.id;await Life.db.doc('days/'+d).set({...q,h:{...(q.h||{}),[x.id]:v},updated:stamp()})};await put(on);undo.push(()=>put(was));done.push(x.name+': '+(on?'đã làm ':'bỏ tick ')+when(d));hit.add('khoe')}
+  else if(o.op==='spend'){const v=Math.round(+o.amount),CT='an_uong cafe cho grab xang dien net ai shopee thoitrang lamdep suckhoe gym giaitri qua giadinh hoc phi khac'.split(' ');if(!(v>=1000&&v<=2e8)){miss++;continue}
+   const cfg=Life.docs('fin').find(z=>z.id==='cfg');if(!cfg){miss++;continue}const cat=CT.includes(o.cat)?o.cat:'khac',src=['card','bank','cash','momo'].includes(o.src)?o.src:cfg.defSrc||'card',fs=Array.isArray(cfg.funds)?cfg.funds:[],w=cfg.wallet||{},f=fs.find(z=>(z.cats||[]).includes(cat))||fs.find(z=>z.id==='linhhoat')||fs.filter(z=>z.kind!=='debt').slice(-1)[0],d=D(o.date)&&D(o.date)<=today()?D(o.date):today(),id='j-'+Life.genId();
+   await Life.db.doc('fin_tx/'+id).set({date:d,type:'out',amount:v,cat,fund:f?f.id:null,src,note:o.note?String(o.note).slice(0,120):null,added:(src==='bank'||src==='cash')&&w.at&&w.bank==null?w.at:stamp(),updated:stamp()});undo.push(()=>Life.db.doc('fin_tx/'+id).delete());done.push('Ghi chi '+v.toLocaleString('vi-VN')+'đ'+(o.note?', '+String(o.note).slice(0,60):'')+' ('+({card:'quẹt thẻ',bank:'chuyển khoản',cash:'tiền mặt',momo:'MoMo trả sau'}[src])+')'+(d===today()?'':', '+when(d)));hit.add('tien')}
+  else if(o.op==='exp'&&String(o.text||'').trim()){const id='j-'+Life.genId(),x=String(o.text).trim().slice(0,200);await Life.db.doc('exp/'+id).set({text:x,date:D(o.date)&&D(o.date)<=today()?D(o.date):today(),emoji:'✨',added:stamp()});undo.push(()=>Life.db.doc('exp/'+id).delete());done.push('Trải nghiệm mới: '+x);hit.add('nk')}
+  else miss++
+ }catch(e){console.warn('jarvis',e);miss++}}
+ render();return{done,undo,hit:[...hit],miss}}
+/* dữ liệu gửi kèm mỗi câu nói: như trợ lý chữ, thêm mã việc để sửa đúng dòng */
+function jvData(){const c=context('chat'),t=today();delete c.nhat_ky.trang;delete c.viec_qua_han;delete c.viec_hom_nay;delete c.viec_7_ngay_toi;
+ const L=tasks().filter(isOpenT).sort((a,b)=>(a.deadline||'9')<(b.deadline||'9')?-1:1);
+ return{hom_nay:c.hom_nay,lich_14_ngay:Array.from({length:14},(_,i)=>fmtW(addD(t,i))+' = '+addD(t,i)).join('; '),viec_dang_mo:L.slice(0,60).map(x=>({id:x.id,viec:cut(x.task,80),han:x.deadline||null,...(x.time?{gio:x.time}:{}),uu_tien:x.priority||null,...(x.deadline&&endOf(x)<t?{tre:-diff(endOf(x))}:{})})),thoi_quen:habits().map(x=>({id:x.id,ten:x.name,hom_nay:habOn(x.id,t),tuan_nay:habCount(x.id,weekStart(t),addD(weekStart(t),6))+'/'+(x.target||3)})),...c}}
 /* Việc học: tiếng Anh đọc ngay trong app; My University là bản tóm tắt (coll 'uni') lịch 8:45 sáng chép sang, chỉ có mã bài và ngày */
 let CAT=null,ECO=null;
 fetch('data/uni-catalog.json?v=1').then(r=>r.ok?r.json():null).then(j=>{CAT=j;render()}).catch(()=>{});
@@ -911,6 +960,11 @@ document.getElementById('hud').addEventListener('click',e=>{const b=e.target.clo
 const hudBtn=()=>{$('hudMsg').textContent='Đang dùng: '+(Hud.isOn()?'bản đồ công nghệ.':'màu nhẹ như cũ.')};
 $('hudOn').onclick=()=>{Hud.setOn(true);render();hudBtn()};$('hudOff').onclick=()=>{Hud.setOn(false);hudBtn()};hudBtn();
 Hud.mount(()=>openSet(),()=>render());
+let jvReady=false;
+Jarvis.mount({name:()=>NICK,ready:()=>jvReady,sample:()=>{const x=tasks().filter(z=>isOpenT(z)&&z.deadline).sort((a,b)=>a.deadline<b.deadline?-1:1)[0];return x?cut(x.task.charAt(0).toLowerCase()+x.task.slice(1),24):''},words:()=>tasks().filter(isOpenT).map(x=>x.task.slice(0,60)).concat(habits().map(x=>x.name)),data:jvData,ops:jvOps,parse:parseJ,toast,openSet:()=>openSet(),show,log:(u,a)=>{bubble('u',u,true);bubble('a',a,true);chat.push({r:'u',t:u},{r:'a',t:a});saveChat();paintAi()}});
+$('jvV').innerHTML=Jarvis.VOICES.map(([k,n])=>'<option value="'+k+'">'+n+'</option>').join('');$('jvV').value=Jarvis.voice();
+$('jvV').onchange=()=>Jarvis.setVoice($('jvV').value);
+$('jvTry').onclick=async()=>{Jarvis.setVoice($('jvV').value);$('jvMsg').textContent=Voice.hasAzure()?'Đang đọc thử…':'Máy này chưa có Azure key, đang thử giọng của máy.';try{await Jarvis.test();$('jvMsg').textContent=Voice.hasAzure()?'Ưng thì cứ để vậy, app nhớ giọng này trên máy này.':'Thêm Azure key ở tab Tiếng Anh, phần cài đặt, để có giọng hay hơn.'}catch(e){$('jvMsg').textContent=e.message||'Chưa đọc được.'}};
 
 /* ---------- khởi động ---------- */
 render();
@@ -919,7 +973,7 @@ render();
  await checkAuth();
  await Life.ready;
  await Promise.all([Life.importLegacy('tl','this-life-db','this-life-journey-v1',false),Life.importLegacy('mw','my-world-db','my-world-v2',false)]).catch(()=>{});
- await loadKv();render();paintSync();
+ await loadKv();jvReady=true;render();paintSync();
  show(location.hash.replace('#/','')||'today');
  setInterval(()=>{if(cur==='today'&&!document.hidden)render()},60000);
 })();

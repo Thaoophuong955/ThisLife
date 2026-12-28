@@ -388,7 +388,66 @@
   }
   function pickJson(t) { const a = String(t || '').indexOf('{'), b = String(t || '').lastIndexOf('}'); if (a < 0 || b < a) return null; try { return JSON.parse(t.slice(a, b + 1)); } catch (e) { return null; } }
 
+  /* ---------- Jarvis: đọc và nghe tiếng Việt ---------- */
+  const dayK = () => 'J|' + new Date().toISOString().slice(0, 10) + '|';
+  setTimeout(async () => { try { const d = await cache.open(), t = d.transaction('a', 'readwrite').objectStore('a'), q = t.openKeyCursor(IDBKeyRange.bound('J|', 'J|\uffff')), k0 = dayK(); q.onsuccess = () => { const c = q.result; if (!c) return; if (!String(c.key).startsWith(k0)) t.delete(c.key); c.continue(); }; } catch (e) {} }, 6000);
+  async function sayVi(text, voice, o) {
+    o = o || {}; const t = ++sayTok; hush();
+    if (!get(LS.akey)) return deviceVi(text, t, o);
+    unlock(); let buf;
+    const body = /^vi-/.test(voice) ? xml(text) : '<lang xml:lang="vi-VN">' + xml(text) + '</lang>';
+    try { buf = await synth(null, null, '<voice name="' + voice + '">' + body + '</voice>', dayK() + voice + '|' + text); }
+    catch (e) { if (t !== sayTok) return; if (e.code === 'bad_key') throw e; return deviceVi(text, t, o); }
+    if (t !== sayTok) return;
+    // đo độ to từng 40ms để quả cầu nhịp theo giọng
+    let env = [], dur = 0; try { const b = await timeout(new OfflineAudioContext(1, 24000, 24000).decodeAudioData(buf.slice(0)), 3000, 'x'), x = b.getChannelData(0), F = Math.round(b.sampleRate * .04); dur = b.duration; let pk = .01; for (let i = 0; i + F <= x.length; i += F) { let s = 0; for (let j = 0; j < F; j += 2) s += x[i + j] * x[i + j]; const v = Math.sqrt(s / F * 2); env.push(v); if (v > pk) pk = v; } env = env.map(v => v / pk); } catch (e) {}
+    if (t !== sayTok) return; let iv = 0;
+    try { await playBlob(new Blob([buf], { type: 'audio/mpeg' }), 1, () => { const t0 = performance.now(); o.start && o.start(dur || text.length * .07); if (o.level && env.length) iv = setInterval(() => o.level(env[Math.floor((performance.now() - t0) / 40)] || 0), 40); }); }
+    finally { clearInterval(iv); o.level && o.level(0); }
+  }
+  function deviceVi(text, t, o) {
+    return new Promise((res, rej) => {
+      const s = window.speechSynthesis, v = s && s.getVoices().find(x => /^vi/i.test(x.lang)); if (!s || (!v && s.getVoices().length)) return rej(err('Chưa có giọng đọc. Mở tab Tiếng Anh, vào cài đặt để thêm Azure key cho máy này.', 'no_tts'));
+      sess('playback'); const u = utt = new SpeechSynthesisUtterance(text); u.lang = 'vi-VN'; if (v) u.voice = v; let iv = 0; const wd = setTimeout(() => { try { s.cancel(); } catch (e) {} rej(err('Giọng của máy không chạy. Thêm Azure key ở tab Tiếng Anh nhé.', 'no_tts')); }, 4000), end = f => { clearTimeout(wd); clearInterval(iv); o.level && o.level(0); f(); };
+      u.onstart = () => { clearTimeout(wd); if (t !== sayTok) { s.cancel(); return; } o.start && o.start(text.length * .07); iv = setInterval(() => o.level && o.level(.35 + .35 * Math.abs(Math.sin(performance.now() / 130))), 50); }; u.onend = () => end(res); u.onerror = e => end(() => /interrupted|canceled/.test(e.error) ? res() : rej(err('Máy chưa đọc được câu này.', 'no_tts'))); s.speak(u);
+    });
+  }
+  // nghe một câu, chữ hiện dần; tự dừng khi im lặng. Tiếng nói được giữ lại trong lúc chờ tải bộ nhận giọng nên không mất đầu câu
+  async function hear(o) {
+    stopSay(); const ctx = ac(); if (ctx.state !== 'running') ctx.resume().catch(() => {});
+    if (!get(LS.akey)) return hearDevice(o);
+    const stream = await mic(); let ps = null, rec = null, over = false; const wait = [];
+    const src = ctx.createMediaStreamSource(stream), pr = ctx.createScriptProcessor(4096, 1, 1), step = ctx.sampleRate / 16000; let pos = 0, tail = new Float32Array(0);
+    pr.onaudioprocess = e => {
+      if (over) return; const a = e.inputBuffer.getChannelData(0), x = new Float32Array(tail.length + a.length); x.set(tail); x.set(a, tail.length); let m = 0; for (const v of a) m = Math.max(m, Math.abs(v)); o.onLevel && o.onLevel(Math.min(1, m * 2.4));
+      const out = []; while (pos + step + 1 < x.length) { let s = 0, n = 0; for (let i = Math.floor(pos); i < pos + step; i++) { s += x[i]; n++; } out.push(Math.max(-1, Math.min(1, s / n)) * 32767); pos += step; }
+      const k = Math.floor(pos); tail = x.slice(k); pos -= k; const b = new Int16Array(out).buffer; if (ps) ps.write(b); else if (wait.length < 200) wait.push(b);
+    };
+    src.connect(pr); pr.connect(ctx.destination);
+    const clean = () => { if (over) return; over = true; clearTimeout(cap); pr.onaudioprocess = null; try { src.disconnect(); pr.disconnect(); } catch (e) {} stream.getTracks().forEach(t => t.stop()); };
+    const cap = setTimeout(() => ctl.stop(), 45000); let dead = false, ended = false;
+    const ctl = { stop() { ended = true; clean(); if (ps) ps.close(); }, cancel() { dead = true; clean(); try { ps && ps.close(); rec && rec.close(); } catch (e) {} } };
+    ctl.done = (async () => {
+      try {
+        const S = await sdk(); if (dead) return ''; const sc = S.SpeechConfig.fromSubscription(get(LS.akey), cfg().region); sc.speechRecognitionLanguage = o.lang || 'vi-VN';
+        try { sc.setProperty(S.PropertyId.Speech_SegmentationSilenceTimeoutMs, '1100'); sc.setProperty(S.PropertyId.SpeechServiceConnection_InitialSilenceTimeoutMs, '7000'); } catch (e) {}
+        const p = S.AudioInputStream.createPushStream(S.AudioStreamFormat.getWaveFormatPCM(16000, 16, 1)); wait.forEach(b => p.write(b)); wait.length = 0; ps = p; if (ended) p.close();
+        rec = new S.SpeechRecognizer(sc, S.AudioConfig.fromStreamInput(p)); try { const g = S.PhraseListGrammar.fromRecognizer(rec); (o.words || []).slice(0, 80).forEach(w => g.addPhrase(w)); } catch (e) {}
+        rec.recognizing = (_, e) => { if (!dead && e.result.text) o.onText && o.onText(e.result.text); };
+        return await timeout(new Promise((res, rej) => rec.recognizeOnceAsync(r => { if (r.reason === S.ResultReason.RecognizedSpeech) res(r.text); else if (r.reason === S.ResultReason.Canceled) { const c = S.CancellationDetails.fromResult(r); c.reason === S.CancellationReason.Error ? rej(azErr(c.errorDetails)) : rej(err('', 'nomatch')); } else rej(err('', 'nomatch')); }, e => rej(azErr(e)))), 60000, 'Nghe quá lâu, bạn thử lại nhé.');
+      } finally { clean(); try { rec && rec.close(); } catch (e) {} }
+    })(); ctl.done.catch(() => {});
+    return ctl;
+  }
+  function hearDevice(o) {
+    const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R) throw err('Máy này chưa có Azure key để nghe. Mở tab Tiếng Anh, vào cài đặt để thêm nhé.', 'no_key');
+    const r = new R(); r.lang = o.lang || 'vi-VN'; r.interimResults = true; r.maxAlternatives = 1; let t = '';
+    const done = new Promise((res, rej) => { r.onresult = e => { t = [...e.results].map(x => x[0].transcript).join(' '); o.onText && o.onText(t); }; r.onend = () => t ? res(t) : rej(err('', 'nomatch')); r.onerror = e => /not-allowed|service/.test(e.error) ? rej(err('Chưa được phép dùng micro, hoặc máy chưa bật đọc chính tả.', 'no_mic')) : e.error === 'no-speech' || e.error === 'aborted' ? rej(err('', 'nomatch')) : rej(err('Máy chưa nghe được, thử lại nhé.', 'mic')); });
+    done.catch(() => {}); r.start(); return { done, stop: () => r.stop(), cancel: () => r.abort() };
+  }
+
   window.Voice = {
+    sayVi, hear, warm: () => sdk().catch(() => {}),
     post: (path, body) => { const k = get(LS.okey); return k ? openai(path, body, k) : Promise.reject(err('Chưa có OpenAI key. Thêm trong ⚙️.', 'no_key')); },
     voice: (t, e) => get(LS.akey) ? synth(t, e) : Promise.resolve(null), decode: b => ac().decodeAudioData(b.slice(0)),
     cfg, setCfg, usage, long, keep, kept, scribe, squeeze, merge, say, stopSay, prefetch, unlock, record, playBlob, assess, call, pickJson, styleOf, parse, costOf,

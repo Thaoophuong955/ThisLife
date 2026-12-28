@@ -103,3 +103,8 @@ File: `core/hud.js`, `core/hud.css`, hàm `paintHud` trong `index.html`, font t�
 **Bảng "Cần bạn để ý"** (mặc định dưới bản đồ, chạm giữa quả cầu để quay lại): hàm `paintHud` tự soát mọi mảng bằng quy tắc, không gọi AI. Việc xếp theo trễ, P1, giờ; nút dời việc có Hoàn tác. Nhắc thêm: ngày dồn việc, tiền tiêu lố, khoản chưa ghi, thói quen sắp lỡ, bài kiểm tra, bài học dở, review, nhật ký, bữa ăn. Tối đa 4 việc và 5 nhắc nhở.
 
 **Đang học:** hàm `study`. My University là artifact riêng nên không đọc trực tiếp: lịch "Nhắc ghi chi tiêu" 8:45 sáng chép bản tóm tắt vào coll `uni`, id `main` (chỉ mã bài và ngày, không có ghi chú). Tên bài nằm ở `data/uni-catalog.json`; thêm bài mới ở My University thì tạo lại file này.
+
+**Jarvis (giọng nói ở trang chủ)** — `core/jarvis.js`, phần nghe và đọc tiếng Việt nằm trong `core/eng-voice.js` (`sayVi`, `hear`), quả cầu phản ứng trong `core/hud.js` (`mode`, `level`, `pulse`, `start`).
+- Bản tin: lịch "Bản tin sáng Jarvis" viết vào coll `brief`, id = ngày, `{say, ids, at}`; `ids` là mã các việc được nhắc. Sau 13h, hoặc khi một việc trong đó đã xong, app tự ghép câu bằng hàm `say` (không gọi AI).
+- Chạm quả cầu: nghe bản tin. Bấm micro: nói. Lệnh đi qua Claude Haiku (Claude API key của máy), thao tác nằm trong `jvOps`: thêm và sửa việc, thói quen, khoản chi, trải nghiệm. Không có xóa, luôn có Hoàn tác. Nội dung các trang nhật ký không được gửi kèm.
+- Giọng: Cài đặt → Giọng Jarvis. Azure key dùng chung với tab Tiếng Anh, nhập riêng trên từng máy.

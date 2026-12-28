@@ -8,14 +8,14 @@
   const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
   const reduce = matchMedia('(prefers-reduced-motion:reduce)');
   const NODES = [['viec', 'Việc', 'lich'], ['tien', 'Tiền', 'tien'], ['hoc', 'Đang học', 'tienganh'], ['khoe', 'Sức khỏe', 'suckhoe'], ['nk', 'Nhật ký', 'nhatky'], ['tg', 'Thế giới', 'thegioi']];
-  const POS = { viec: [14, 15], tien: [86, 15], hoc: [12.5, 48], khoe: [87.5, 48], nk: [14, 81], tg: [86, 81] };
+  const POS = { viec: [14, 13], tien: [86, 13], hoc: [12.5, 46], khoe: [87.5, 46], nk: [14, 79], tg: [86, 79] };
   let on = ls('hud-on') !== '0', hide = ls('hud-hide') === '1', sel = 'all', D = null, home = true;
   const C = 2 * Math.PI * 27;
   const EYE = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
   const EYEX = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12zM4 20 20 4"/></svg>';
   const GEAR = '<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>';
 
-  let redraw = null;
+  let redraw = null, md = 'idle', lvT = 0, lv = 0, boot = 0, bootAt = 0, away = 0; const waves = [];
   function mount(openSet, rd) {
     redraw = rd;
     $('hud').innerHTML = '<div class="in"><div class="top"><p><span id="hSay"></span></p><button class="tb" id="hEye"></button><button class="tb" id="hSet" aria-label="Cài đặt">' + GEAR + '</button></div>' +
@@ -25,11 +25,14 @@
       '</div><section id="read" aria-live="polite"></section><p class="syn" id="hSyn"></p></div>';
     $('hSet').onclick = openSet;
     $('hEye').onclick = () => { hide = !hide; ls('hud-hide', hide ? '1' : '0'); if (redraw) redraw(); else draw(); };
-    $('hCore').onclick = () => { if (moved) return; if (sel !== 'all') { sel = 'all'; draw(); } else ask(); };
+    $('hCore').onclick = () => { if (moved) return; if (sel !== 'all') { sel = 'all'; draw(); } else if (window.Jarvis) Jarvis.play(); else ask(); };
     $('read').addEventListener('click', e => { if (e.target.closest('[data-hask]')) ask(); });
     $('map').addEventListener('click', e => { const b = e.target.closest('[data-nd]'); if (b) { sel = sel === b.dataset.nd ? 'all' : b.dataset.nd; draw(); const v = $('v-today'), y = $('read').getBoundingClientRect().top; if (sel !== 'all' && y > innerHeight * .45) v.scrollBy({ top: y - innerHeight * .3, behavior: reduce.matches ? 'auto' : 'smooth' }); } });
-    globe(); apply();
+    globe(); start(); apply();
+    document.addEventListener('visibilitychange', () => { if (document.hidden) away = Date.now(); else if (away && Date.now() - away > 18e5) start(); });
   }
+  // khởi động: chấm sáng bay về thành quả cầu, sáu vòng lần lượt chạy lên
+  function start() { if (reduce.matches) { boot = 1; return; } boot = 0; bootAt = performance.now(); const m = $('map'); m.classList.remove('boot'); void m.offsetWidth; m.classList.add('boot'); setTimeout(() => m.classList.remove('boot'), 2600); wake(); }
   const ask = () => { $('aiCard').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'center' }); $('askT').focus({ preventScroll: true }); };
   const apply = () => { document.body.classList.toggle('hud', on && home); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = on && home ? '#04142b' : '#b8f5d0'; wake(); };
 
@@ -41,7 +44,7 @@
     const d = new Date(), p = n => String(n).padStart(2, '0'), t = p(d.getHours()) + ':' + p(d.getMinutes()); if ($('hTime').textContent === t) return;
     const day = WDS[d.getDay()] + ', ' + d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(), n = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
     $('hTime').textContent = t; $('hDay').textContent = day; $('hIns').textContent = INS[n % INS.length];
-    $('hCore').setAttribute('aria-label', t + ', ' + day + '. ' + INS[n % INS.length] + ' Chạm để xem điều cần chú ý');
+    $('hCore').setAttribute('aria-label', t + ', ' + day + '. ' + INS[n % INS.length] + ' Chạm để nghe bản tin');
   }
   setInterval(() => { if (on && home && !document.hidden) clock(); }, 1000);
   document.addEventListener('visibilitychange', clock);
@@ -93,17 +96,22 @@
   function frame(t, still) {
     if (!cx || !W) return;
     const dt = still ? 0 : Math.min(60, t - last) / 1000; last = t; ang += dt * .16 + vel; vel *= .92; if (Math.abs(vel) < .0004) vel = 0;
-    const X = W / 2, Y = H / 2, R = Math.min(W * .245, H * .26), ca = Math.cos(ang), sa = Math.sin(ang), ct = Math.cos(tilt), st = Math.sin(tilt), g = cx;
+    if (boot < 1) boot = still ? 1 : Math.min(1, (t - bootAt) / 1500); lv += (lvT - lv) * (lvT > lv ? .55 : .22); if (md === 'think') ang += dt * 1.5;
+    const E = 1 - Math.pow(1 - boot, 3), talk = md === 'speak' || md === 'listen', X = W / 2, Y = H * .47, R = Math.min(W * .245, H * .25) * (.55 + .45 * E) * (1 + (talk ? lv * .07 : 0)), ca = Math.cos(ang), sa = Math.sin(ang), ct = Math.cos(tilt), st = Math.sin(tilt), g = cx;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     // quầng sáng
-    let gr = g.createRadialGradient(X, Y, R * .1, X, Y, R * 1.7); gr.addColorStop(0, 'rgba(64,180,255,.36)'); gr.addColorStop(.55, 'rgba(36,130,240,.18)'); gr.addColorStop(1, 'rgba(30,120,230,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    let gr = g.createRadialGradient(X, Y, R * .1, X, Y, R * 1.7); gr.addColorStop(0, 'rgba(64,180,255,' + (.36 + lv * .4) + ')'); gr.addColorStop(.55, 'rgba(36,130,240,.18)'); gr.addColorStop(1, 'rgba(30,120,230,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     // đường nối tới từng mảng, hạt sáng chạy về tâm
     NODES.forEach(([k], i) => {
-      const nx = POS[k][0] / 100 * W, ny = POS[k][1] / 100 * H, dx = nx - X, dy = ny - Y, L = Math.hypot(dx, dy), s = k === sel, a = (R * 1.16) / L, b = (L - 36) / L; if (b <= a) return;
+      const nx = POS[k][0] / 100 * W, ny = POS[k][1] / 100 * H, dx = nx - X, dy = ny - Y, L = Math.hypot(dx, dy), s = k === sel; if (boot < 1 && E < .75) return; const a = (R * 1.16) / L, b = (L - 36) / L; if (b <= a) return;
       const px = u => X + dx * u, py = u => Y + dy * u;
       g.strokeStyle = s ? 'rgba(160,238,255,.95)' : 'rgba(84,176,240,.42)'; g.lineWidth = s ? 1.8 : 1; g.beginPath(); g.moveTo(px(a), py(a)); g.lineTo(px(b), py(b)); g.stroke();
       const u = b - (b - a) * (((t / 2600) + i * .17) % 1); g.fillStyle = D && D.nodes[k].warn ? '#ffb454' : '#c8f6ff'; g.beginPath(); g.arc(px(u), py(u), s ? 2.6 : 1.8, 0, 7); g.fill();
     });
+    // sóng báo vừa làm xong một việc: từ tâm chạy ra đúng vòng đó
+    for (let i = waves.length - 1; i >= 0; i--) { const w = waves[i], q = (t - w.t) / 1300; if (q >= 1) { waves.splice(i, 1); continue; } if (q < 0) continue; const nx = POS[w.k][0] / 100 * W, ny = POS[w.k][1] / 100 * H, f = Math.min(1, q / .4); if (f < 1) { g.fillStyle = '#fff'; g.beginPath(); g.arc(X + (nx - X) * f, Y + (ny - Y) * f, 5, 0, 7); g.fill(); } else { const z = (q - .4) / .6; g.strokeStyle = 'rgba(190,244,255,' + (1 - z) + ')'; g.lineWidth = 3 * (1 - z) + .5; g.beginPath(); g.arc(nx, ny, 34 + z * 30, 0, 7); g.stroke(); } }
+    // vành sóng âm khi nghe và nói
+    if (talk) { g.strokeStyle = md === 'listen' ? 'rgba(255,255,255,.9)' : 'rgba(127,227,255,.85)'; g.lineWidth = 2; g.beginPath(); for (let i = 0; i <= 120; i++) { const a = i / 120 * Math.PI * 2, r = R * 1.12 + (Math.sin(a * 9 + t / 130) + Math.sin(a * 5 - t / 210)) * (1.2 + lv * R * .05), x = X + Math.cos(a) * r, y = Y + Math.sin(a) * r; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
     // hai vành quanh cầu
     const foil = g.createLinearGradient(X - R, Y - R, X + R, Y + R), sh = (Math.sin(t / 1700) + 1) / 2; foil.addColorStop(0, '#d6faff'); foil.addColorStop(.25 + sh * .4, '#2da8ff'); foil.addColorStop(1, '#a79bff');
     g.strokeStyle = foil; g.lineWidth = 2.2; g.beginPath(); g.arc(X, Y, R * 1.12, ang * .8, ang * .8 + 1.9); g.stroke(); g.beginPath(); g.arc(X, Y, R * 1.12, ang * .8 + 3.1, ang * .8 + 4.4); g.stroke();
@@ -112,7 +120,7 @@
     const lit = D ? Math.min(N, D.sum) : 0;
     for (let pass = 0; pass < 2; pass++) for (let i = 0; i < N; i++) {
       const isLit = RANK[i] < lit; if (isLit !== !!pass) continue;
-      const p = P[i], x = p[0] * ca + p[2] * sa, z0 = -p[0] * sa + p[2] * ca, y = p[1] * ct - z0 * st, z = p[1] * st + z0 * ct, d = (z + 1) / 2;
+      const p0 = P[i], ou = 1 + (1 - E) * (1.5 + (i * 37 % 100) / 28) + (md === 'speak' ? lv * .16 * ((i * 53 % 100) / 100) : 0), p = ou === 1 ? p0 : [p0[0] * ou, p0[1] * ou, p0[2] * ou], x = p[0] * ca + p[2] * sa, z0 = -p[0] * sa + p[2] * ca, y = p[1] * ct - z0 * st, z = p[1] * st + z0 * ct, d = Math.max(0, Math.min(1, (z + 1) / 2));
       if (isLit) { const tw = .75 + .25 * Math.sin(t / 500 + i); g.fillStyle = 'rgba(' + (i % 5 ? '190,244,255' : '196,186,255') + ',' + (.25 + d * .75) * tw + ')'; g.beginPath(); g.arc(X + x * R, Y + y * R, 1.1 + d * 1.5, 0, 7); g.fill(); if (d > .6) { g.fillStyle = 'rgba(120,215,255,' + (d - .6) * .5 + ')'; g.beginPath(); g.arc(X + x * R, Y + y * R, 5, 0, 7); g.fill(); } }
       else { g.fillStyle = 'rgba(70,160,235,' + (.1 + d * .42) + ')'; g.fillRect(X + x * R - .8, Y + y * R - .8, 1.5, 1.5); }
     }
@@ -121,7 +129,8 @@
   }
 
   window.Hud = {
-    mount, paint, sync,
+    mount, paint, sync, start,
+    mode: m => { md = m; document.body.dataset.jv = m; wake(); }, level: v => { lvT = v; }, pulse: k => { if (POS[k] && !reduce.matches) { waves.push({ k, t: performance.now() + waves.length * 260 }); wake(); } },
     isOn: () => on, setOn: v => { on = v; ls('hud-on', v ? '1' : '0'); apply(); },
     masked: () => hide,
     home: v => { home = v; apply(); }

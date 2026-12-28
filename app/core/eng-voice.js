@@ -93,8 +93,10 @@
   async function long(src) {
     if (!get(LS.akey)) return null;
     const c = cfg(), seg = Array.isArray(src) ? src.map(([w, t]) => [w === 'B' ? MATE[c.tts] || 'en-US-GuyNeural' : c.tts, t]) : String(src).split(/\n+/).filter(Boolean).map(t => [c.tts, t]);
-    const inner = seg.map(([v, t]) => '<voice name="' + v + '"><mstts:express-as style="friendly">' + xml(t) + '</mstts:express-as><break time="' + (Array.isArray(src) ? 250 : 550) + 'ms"/></voice>').join('');
-    return new Blob([await synth(null, null, inner, 'L|' + JSON.stringify(seg))], { type: 'audio/mpeg' });
+    const inn = g => g.map(([v, t]) => '<voice name="' + v + '"><mstts:express-as style="friendly">' + xml(t) + '</mstts:express-as><break time="' + (Array.isArray(src) ? 250 : 550) + 'ms"/></voice>').join('');
+    // Azure giới hạn mỗi lần đọc: bài dài thì chia khúc rồi nối lại
+    const parts = []; let g = [], n = 0; for (const x of seg) { if (g.length && (n + x[1].length > 2600 || g.length >= 40)) { parts.push(g); g = []; n = 0; } g.push(x); n += x[1].length; } if (g.length) parts.push(g);
+    const out = []; for (const p of parts) out.push(await synth(null, null, inn(p), 'L|' + JSON.stringify(p))); return new Blob(out, { type: 'audio/mpeg' });
   }
   // câu đã tải nằm sẵn trong bộ nhớ để chạm là phát ngay; câu đang tải thì dùng chung, không tải hai lần
   const mem = new Map(), wait = new Map(), sid = (t, e) => cfg().tts + '|' + styleOf(e) + '|' + t;

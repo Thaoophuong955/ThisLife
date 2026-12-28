@@ -96,3 +96,6 @@ File mới: `apps/suckhoe.html`. File sửa: `index.html` (thêm tab 🥗, thẻ
 
 ## Review & Reflect
 Thẻ 🪞 ở màn Hôm nay. Claude gom dữ liệu MỌI tab trong kỳ (việc xong/trễ, thói quen, trải nghiệm mới, thu chi, từng trang nhật ký This Life, My World, tiếng Anh, ăn uống, buổi tập, cân nặng) và viết review tuần hoặc tháng, kèm 3 mục tiêu kỳ tới và 3 câu hỏi để bạn tự viết câu trả lời. Lưu trong coll `reviews` (`W<thứ Hai>`, `M<yyyy-mm>`). Thẻ tự nhắc vào T7/CN (review tuần), 3 ngày cuối tháng (review tháng); quên thì T2–T3 / ngày 1–3 vẫn nhắc kỳ trước. Review tháng đọc cả các review tuần và phần bạn tự viết. Chi phí ~2–5 cent/lần với Sonnet.
+
+## Bản đồ ở màn Hôm nay
+File: `core/hud.js`, `core/hud.css`, hàm `paintHud` trong `index.html`, font tự chứa ở `vendor/fonts` (Chakra Petch, giấy phép OFL). Chỉ đọc dữ liệu, không gọi AI. Mỗi chấm sáng là một điều đã ghi (tối đa 720 chấm). Số dư tính cùng công thức với tab Tiền: đổi `wallet()` hoặc `debtOf()` trong `apps/lich.html` thì sửa cả `moneyNow`. Bật, tắt trong ⚙️; nút con mắt che số tiền. Cả hai lưu theo từng máy.

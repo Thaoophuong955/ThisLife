@@ -20,6 +20,8 @@
 <script src="core/life.js?v=4"></script>
 <script src="core/week.js?v=4"></script>
 <script src="core/pend.js?v=1"></script>
+<script src="core/hud.js?v=1"></script>
+<link rel="stylesheet" href="core/hud.css?v=1">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#0b0b0b,#f3f3f3);--mute:light-dark(#6a6a6a,#9b9b9b);--line:light-dark(#e9e9e9,#242424);--card:light-dark(#f5f5f5,#161616);--acc:#b8f5d0;--peach:#ffd3c4;--sun:#ffe7a1;--lav:#e3dcff;--red:light-dark(#d93036,#ff6b70);--tabH:64px;--safeB:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
@@ -164,6 +166,7 @@ h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif}
 
 <div id="views">
  <section class="view" id="v-today" role="tabpanel" aria-label="Hôm nay">
+  <div id="hud"></div>
   <header class="hero"><div class="wrap">
    <div class="hrow"><div class="t"><small id="wd"></small><h1 id="dt"></h1><p class="hi" id="hi"></p></div>
     <button class="gear" id="openSet" aria-label="Cài đặt">⚙️</button></div>
@@ -276,6 +279,11 @@ h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif}
  <p style="margin-top:12px">Đã dùng tháng này (máy này, ước tính):</p>
  <div class="usage" id="usage"></div>
 
+ <h3>🌐 Giao diện trang chủ</h3>
+ <p>Chọn riêng cho từng máy.</p>
+ <div class="row"><button class="btn alt" id="hudOn">Bản đồ công nghệ</button><button class="btn alt" id="hudOff">Màu nhẹ như cũ</button></div>
+ <p class="msg" id="hudMsg"></p>
+
  <h3>📦 Đưa dữ liệu cũ vào</h3>
  <p><b>Lịch & Tiền cũ (bản chạy trong Claude):</b> chọn file <b>lich-export.json</b> và 5 ảnh .jpg đi kèm (chọn cùng lúc).</p>
  <input type="file" id="impCal" accept=".json,application/json,image/jpeg" multiple>
@@ -346,7 +354,7 @@ function frame(k){
  $('v-'+k).appendChild(f);frames[k]=f;return f}
 function show(k,sub){
  if(!['today','lich','tien','tienganh','suckhoe','nhatky','thegioi'].includes(k))k='today';
- cur=k;
+ cur=k;Hud.home(k==='today');
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===k));
  ['today','lich','tien','tienganh','suckhoe','nhatky','thegioi'].forEach(x=>$('v-'+x).hidden=x!==k);
  if(k!=='today'){const f=frame(k);try{f.contentWindow.postMessage({t:'life-activate'},location.origin)}catch(e){}
@@ -585,7 +593,7 @@ function render(){
  if(ents.length){const seed=+t.replace(/-/g,'')%ents.length,e=ents[seed],r=((MW.realms||[]).find(x=>x.id===e.realmId))||{};
   $('wQuote').innerHTML='<p class="quote">“'+esc(e.text.slice(0,220))+'”<small>'+esc((r.icon||'💫')+' '+(r.short||r.name||''))+(e.date?' · '+fmt(e.date):'')+'</small></p><button class="btn alt" data-go="thegioi">Mở thế giới</button>'}
  else $('wQuote').innerHTML='<p class="empty">Thế giới của bạn đang chờ được vẽ ra.</p><button class="btn alt" data-go="thegioi">Mở My World</button>';
- paintAi()}
+ paintAi();paintHud()}
 /* khoản chờ ghi: thẻ trên màn Hôm nay + số trên tab Tiền */
 function paintPend(){const n=Pend.list().length,b=$('pend'),a=document.activeElement;$('pendN').hidden=!n;$('pendN').textContent=n;
  if(a&&b.contains(a)&&/^(INPUT|SELECT)$/.test(a.tagName))return;const h=Pend.html();if(b._h!==h){b._h=h;b.innerHTML=h}}
@@ -693,7 +701,7 @@ function paintSync(s){s=s||Life.syncState();const el=$('syncl');let c='',t='';
  else if(s.pending){c='w';t='Đang đồng bộ '+s.pending+' thay đổi…'}
  else{t=s.lastPull?'Đã đồng bộ lúc '+new Date(s.lastPull).toTimeString().slice(0,5):'Đang đồng bộ…'}
  el.innerHTML='<i class="'+c+'"></i><span>'+esc(t)+'</span>';
- $('syncInfo').textContent=t}
+ $('syncInfo').textContent=t;Hud.sync(t)}
 Life.onSync(paintSync);
 let rT=null;Life.onChange(()=>{clearTimeout(rT);rT=setTimeout(async()=>{await loadKv();if(cur==='today')render();else paintPend()},250)});
 
@@ -792,6 +800,52 @@ $('expAll').onclick=async()=>{const out={app:'Lich cua toi',exportedAt:stamp(),d
  ['tasks','habits','days','checkins','exp','fin','fin_tx','fin_plan','fin_rec','holidays','summaries','eng','eng_err','eng_word','eng_read','eng_src','eng_vid','eng_test','eng_snd','eng_week','eng_ex','hl','hl_meal','hl_work','hl_body','hl_day','hl_sum','reviews','vb27','sh27'].forEach(c=>out.docs[c]=Life.docs(c));
  for(const[ns,k]of[['tl','this-life-journey-v1'],['mw','my-world-v2']]){const v=await Life.kvJson(ns,k);if(v)out.kv[ns+'/'+k]=v}
  const b=new Blob([JSON.stringify(out)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='lich-cua-toi-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+
+/* ---------- bản đồ tổng quan (core/hud.js): gom số liệu, chỉ đọc ---------- */
+// cùng công thức với tab Tiền: số đã nhập ± các khoản ghi sau đó; quẹt thẻ, MoMo trả sau tính vào nợ
+const DEBT_SRC={card:['debt','trano'],momo:['momo','tramomo']};
+function moneyNow(fin,tx){
+ const w=(fin&&fin.wallet)||{};let bal=null;if(w.at){bal=(+w.bank||0)+(+w.cash||0);tx.forEach(x=>{if((x.added||'')<=w.at||DEBT_SRC[x.src])return;bal+=x.type==='in'?x.amount:-x.amount})}
+ let debt=0;Object.keys(DEBT_SRC).forEach(k=>{const[c,pay]=DEBT_SRC[k],d=(fin&&fin[c])||{};debt+=+d.amount||0;tx.forEach(x=>{if((x.added||'')<=(d.at||''))return;if(x.type==='out'&&x.src===k)debt+=x.amount;else if(x.type==='pay'&&(x.cat||'trano')===pay)debt-=x.amount;else if(x.type==='in'&&x.src===k)debt-=x.amount})});
+ return{bal,debt,at:w.at}}
+function paintHud(){
+ if(!Hud.isOn())return;
+ const t=today(),d=new Date(),h=d.getHours(),nm=CFG.userName||'bạn',ws=weekStart(t),N={};
+ // việc
+ const all=tasks().filter(x=>x.status!=='Hủy'),late=all.filter(x=>isOpenT(x)&&x.deadline&&endOf(x)<t),tod=all.filter(x=>x.deadline&&x.deadline<=t&&endOf(x)>=t),dn=tod.filter(x=>x.status==='Xong').length;
+ const todo=late.concat(tod.filter(isOpenT)),next=all.filter(x=>isOpenT(x)&&x.deadline>t).sort((a,b)=>a.deadline<b.deadline?-1:1);
+ const li=x=>'<li><button class="chk" data-tick="'+esc(x.id)+'" aria-label="Đánh dấu xong: '+esc(x.task)+'"></button><div class="tx"><span>'+esc(x.task)+'</span><small>'+(endOf(x)<t?'<span class="late">Trễ '+(-diff(endOf(x)))+' ngày</span>':x.deadline<=t?'Hôm nay':fmtW(x.deadline))+(x.time?', '+esc(x.time):'')+'</small></div></li>';
+ const show4=(todo.length?todo:next).slice(0,4);
+ N.viec={v:dn+'/'+tod.length,p:tod.length?dn/tod.length:0,warn:late.length>0,badge:late.length||0,title:todo.length?'Đang cần làm':'Hôm nay đã thoáng',html:show4.length?'<ul class="tl">'+show4.map(li).join('')+'</ul>':'<p class="ft">Chưa có việc nào sắp tới.</p>',foot:todo.length>4?'Còn '+(todo.length-4)+' việc nữa trong lịch.':!todo.length&&next.length?'Đây là những việc gần nhất sắp tới.':'',btn:'Mở lịch'};
+ // tiền
+ const tx=txs(),fin=Life.docs('fin').find(x=>x.id==='cfg')||null,M=moneyNow(fin,tx),W=weekNow(fin),wk=W&&W.cur&&W.cur.funds.length?W.cur:null;
+ const day=wk?WeekBudget.day(WeekBudget.live(fin),Life.docs('fin_plan').find(x=>x.id===t.slice(0,7)),tx,t,t):null;
+ N.tien={v:M.bal==null?'?':kk(M.bal),money:M.bal!=null,p:wk&&wk.budget?Math.max(0,wk.left/wk.budget):0,warn:!!(wk&&wk.left<0)||(M.bal!=null&&M.bal<0),title:'Tiền',
+  rows:[['Đang có',M.bal==null?'chưa nhập':kk(M.bal),M.bal!=null&&M.bal<0,M.bal!=null]].concat(M.debt?[['Nợ thẻ và trả sau',kk(M.debt),false,true]]:[],wk?[[wk.left<0?'Tuần này tiêu lố':'Tuần này còn tiêu được',kk(Math.abs(wk.left)),wk.left<0,true]]:[],day?[[day.left<0?'Hôm nay tiêu lố':'Hôm nay còn tiêu được',kk(Math.abs(day.left)),day.left<0,true]]:[]),
+  foot:M.bal==null?'Vào tab Tiền, mục Tiền đang có, nhập tổng số dư một lần. Sau đó app tự cộng trừ.':'Tính từ số bạn nhập ngày '+fmt(iso(new Date(M.at)))+' và các khoản đã ghi, không lấy trực tiếp từ ngân hàng.',btn:'Mở tiền'};
+ // tiếng Anh
+ const eng=Life.docs('eng'),pos=Life.docs('eng_ex').find(z=>z.id==='pos')||{},LV=['B1','B1+','B2','C1','C2'],T4={l:'Nghe',s:'Nói',r:'Đọc',w:'Viết'};
+ const done4=k=>pos[k]?eng.filter(z=>z.id.startsWith('t-'+k+pos[k].st+'-')&&z.done&&(z.sc==null||z.sc>=80)).length:0,has=Object.keys(T4).filter(k=>pos[k]);
+ const wkE=eng.filter(z=>z.done&&engD(z)>=ws).length;
+ N.hoc={v:has.length?LV[Math.min(...has.map(k=>pos[k].st))-1]:'Mới',p:has.length?has.reduce((s,k)=>s+done4(k),0)/(has.length*40):0,title:'Đang học tiếng Anh',rows:Object.keys(T4).map(k=>[T4[k],pos[k]?LV[pos[k].st-1]+', '+done4(k)+'/40 bài':'chưa xếp chặng']).concat([['Bài xong tuần này',String(wkE)]]),foot:'Các môn khác nằm ở app <a href="https://claude.ai/artifact/KR7cLRPvqwSgtKSgRpUtip" target="_blank" rel="noopener">My University</a>, chưa nối số liệu về đây.',btn:'Vào học'};
+ // sức khỏe
+ const cfg=Life.docs('hl').find(x=>x.id==='cfg'),g=(cfg&&cfg.tgt)||{kcal:1500,p:100},s=hlTot(t),wo=Life.docs('hl_work').filter(x=>x.date>=ws&&x.date<=t),mt=wo.reduce((a,x)=>a+(+x.min||0),0),bw=Life.docs('hl_body').filter(b=>+b.w).sort((a,b)=>a.id<b.id?1:-1)[0];
+ N.khoe={v:s.n?Math.round(s.kcal).toLocaleString('vi-VN'):wo.length?wo.length+' buổi':'–',p:s.n?s.kcal/g.kcal:0,warn:s.kcal>g.kcal*1.3,title:'Sức khỏe',rows:[['Đã ăn hôm nay',s.n?Math.round(s.kcal).toLocaleString('vi-VN')+' / '+g.kcal.toLocaleString('vi-VN')+' kcal':'chưa ghi bữa nào'],['Đạm hôm nay',Math.round(s.p)+' / '+g.p+' g'],['Tập tuần này',wo.length+' buổi, '+mt+' phút']].concat(bw?[['Cân nặng gần nhất',String(bw.w).replace('.',',')+' kg']]:[]),btn:s.n?'Mở sức khỏe':'Ghi bữa ăn',go:s.n?'suckhoe':'suckhoe|text'};
+ // nhật ký
+ const dl=(TL&&TL.daily)||[],ds=new Set(dl.map(e=>e.date));let st=0;for(let x=ds.has(t)?t:addD(t,-1);ds.has(x);x=addD(x,-1))st++;let n7=0;for(let i=0;i<7;i++)if(ds.has(addD(t,-i)))n7++;const lastE=dl.filter(e=>(e.moment||'').trim()).sort((a,b)=>a.date<b.date?1:-1)[0];
+ N.nk={v:String(st||ds.size),p:n7/7,title:'Nhật ký',rows:[['Viết liên tục',st+' ngày'],['7 ngày qua',n7+' / 7 ngày'],['Tổng số trang',String(ds.size)]],foot:lastE?'Gần nhất, '+fmt(lastE.date)+': “'+esc(cut(lastE.moment,110))+'”':'',btn:ds.has(t)?'Mở nhật ký':'Viết hôm nay'};
+ // thế giới
+ const en=((MW&&MW.entries)||[]).filter(e=>(e.text||'').trim()),rl=(MW&&MW.realms)||[],cnt=rl.map(r=>[r,en.filter(e=>e.realmId===r.id).length]),lit=cnt.filter(x=>x[1]).length,top=cnt.filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ N.tg={v:String(en.length),p:rl.length?lit/rl.length:0,title:'Thế giới của mình',rows:rl.length?[['Vùng đất đã thắp sáng',lit+' / '+rl.length]].concat(top.map(([r,c])=>[esc((r.icon||'')+' '+(r.short||r.name)),c+' điều'])):[],foot:en.length?'':'Chưa có điều nào được viết.',btn:'Mở thế giới'};
+ // điều đã làm = mỗi chấm sáng trên quả cầu
+ const sum=all.filter(x=>x.status==='Xong').length+ds.size+en.length+eng.filter(z=>z.done).length+Life.docs('hl_work').length+Life.docs('exp').length+Life.docs('days').reduce((a,x)=>a+Object.values(x.h||{}).filter(Boolean).length,0);
+ // một câu chào có số liệu
+ const p=[];if(late.length)p.push(late.length+' việc đang trễ');if(tod.length-dn)p.push((tod.length-dn)+' việc cần làm hôm nay');
+ const hi=(h<11?'Chào buổi sáng':h<14?'Chào buổi trưa':h<18?'Chào buổi chiều':'Chào buổi tối')+', '+nm+'. ';
+ Hud.paint({date:WD[d.getDay()]+', '+d.getDate()+' tháng '+(d.getMonth()+1),say:hi+(p.length?'Có '+p.join(' và ')+'.':tod.length?'Việc hôm nay đã xong hết.':'Hôm nay trống lịch.'),sum,nodes:N})}
+const hudBtn=()=>{$('hudMsg').textContent='Đang dùng: '+(Hud.isOn()?'bản đồ công nghệ.':'màu nhẹ như cũ.')};
+$('hudOn').onclick=()=>{Hud.setOn(true);render();hudBtn()};$('hudOff').onclick=()=>{Hud.setOn(false);hudBtn()};hudBtn();
+Hud.mount(()=>openSet());
 
 /* ---------- khởi động ---------- */
 render();

@@ -21,9 +21,9 @@
 <script src="core/week.js?v=4"></script>
 <script src="core/pend.js?v=1"></script>
 <script src="core/hud.js?v=4"></script>
-<script src="core/eng-voice.js?v=21"></script>
-<script src="core/jarvis.js?v=1"></script>
-<link rel="stylesheet" href="core/hud.css?v=4">
+<script src="core/eng-voice.js?v=22"></script>
+<script src="core/jarvis.js?v=2"></script>
+<link rel="stylesheet" href="core/hud.css?v=5">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#0b0b0b,#f3f3f3);--mute:light-dark(#6a6a6a,#9b9b9b);--line:light-dark(#e9e9e9,#242424);--card:light-dark(#f5f5f5,#161616);--acc:#b8f5d0;--peach:#ffd3c4;--sun:#ffe7a1;--lav:#e3dcff;--red:light-dark(#d93036,#ff6b70);--tabH:64px;--safeB:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
@@ -282,9 +282,11 @@ h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif}
  <div class="usage" id="usage"></div>
 
  <h3>🎙️ Giọng Jarvis</h3>
- <p>Dùng chung Azure key với tab Tiếng Anh. Khi bạn bấm micro, tiếng nói được gửi tới Azure để chép lời, rồi câu chữ gửi tới Claude. App không lưu bản thu.</p>
+ <p>Giọng Hà Nội dùng OpenAI key, giọng Azure và phần nghe dùng Azure key. Cả hai lấy chung từ cài đặt của tab Tiếng Anh. Khi bạn bấm micro, tiếng nói được gửi tới Azure để chép lời, câu chữ gửi tới Claude, câu trả lời gửi tới bên đọc giọng. App không lưu bản thu.</p>
  <label for="jvV">Giọng đọc</label>
  <select id="jvV"></select>
+ <label for="jvR">Tốc độ</label>
+ <select id="jvR"></select>
  <div class="row"><button class="btn alt" id="jvTry">Nghe thử</button></div>
  <p class="msg" id="jvMsg"></p>
 
@@ -353,7 +355,7 @@ let signed=false;
 let tt;function toast(m,undo){const b=$('toast');b.innerHTML='<div>'+esc(m)+(undo?' <button style="margin-left:10px;font-weight:700;text-decoration:underline">Hoàn tác</button>':'')+'</div>';if(undo)b.querySelector('button').onclick=()=>{b.hidden=true;undo()};b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,undo?6000:3500)}
 
 /* ---------- tabs & khung ---------- */
-const FR={lich:'apps/lich.html?v=14#cong-viec',tien:'apps/lich.html?v=14&tab=money',tienganh:'apps/english.html?v=21',suckhoe:'suckhoe.html?v=5',nhatky:'thislife.html?v=2',thegioi:'myworld.html?v=2'};
+const FR={lich:'apps/lich.html?v=14#cong-viec',tien:'apps/lich.html?v=14&tab=money',tienganh:'apps/english.html?v=22',suckhoe:'suckhoe.html?v=5',nhatky:'thislife.html?v=2',thegioi:'myworld.html?v=2'};
 const frames={};
 let cur='today';
 function frame(k){
@@ -881,17 +883,19 @@ function paintHud(){
  // bản tin: sáng thì dùng bản viết sẵn (nếu mọi việc nhắc tới vẫn còn đó), còn lại app tự ghép
  const bf=Life.docs('brief').find(x=>x.id===t),fresh=bf&&bf.say&&h<13&&(bf.ids||[]).every(i=>{const x=all.find(z=>z.id===i);return x&&isOpenT(x)});
  Jarvis.news(fresh?String(bf.say).slice(0,600):say({t,h,seq,tod,dn,heavy,next,H,wk,day,ds,rm:$('v-today').hidden}))}
+/* tên việc rút gọn để đọc thành tiếng: bỏ ngoặc và phần giải thích phía sau, tối đa 8 chữ, không cụt giữa chữ */
+function sname(t){t=String(t||'').replace(/\s*[(\[][^)\]]*[)\]]?/g,'').trim();const p=t.split(/\s*[:;,·|]\s*|\s+[–—-]\s+/)[0].trim(),w=(p.split(/\s+/).length>1?p:t).split(/\s+/);let r=w.slice(0,8);if(w.length>8)while(r.length>3&&/^(và|với|cho|của|&|để|từ|theo|trong|các|những|về)$/i.test(r[r.length-1]))r.pop();return r.join(' ').replace(/[.!?…:;,]+$/,'')}
 function say(q){
- const S=[],nm=x=>cut(x.task,60).replace(/[.!?]+$/,''),a=q.seq[0],lt=a&&endOf(a)<q.t?-diff(endOf(a)):0,eve=q.h>=18;
- if(a){S.push(lt?(eve?'“'+nm(a)+'” trễ '+lt+' ngày rồi, nếu còn sức thì xử lý nốt, không thì dời hẳn sang mai cho nhẹ đầu.':'Bắt đầu với “'+nm(a)+'” nhé, việc này trễ '+lt+' ngày rồi.'):a.time?'Hôm nay nhớ “'+nm(a)+'” lúc '+a.time+'.':(eve?'Còn “'+nm(a)+'” là phần chính của hôm nay.':'Việc đáng làm nhất lúc này là “'+nm(a)+'”.'));
-  const n=q.seq.length-1;if(n&&!eve)S.push(n===1?'Sau đó chỉ còn “'+nm(q.seq[1])+'”.':'Sau đó còn '+n+' việc nữa.')}
- else S.push(q.tod.length?'Việc hôm nay bạn làm xong hết rồi, '+q.dn+' trên '+q.tod.length+'.':'Hôm nay không có việc nào đến hạn.');
- if(q.heavy){const[d,l]=q.heavy,p=l.find(x=>x.priority==='P1')||l[0],w=diff(d)===1?'Ngày mai':WD[pd(d).getDay()];S.push(w+' đang dồn '+l.length+' việc'+(q.seq.length<=2&&!eve?', hôm nay còn chỗ nên kéo bớt “'+nm(p)+'” lên trước.':', bạn nên tính trước cho “'+nm(p)+'”.'))}
- else if(!a&&q.next[0])S.push('Gần nhất là “'+nm(q.next[0])+'”, '+(diff(q.next[0].deadline)===1?'ngày mai':fmtW(q.next[0].deadline))+'.');
+ const S=[],nm=x=>sname(x.task),a=q.seq[0],lt=a&&endOf(a)<q.t?-diff(endOf(a)):0,eve=q.h>=18,pm=q.h>=16&&!eve,n=q.seq.length-1;
+ if(a){S.push(lt?(eve?nm(a)+', trễ '+lt+' ngày rồi đấy. Còn sức thì làm nốt, không thì dời hẳn sang mai cho nhẹ đầu.':pm?'Trước khi nghỉ, bạn ngó lại một việc nhé: '+nm(a)+'. Trễ '+lt+' ngày rồi, không kịp thì mình hẹn ngày khác.':'Việc đầu tiên: '+nm(a)+'. Trễ '+lt+' ngày rồi, xử lý luôn cho nhẹ người nhé.'):a.time?'Hôm nay nhớ '+a.time+', '+nm(a)+' nhé.':eve||pm?'Hôm nay còn một việc đáng làm nốt: '+nm(a)+'.':'Việc đáng làm nhất lúc này: '+nm(a)+'.');
+  if(n&&!eve&&!pm)S.push(n===1?'Xong thì chỉ còn '+nm(q.seq[1])+' nữa thôi.':'Sau đó còn '+n+' việc nữa.')}
+ else S.push(q.tod.length?'Việc hôm nay xong hết rồi, '+q.dn+' trên '+q.tod.length+'. Giỏi đấy!':'Hôm nay không có việc nào đến hạn, thong thả nhé.');
+ if(q.heavy){const[d,l]=q.heavy,p=l.find(x=>x.priority==='P1')||l[0],w=diff(d)===1?'ngày mai':WD[pd(d).getDay()].replace('Thứ','thứ');S.push('À, '+w+' dồn tận '+l.length+' việc đấy. '+(q.seq.length<=1&&!lt&&q.h<15?'Hôm nay đang thoáng, làm trước '+nm(p)+' là vừa.':'Nặng nhất là '+nm(p)+'.'))}
+ else if(!a&&q.next[0])S.push('Gần nhất là '+nm(q.next[0])+', '+(diff(q.next[0].deadline)===1?'ngày mai':fmtW(q.next[0].deadline))+'.');
  const T=q.H.tests.find(x=>x.go);
- if(!q.H.today&&!q.H.pause&&(q.h>=15||!a)){if(T&&T.b!=='Ôn')S.push(T.t+(T.t.startsWith('Hôm nay')?', tối nay làm nhé.':'.'));else if(q.H.open[0])S.push((eve?'Dành 20 phút học nốt “':'Tối rảnh thì học nốt “')+cut(q.H.open[0].t.replace(/^Tiếng Anh: /,''),50)+'”, bạn đang dở giữa bài.')}
- else if(q.H.today&&eve)S.push('Hôm nay bạn cũng đã học rồi, giỏi lắm.');
- if(!Hud.masked()&&S.length<3){if(q.wk&&q.wk.left<0)S.push('Tuần này tiêu quá '+kk(-q.wk.left)+' rồi, mình giữ nhẹ tay nhé.');else if(q.day&&q.day.left>0&&q.h>=10&&q.h<21)S.push('Hôm nay còn tiêu được '+kk(q.day.left)+'.')}
+ if(!q.H.today&&!q.H.pause&&(q.h>=15||!a)){if(T&&T.b!=='Ôn')S.push(/^Hôm nay/.test(T.t)?'Hôm nay có bài kiểm tra tiếng Anh, tối làm nhé.':/^Chưa làm/.test(T.t)?'Còn bài kiểm tra tiếng Anh Chủ nhật vừa rồi, rảnh thì làm bù nhé.':T.t+'.');else if(q.H.open[0])S.push((eve?'Dành 20 phút học nốt bài ':'Tối rảnh thì học nốt bài ')+cut(q.H.open[0].t.replace(/^[^:]*: /,''),50)+' nhé, bạn đang dở giữa chừng.')}
+ else if(q.H.today&&eve)S.push('Hôm nay bạn cũng học rồi, tốt lắm.');
+ if(!Hud.masked()&&S.length<3){if(q.wk&&q.wk.left<0)S.push('Tuần này tiêu quá tay một chút rồi, mấy ngày tới nhẹ tay nhé.');else if(q.day&&q.day.left>0&&q.h>=10&&q.h<21)S.push('Hôm nay còn tiêu được '+kk(q.day.left)+'.')}
  if(q.h>=21&&!q.ds.has(q.t))S.push('Viết một dòng nhật ký rồi nghỉ nhé.');
  return S.slice(0,3).join(' ')}
 /* thao tác Jarvis được làm từ câu nói: việc, thói quen, khoản chi, trải nghiệm. Không có xóa. */
@@ -961,10 +965,10 @@ const hudBtn=()=>{$('hudMsg').textContent='Đang dùng: '+(Hud.isOn()?'bản đ�
 $('hudOn').onclick=()=>{Hud.setOn(true);render();hudBtn()};$('hudOff').onclick=()=>{Hud.setOn(false);hudBtn()};hudBtn();
 Hud.mount(()=>openSet(),()=>render());
 let jvReady=false;
-Jarvis.mount({name:()=>NICK,ready:()=>jvReady,sample:()=>{const x=tasks().filter(z=>isOpenT(z)&&z.deadline).sort((a,b)=>a.deadline<b.deadline?-1:1)[0];return x?cut(x.task.charAt(0).toLowerCase()+x.task.slice(1),24):''},words:()=>tasks().filter(isOpenT).map(x=>x.task.slice(0,60)).concat(habits().map(x=>x.name)),data:jvData,ops:jvOps,parse:parseJ,toast,openSet:()=>openSet(),show,log:(u,a)=>{bubble('u',u,true);bubble('a',a,true);chat.push({r:'u',t:u},{r:'a',t:a});saveChat();paintAi()}});
+Jarvis.mount({name:()=>NICK,ready:()=>jvReady,sample:()=>{const x=tasks().filter(z=>isOpenT(z)&&z.deadline).sort((a,b)=>a.deadline<b.deadline?-1:1)[0];if(!x)return'';const w=sname(x.task).split(' ').slice(0,5).join(' ');return w.charAt(0).toLowerCase()+w.slice(1)},words:()=>tasks().filter(isOpenT).map(x=>x.task.slice(0,60)).concat(habits().map(x=>x.name)),data:jvData,ops:jvOps,parse:parseJ,toast,openSet:()=>openSet(),show,log:(u,a)=>{bubble('u',u,true);bubble('a',a,true);chat.push({r:'u',t:u},{r:'a',t:a});saveChat();paintAi()}});
 $('jvV').innerHTML=Jarvis.VOICES.map(([k,n])=>'<option value="'+k+'">'+n+'</option>').join('');$('jvV').value=Jarvis.voice();
-$('jvV').onchange=()=>Jarvis.setVoice($('jvV').value);
-$('jvTry').onclick=async()=>{Jarvis.setVoice($('jvV').value);$('jvMsg').textContent=Voice.hasAzure()?'Đang đọc thử…':'Máy này chưa có Azure key, đang thử giọng của máy.';try{await Jarvis.test();$('jvMsg').textContent=Voice.hasAzure()?'Ưng thì cứ để vậy, app nhớ giọng này trên máy này.':'Thêm Azure key ở tab Tiếng Anh, phần cài đặt, để có giọng hay hơn.'}catch(e){$('jvMsg').textContent=e.message||'Chưa đọc được.'}};
+$('jvV').onchange=()=>Jarvis.setVoice($('jvV').value);$('jvR').innerHTML=Jarvis.RATES.map(([k,n])=>'<option value="'+k+'">'+n+'</option>').join('');$('jvR').value=Jarvis.rate();$('jvR').onchange=()=>Jarvis.setRate($('jvR').value);
+$('jvTry').onclick=async()=>{const v=$('jvV').value,oa=v.startsWith('oa:');Jarvis.setVoice(v);const no=oa&&!Voice.hasOpenAI()?'Máy này chưa có OpenAI key nên chưa nghe được giọng Hà Nội. Thêm ở tab Tiếng Anh, phần cài đặt.':!oa&&v!=='off'&&!Voice.hasAzure()?'Máy này chưa có Azure key. Thêm ở tab Tiếng Anh, phần cài đặt.':'';$('jvMsg').textContent=no||'Đang đọc thử…';try{await Jarvis.test();if(!no)$('jvMsg').textContent='Ưng thì cứ để vậy, app nhớ trên máy này.'}catch(e){$('jvMsg').textContent=e.message||'Chưa đọc được.'}};
 
 /* ---------- khởi động ---------- */
 render();

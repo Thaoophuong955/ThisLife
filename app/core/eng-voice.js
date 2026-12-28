@@ -393,17 +393,33 @@
   setTimeout(async () => { try { const d = await cache.open(), t = d.transaction('a', 'readwrite').objectStore('a'), q = t.openKeyCursor(IDBKeyRange.bound('J|', 'J|\uffff')), k0 = dayK(); q.onsuccess = () => { const c = q.result; if (!c) return; if (!String(c.key).startsWith(k0)) t.delete(c.key); c.continue(); }; } catch (e) {} }, 6000);
   async function sayVi(text, voice, o) {
     o = o || {}; const t = ++sayTok; hush();
-    if (!get(LS.akey)) return deviceVi(text, t, o);
-    unlock(); let buf;
-    const body = /^vi-/.test(voice) ? xml(text) : '<lang xml:lang="vi-VN">' + xml(text) + '</lang>';
-    try { buf = await synth(null, null, '<voice name="' + voice + '">' + body + '</voice>', dayK() + voice + '|' + text); }
+    unlock(); let buf, oa = /^oa:/.test(voice) && get(LS.okey), rate = o.rate || 1;
+    if (oa) try { buf = await synthOa(text, voice.slice(3)); } catch (e) { if (t !== sayTok) return; o.warn && o.warn(e); oa = null; }
+    if (t !== sayTok) return;
+    if (!buf && !get(LS.akey)) return deviceVi(text, t, o);
+    if (/^oa:/.test(voice)) voice = 'vi-VN-NamMinhNeural';
+    // Azure: mỗi câu một cao độ và tốc độ hơi khác nhau, nghỉ giữa các câu, để bớt đều đều
+    const PR = [['+7%', '+6%'], ['-2%', '+10%'], ['+4%', '+3%'], ['-4%', '+8%']], lines = text.split(/\n+|(?<=[.!?…])\s+/).filter(Boolean).map((s, i) => '<prosody pitch="' + PR[i % 4][0] + '" rate="' + PR[i % 4][1] + '">' + xml(s) + '</prosody>').join('<break time="420ms"/>'), body = /^vi-/.test(voice) ? lines : '<lang xml:lang="vi-VN">' + lines + '</lang>';
+    if (!buf) try { buf = await synth(null, null, '<voice name="' + voice + '">' + body + '</voice>', dayK() + voice + '|' + text); }
     catch (e) { if (t !== sayTok) return; if (e.code === 'bad_key') throw e; return deviceVi(text, t, o); }
     if (t !== sayTok) return;
     // đo độ to từng 40ms để quả cầu nhịp theo giọng
     let env = [], dur = 0; try { const b = await timeout(new OfflineAudioContext(1, 24000, 24000).decodeAudioData(buf.slice(0)), 3000, 'x'), x = b.getChannelData(0), F = Math.round(b.sampleRate * .04); dur = b.duration; let pk = .01; for (let i = 0; i + F <= x.length; i += F) { let s = 0; for (let j = 0; j < F; j += 2) s += x[i + j] * x[i + j]; const v = Math.sqrt(s / F * 2); env.push(v); if (v > pk) pk = v; } env = env.map(v => v / pk); } catch (e) {}
     if (t !== sayTok) return; let iv = 0;
-    try { await playBlob(new Blob([buf], { type: 'audio/mpeg' }), 1, () => { const t0 = performance.now(); o.start && o.start(dur || text.length * .07); if (o.level && env.length) iv = setInterval(() => o.level(env[Math.floor((performance.now() - t0) / 40)] || 0), 40); }); }
+    try { if (oa) addUse({ usd: dur / 60 * .015 }); await playBlob(new Blob([buf], { type: 'audio/mpeg' }), rate, () => { const t0 = performance.now(); o.start && o.start((dur || text.length * .07) / rate); if (o.level && env.length) iv = setInterval(() => o.level(env[Math.floor((performance.now() - t0) * rate / 40)] || 0), 40); }); }
     finally { clearInterval(iv); o.level && o.level(0); }
+  }
+  // OpenAI: ra lệnh được cách nói (vùng miền, nhịp, lên xuống)
+  const HANOI = `Ngôn ngữ: tiếng Việt. Giọng: người Hà Nội gốc, phát âm chuẩn miền Bắc từ chữ đầu tới chữ cuối. Phân biệt rõ dấu hỏi và dấu ngã; "v" đọc là v, không đọc thành "d"; "d", "gi", "r" đọc là z; giữ rõ âm cuối n và ng, t và c. Tuyệt đối không dùng giọng miền Nam hay giọng người nước ngoài.
+Nhân vật: trợ lý riêng thông minh, ngoài 30 tuổi, thân với người nghe, điềm tĩnh mà có duyên.
+Cách nói: như đang trò chuyện trực tiếp, không phải đọc văn bản. Nhịp nhanh, gọn. Ngữ điệu lên xuống rõ: nhấn vào tên việc và con số, lên giọng ở ý mới, hạ giọng ở cuối câu, chữ "nhé", "đấy", "nhỉ" nhẹ và tự nhiên.
+Ngắt nghỉ: mỗi dòng là một ý riêng. Hết dòng thì nghỉ một nhịp lấy hơi, khoảng nửa giây, rồi vào ý sau bằng cao độ khác. Từ tiếng Anh đọc tự nhiên như dân văn phòng Hà Nội.`;
+  async function synthOa(text, v) {
+    const id = dayK() + 'oa2|' + v + '|' + text, hit = await cache.get(id, 1500); if (hit) return hit; let r;
+    try { r = await timeout(fetch('https://api.openai.com/v1/audio/speech', { method: 'POST', headers: { Authorization: 'Bearer ' + get(LS.okey), 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'gpt-4o-mini-tts', voice: v, input: text, instructions: HANOI, response_format: 'mp3' }) }), 20000, 'OpenAI đọc quá lâu.'); }
+    catch (e) { throw e.code ? e : err('Không nối được tới OpenAI.', 'network'); }
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw oaErr(r.status, j.error && j.error.message); }
+    const b = await r.arrayBuffer(); cache.set(id, b.slice(0)); return b;
   }
   function deviceVi(text, t, o) {
     return new Promise((res, rej) => {

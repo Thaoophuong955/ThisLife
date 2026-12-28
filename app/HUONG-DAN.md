@@ -107,4 +107,5 @@ File: `core/hud.js`, `core/hud.css`, hàm `paintHud` trong `index.html`, font t�
 **Jarvis (giọng nói ở trang chủ)** — `core/jarvis.js`, phần nghe và đọc tiếng Việt nằm trong `core/eng-voice.js` (`sayVi`, `hear`), quả cầu phản ứng trong `core/hud.js` (`mode`, `level`, `pulse`, `start`).
 - Bản tin: lịch "Bản tin sáng Jarvis" viết vào coll `brief`, id = ngày, `{say, ids, at}`; `ids` là mã các việc được nhắc. Sau 13h, hoặc khi một việc trong đó đã xong, app tự ghép câu bằng hàm `say` (không gọi AI).
 - Chạm quả cầu: nghe bản tin. Bấm micro: nói. Lệnh đi qua Claude Haiku (Claude API key của máy), thao tác nằm trong `jvOps`: thêm và sửa việc, thói quen, khoản chi, trải nghiệm. Không có xóa, luôn có Hoàn tác. Nội dung các trang nhật ký không được gửi kèm.
-- Giọng: Cài đặt → Giọng Jarvis. Azure key dùng chung với tab Tiếng Anh, nhập riêng trên từng máy.
+- Giọng: Cài đặt → Giọng Jarvis. Mặc định là OpenAI `gpt-4o-mini-tts` với lời dặn giọng Hà Nội (hằng `HANOI` trong `eng-voice.js`); không có OpenAI key hoặc lỗi thì tự chuyển sang Azure. Hai key dùng chung với tab Tiếng Anh, nhập riêng trên từng máy.
+- Lời Jarvis đọc không hiện chữ; chữ chỉ hiện khi đang nghe bạn nói, khi lỗi, hoặc khi chọn Tắt tiếng.

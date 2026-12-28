@@ -16,9 +16,9 @@
   const GEAR = '<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>';
 
   function mount(openSet) {
-    $('hud').innerHTML = '<div class="in"><div class="top"><p><small id="hDate"></small><span id="hSay"></span></p><button class="tb" id="hEye"></button><button class="tb" id="hSet" aria-label="Cài đặt">' + GEAR + '</button></div>' +
+    $('hud').innerHTML = '<div class="in"><div class="top"><p><span id="hSay"></span></p><button class="tb" id="hEye"></button><button class="tb" id="hSet" aria-label="Cài đặt">' + GEAR + '</button></div>' +
       '<div id="map"><canvas id="mapC" aria-hidden="true"></canvas><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="foil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6faff"/><stop offset=".45" stop-color="#35b4ff"/><stop offset="1" stop-color="#a79bff"/></linearGradient></defs></svg>' +
-      '<button class="core" id="hCore"><b id="hSum">0</b><span>điều đã làm<br>chạm để hỏi Claude</span></button>' +
+      '<button class="core" id="hCore"><b id="hTime"></b><span id="hDay"></span><em id="hIns"></em></button>' +
       NODES.map(([k, l]) => '<button class="nd" data-nd="' + k + '" aria-controls="read" style="left:' + POS[k][0] + '%;top:' + POS[k][1] + '%"><span class="g"><svg viewBox="0 0 72 72"><circle class="tk" cx="36" cy="36" r="33.5"/><circle class="bk" cx="36" cy="36" r="27"/><circle class="vl" cx="36" cy="36" r="27" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '"/></svg><span class="v"></span></span><span class="l">' + l + '</span></button>').join('') +
       '</div><section id="read" aria-live="polite"></section><p class="syn" id="hSyn"></p></div>';
     $('hSet').onclick = openSet;
@@ -29,12 +29,25 @@
   }
   const apply = () => { document.body.classList.toggle('hud', on && home); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = on && home ? '#04142b' : '#b8f5d0'; wake(); };
 
-  /* D = {date, say, sum, dots:[nhóm…], sync, nodes:{k:{v,p,warn,badge,title,rows:[[nhãn,giá trị,cảnh báo,là tiền]],html,foot,btn}}} */
+  /* mỗi ngày một câu, viết riêng cho app này; thêm bớt thoải mái, giữ dưới ~36 ký tự cho vừa quả cầu */
+  const INS = ['Bước nhỏ vẫn là bước tới.', 'Chậm cũng được, miễn là thật.', 'Hôm nay chọn mình trước đã.', 'Làm xong hơn làm hoàn hảo.', 'Bạn từng khó hơn thế này rồi.', 'Giữ nhịp, đừng giữ áp lực.', 'Một việc quan trọng là đủ.', 'Tò mò hơn là lo lắng.', 'Cứ bắt đầu, rồi sẽ rõ.', 'Nghỉ cũng là một phần của việc.', 'Bạn đang xây thứ của riêng mình.', 'Ít hơn, nhưng tốt hơn.', 'Đời này bạn là nhân vật chính.', 'Mỗi ngày thắp thêm một chấm sáng.', 'Điều bạn lặp lại sẽ thành bạn.', 'Can đảm là làm khi còn run.', 'Tiền theo kế hoạch, lòng thảnh thơi.', 'Học một chút, nhớ thật lâu.', 'Đừng so chương 1 với chương 20.', 'Thở sâu. Rồi làm tiếp.', 'Ngày thường cũng đáng nhớ.', 'Nói không cũng là một lựa chọn.', 'Bạn không trễ. Bạn đang đi.', 'Thử đi, sai thì sửa.', 'Dịu dàng với mình hôm nay nhé.', 'Việc khó chia nhỏ là hết khó.', 'Giàu có là có thời gian để sống.', 'Tin vào tay nghề của mình.', 'Có gì vui hôm nay không?', 'Cứ sáng theo cách của mình.', 'Mai này nhìn lại sẽ thương lắm.'];
+  const WDS = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  function clock() {
+    if (!$('hTime')) return;
+    const d = new Date(), p = n => String(n).padStart(2, '0'), t = p(d.getHours()) + ':' + p(d.getMinutes()); if ($('hTime').textContent === t) return;
+    const day = WDS[d.getDay()] + ', ' + d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(), n = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+    $('hTime').textContent = t; $('hDay').textContent = day; $('hIns').textContent = INS[n % INS.length];
+    $('hCore').setAttribute('aria-label', t + ', ' + day + '. ' + INS[n % INS.length] + ' Chạm để hỏi Claude');
+  }
+  setInterval(() => { if (on && home && !document.hidden) clock(); }, 1000);
+  document.addEventListener('visibilitychange', clock);
+
+  /* D = { say, sum, dots:[nhóm…], sync, nodes:{k:{v,p,warn,badge,title,rows:[[nhãn,giá trị,cảnh báo,là tiền]],html,foot,btn}}} */
   function paint(d) { D = d; draw(); }
   function draw() {
     if (!D || !$('map')) return;
     const m = s => hide ? '•••' : s; document.body.classList.toggle('hmoney', hide);
-    $('hDate').textContent = D.date; $('hSay').textContent = D.say; $('hSum').textContent = D.sum.toLocaleString('vi-VN');
+    $('hSay').textContent = D.say; clock();
     $('hEye').innerHTML = hide ? EYEX : EYE; $('hEye').setAttribute('aria-label', hide ? 'Hiện số tiền' : 'Ẩn số tiền');
     NODES.forEach(([k, l]) => {
       const n = D.nodes[k], b = document.querySelector('[data-nd=' + k + ']'), v = b.querySelector('.v'), t = n.money ? m(n.v) : n.v;

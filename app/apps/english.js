@@ -360,6 +360,8 @@ async function fstop() {
     if (res) res.wpm = Math.round(wc(ref) / Math.max(.5, res.dur || o.sec) * 60); if (res) await phStats(d, res); if (cur !== d || F !== st) return; F.res = Object.assign({}, F.res, { [m.id]: { wav: o.wav, res } }); F.n = Object.assign({}, F.n, { [m.id]: ((F.n || {})[m.id] || 0) + 1 }); keepY();
   } catch (e) { toast(e.message); if (m.b.isConnected) { m.b.disabled = false; m.b.innerHTML = m.lb; } }
 }
+// chỉ tự vẽ lại ở các trang xem; đang làm bài hoặc đang nghe thì để yên, vẽ lại là trình phát về 0
+const still = () => ['map', 'lib', 'log', 'word'].includes(view) && ![...document.querySelectorAll('audio,video')].some(a => !a.paused || a.currentTime > 0);
 const keepY = () => { const y = scrollY; render(); scrollTo(0, y); };
 function curLine(p, i) { const X = L_(cur); if (p === 'n') return snOf().items[i].t; if (p === 's') return X.shadow[i].t; if (p === 'x') return newW(X)[i].ex; if (p === 'd') return fl().co.drill[i]; if (p === 'c') return fl().cco.drill[i]; return warmL()[i].t; }
 
@@ -1674,9 +1676,9 @@ function render() { if (view === 'map') renderMap(); else if (view === 'log') re
   try {
     const [j, vj, cj, wj] = await Promise.all([fetch('../data/english-2027.json?v=2').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }), fetch('../data/eng-videos.json?v=1').then(r => r.json()).catch(() => null), fetch('../data/eng-course.json?v=1').then(r => r.json()), fetch('../data/eng-words.json?v=1').then(r => r.json()), Life.loaded]);
     if (vj) VD = vj;
-    C = j; C.days.forEach((x, i) => { IDX[x.d] = i; }); K5 = cj; W3 = wj.w; R = recs(); selP = posOf(selS) - 1; render(); await Life.ready; R = recs(); if (view !== 'day' && !busyRec) render();
+    C = j; C.days.forEach((x, i) => { IDX[x.d] = i; }); K5 = cj; W3 = wj.w; R = recs(); selP = posOf(selS) - 1; render(); await Life.ready; R = recs(); if (still() && !busyRec) render();
     Life.onChange(c => { // máy khác vừa học: cập nhật, nhưng không đè lên chữ đang gõ
-      if (!c.colls || !c.colls.some(x => /^eng/.test(x))) return; const n = recs(), a = document.activeElement; if (a && a.tagName === 'TEXTAREA') return; R = n; if (view !== 'day' && $('sheet').hidden) render(); });
+      if (!c.colls || !c.colls.some(x => /^eng/.test(x))) return; const n = recs(), a = document.activeElement; if (a && a.tagName === 'TEXTAREA') return; R = n; if (still() && $('sheet').hidden) render(); });
   } catch (e) { console.error(e); $('main').innerHTML = '<div class="wrap"><div class="card"><h2>Chưa mở được lộ trình</h2><p>Không tải được các file trong thư mục data (english-2027, eng-course, eng-words). Kiểm tra mạng, hoặc xem file đó đã lên GitHub chưa.</p></div></div>'; }
 })();
 window.__eng = { tkAsk, tkScore, posSet, go, save, get R() { return R; }, openDay, has: d => !!(R[d] && les(d)), get C() { return C; } };

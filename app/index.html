@@ -20,8 +20,8 @@
 <script src="core/life.js?v=4"></script>
 <script src="core/week.js?v=4"></script>
 <script src="core/pend.js?v=1"></script>
-<script src="core/hud.js?v=2"></script>
-<link rel="stylesheet" href="core/hud.css?v=2">
+<script src="core/hud.js?v=3"></script>
+<link rel="stylesheet" href="core/hud.css?v=3">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#0b0b0b,#f3f3f3);--mute:light-dark(#6a6a6a,#9b9b9b);--line:light-dark(#e9e9e9,#242424);--card:light-dark(#f5f5f5,#161616);--acc:#b8f5d0;--peach:#ffd3c4;--sun:#ffe7a1;--lav:#e3dcff;--red:light-dark(#d93036,#ff6b70);--tabH:64px;--safeB:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
@@ -344,7 +344,7 @@ let signed=false;
 let tt;function toast(m,undo){const b=$('toast');b.innerHTML='<div>'+esc(m)+(undo?' <button style="margin-left:10px;font-weight:700;text-decoration:underline">Hoàn tác</button>':'')+'</div>';if(undo)b.querySelector('button').onclick=()=>{b.hidden=true;undo()};b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,undo?6000:3500)}
 
 /* ---------- tabs & khung ---------- */
-const FR={lich:'apps/lich.html?v=14#cong-viec',tien:'apps/lich.html?v=14&tab=money',tienganh:'apps/english.html?v=19',suckhoe:'suckhoe.html?v=5',nhatky:'thislife.html?v=2',thegioi:'myworld.html?v=2'};
+const FR={lich:'apps/lich.html?v=14#cong-viec',tien:'apps/lich.html?v=14&tab=money',tienganh:'apps/english.html?v=20',suckhoe:'suckhoe.html?v=5',nhatky:'thislife.html?v=2',thegioi:'myworld.html?v=2'};
 const frames={};
 let cur='today';
 function frame(k){
@@ -359,6 +359,7 @@ function show(k,sub){
  ['today','lich','tien','tienganh','suckhoe','nhatky','thegioi'].forEach(x=>$('v-'+x).hidden=x!==k);
  if(k!=='today'){const f=frame(k);try{f.contentWindow.postMessage({t:'life-activate'},location.origin)}catch(e){}
   if(k==='tien'&&sub)callFrame('tien','__lifeMoney',w=>w.__lifeMoney(sub)).catch(()=>{});
+  if(k==='tienganh'&&sub){let n=0;const iv=setInterval(()=>{const w=f.contentWindow,g=w&&w.__eng;if(g&&g.has&&g.has(sub)){clearInterval(iv);g.openDay(sub)}else if(++n>60)clearInterval(iv)},100)}
   if(k==='lich'&&sub)callCal(w=>w.__lifeCal(sub));
   if(k==='suckhoe'&&sub)callFrame('suckhoe','__hlOpen',w=>w.__hlOpen(sub)).catch(()=>{})}
  else render();
@@ -444,6 +445,7 @@ function rvCtx(p){
  const eg=Life.docs('eng').filter(x=>inP(engD(x)));
  o.tieng_anh={buoi_xong:eg.filter(x=>x.done).length,phut_noi:Math.round(eg.reduce((s,x)=>s+engMin(x),0)),nghe:eg.filter(x=>(x.steps||{}).listen).length,doc:eg.filter(x=>(x.steps||{}).read).length,viet:eg.filter(x=>(x.steps||{}).write).length,
   tu_moi:Life.docs('eng_word').filter(x=>inP(x.date)).map(x=>x.w).slice(0,30),loi_hay_sai:Life.docs('eng_err').filter(x=>inP(x.date)).slice(0,10).map(x=>(x.bad?x.bad+' → ':'')+x.good),kiem_tra_tuan:Life.docs('eng_week').filter(x=>inP(x.id)&&x.done).length};
+ {const U=Life.docs('uni').find(x=>x.id==='main');if(U&&CAT){const tt={};CAT.neu.concat(CAT.som).forEach(x=>tt[x[0]]=x[1]);Object.keys(CAT.sub).forEach(a=>CAT.sub[a].l.forEach((x,i)=>tt[a+(i+1)]=x));o.my_university={bai_xong:Object.entries(U.done||{}).filter(x=>inP(x[1])).map(x=>tt[x[0]]).filter(Boolean),so_ngay_hoc:(U.days||[]).filter(inP).length}}}
  // sức khỏe
  const cfg=Life.docs('hl').find(x=>x.id==='cfg'),hw=Life.docs('hl_work').filter(w=>inP(w.date)).sort((a,b)=>a.date<b.date?-1:1);
  const hd=days.map(d=>{const s=hlTot(d);return s.n?{ngay:fmt(d),kcal:Math.round(s.kcal),dam:Math.round(s.p),duong:Math.round(s.sugar),bua_chien:s.fried}:null}).filter(Boolean);
@@ -599,6 +601,8 @@ function paintPend(){const n=Pend.list().length,b=$('pend'),a=document.activeEle
  if(a&&b.contains(a)&&/^(INPUT|SELECT)$/.test(a.tagName))return;const h=Pend.html();if(b._h!==h){b._h=h;b.innerHTML=h}}
 Pend.bind($('pend'),toast,paintPend);
 document.getElementById('v-today').addEventListener('click',async e=>{
+ const mv=e.target.closest('[data-mv]');if(mv){const[id,n]=mv.dataset.mv.split('|'),x=tasks().find(z=>z.id===id);if(!x)return;const old={deadline:x.deadline,end:x.end||null},nd=addD(today(),+n),set={deadline:nd,updated:stamp()};if(x.end)set.end=addD(nd,Math.max(0,Math.round((pd(x.end)-pd(x.deadline))/864e5)));
+  await Life.db.doc('tasks/'+id).update(set);toast('Đã dời “'+cut(x.task,40)+'” sang '+(+n?'ngày mai':'hôm nay'),()=>Life.db.doc('tasks/'+id).update({...old,updated:stamp()}));return}
  const g=e.target.closest('[data-go]');if(g){const[k,sub]=g.dataset.go.split('|');show(k,sub);return}
  const tk=e.target.closest('[data-tick]');if(tk){const x=tasks().find(z=>z.id===tk.dataset.tick);if(!x)return;const dn=x.status==='Xong';
   await Life.db.doc('tasks/'+x.id).update({status:dn?'Chưa làm':'Xong',doneAt:dn?null:stamp(),updated:stamp()});
@@ -643,6 +647,7 @@ function context(kind){
   const bw=Life.docs('hl_body').filter(b=>inP(b.id)).sort((a,b)=>a.id<b.id?-1:1);
   if(rows.length||bw.length)o.suc_khoe={muc_tieu:cfg&&cfg.tgt?cfg.tgt.kcal+'kcal/'+cfg.tgt.p+'g đạm, '+({recomp:'tăng cơ giảm mỡ',cut:'giảm mỡ',keep:'giữ cân',bulk:'tăng cơ'}[cfg.goal]||''):null,theo_ngay:kind==='month'?rows.slice(-12):rows,can_nang:bw.map(b=>fmt(b.id)+' '+b.w+'kg')}}
  const eg=Life.docs('eng').filter(x=>inP(engD(x)));if(eg.length)o.tieng_anh={ngay_hoc:eg.filter(x=>x.done).length,phut_noi:Math.round(eg.reduce((s,x)=>s+engMin(x),0)),nghe:eg.filter(x=>(x.steps||{}).listen).length,doc:eg.filter(x=>(x.steps||{}).read).length,viet:eg.filter(x=>(x.steps||{}).write).length};
+ o.viec_hoc=studyCtx();
  const tx=txs().filter(x=>inP(x.date)),by={};let ti=0,to=0,tp=0;
  tx.forEach(x=>{if(x.type==='out'){to+=x.amount;by[x.cat]=(by[x.cat]||0)+x.amount}else if(x.type==='in')ti+=x.amount;else tp+=x.amount});
  o.tien={thu:ti,chi:to,tra_no:tp,chi_theo_danh_muc:Object.fromEntries(Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,8)),khoan_lon:tx.filter(x=>x.type==='out').sort((a,b)=>b.amount-a.amount).slice(0,4).map(x=>fmt(x.date)+' '+kk(x.amount)+' '+(x.note||x.cat)),so_ngay_co_ghi:new Set(tx.map(x=>x.date)).size};
@@ -797,7 +802,7 @@ async function leg(ns,db,key,name){const msg=$('legMsg');
 $('legTl').onclick=()=>leg('tl','this-life-db','this-life-journey-v1','This Life');
 $('legMw').onclick=()=>leg('mw','my-world-db','my-world-v2','My World');
 $('expAll').onclick=async()=>{const out={app:'Lich cua toi',exportedAt:stamp(),docs:{},kv:{}};
- ['tasks','habits','days','checkins','exp','fin','fin_tx','fin_plan','fin_rec','holidays','summaries','eng','eng_err','eng_word','eng_read','eng_src','eng_vid','eng_test','eng_snd','eng_week','eng_ex','hl','hl_meal','hl_work','hl_body','hl_day','hl_sum','reviews','vb27','sh27'].forEach(c=>out.docs[c]=Life.docs(c));
+ ['tasks','habits','days','checkins','exp','fin','fin_tx','fin_plan','fin_rec','holidays','summaries','eng','eng_err','eng_word','eng_read','eng_src','eng_vid','eng_test','eng_snd','eng_week','eng_ex','uni','hl','hl_meal','hl_work','hl_body','hl_day','hl_sum','reviews','vb27','sh27'].forEach(c=>out.docs[c]=Life.docs(c));
  for(const[ns,k]of[['tl','this-life-journey-v1'],['mw','my-world-v2']]){const v=await Life.kvJson(ns,k);if(v)out.kv[ns+'/'+k]=v}
  const b=new Blob([JSON.stringify(out)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='lich-cua-toi-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 
@@ -823,11 +828,14 @@ function paintHud(){
  N.tien={v:M.bal==null?'?':kk(M.bal),money:M.bal!=null,p:wk&&wk.budget?Math.max(0,wk.left/wk.budget):0,warn:!!(wk&&wk.left<0)||(M.bal!=null&&M.bal<0),title:'Tiền',
   rows:[['Đang có',M.bal==null?'chưa nhập':kk(M.bal),M.bal!=null&&M.bal<0,M.bal!=null]].concat(M.debt?[['Nợ thẻ và trả sau',kk(M.debt),false,true]]:[],wk?[[wk.left<0?'Tuần này tiêu lố':'Tuần này còn tiêu được',kk(Math.abs(wk.left)),wk.left<0,true]]:[],day?[[day.left<0?'Hôm nay tiêu lố':'Hôm nay còn tiêu được',kk(Math.abs(day.left)),day.left<0,true]]:[]),
   foot:M.bal==null?'Vào tab Tiền, mục Tiền đang có, nhập tổng số dư một lần. Sau đó app tự cộng trừ.':'Tính từ số bạn nhập ngày '+fmt(iso(new Date(M.at)))+' và các khoản đã ghi, không lấy trực tiếp từ ngân hàng.',btn:'Mở tiền'};
- // tiếng Anh
- const eng=Life.docs('eng'),pos=Life.docs('eng_ex').find(z=>z.id==='pos')||{},LV=['B1','B1+','B2','C1','C2'],T4={l:'Nghe',s:'Nói',r:'Đọc',w:'Viết'};
- const done4=k=>pos[k]?eng.filter(z=>z.id.startsWith('t-'+k+pos[k].st+'-')&&z.done&&(z.sc==null||z.sc>=80)).length:0,has=Object.keys(T4).filter(k=>pos[k]);
- const wkE=eng.filter(z=>z.done&&engD(z)>=ws).length;
- N.hoc={v:has.length?LV[Math.min(...has.map(k=>pos[k].st))-1]:'Mới',p:has.length?has.reduce((s,k)=>s+done4(k),0)/(has.length*40):0,title:'Đang học tiếng Anh',rows:Object.keys(T4).map(k=>[T4[k],pos[k]?LV[pos[k].st-1]+', '+done4(k)+'/40 bài':'chưa xếp chặng']).concat([['Bài xong tuần này',String(wkE)]]),foot:'Các môn khác nằm ở app <a href="https://claude.ai/artifact/KR7cLRPvqwSgtKSgRpUtip" target="_blank" rel="noopener">My University</a>, chưa nối số liệu về đây.',btn:'Vào học'};
+ // đang học: tiếng Anh + My University
+ const H=study(t),UNI='https://claude.ai/artifact/KR7cLRPvqwSgtKSgRpUtip',openU='<button class="a" data-open="'+UNI+'">Mở</button>';
+ const itm=(tx,sm,btn,w)=>'<div class="it'+(w?' w':'')+'"><div class="tx">'+tx+(sm?'<small>'+sm+'</small>':'')+'</div>'+(btn||'')+'</div>';
+ const test=x=>itm(esc(x.t),esc(x.s),x.go?'<button class="a" data-go="'+x.go+'">'+x.b+'</button>':openU);
+ N.hoc={v:String(H.total),p:H.n7/7,title:'Đang học',html:(H.open.length?'<h3>Đang dở</h3>'+H.open.slice(0,3).map(x=>itm(esc(x.t),esc(x.s),x.go?'<button class="a" data-go="'+esc(x.go)+'">Học tiếp</button>':openU)).join(''):'')+
+   (H.next.length?'<h3>Bài tiếp theo</h3>'+H.next.slice(0,4).map(x=>itm(esc(x.t),esc(x.s),x.go?'<button class="a" data-go="'+x.go+'">Vào học</button>':openU)).join(''):'')+
+   (H.tests.length?'<h3>Kiểm tra và ôn</h3>'+H.tests.map(test).join(''):''),
+  foot:'Đã xong '+H.total+' bài, học '+H.n7+' trong 7 ngày qua.'+(H.at?' My University cập nhật '+H.at+', mỗi sáng một lần.':''),btn:'Mở Tiếng Anh'};
  // sức khỏe
  const cfg=Life.docs('hl').find(x=>x.id==='cfg'),g=(cfg&&cfg.tgt)||{kcal:1500,p:100},s=hlTot(t),wo=Life.docs('hl_work').filter(x=>x.date>=ws&&x.date<=t),mt=wo.reduce((a,x)=>a+(+x.min||0),0),bw=Life.docs('hl_body').filter(b=>+b.w).sort((a,b)=>a.id<b.id?1:-1)[0];
  N.khoe={v:s.n?Math.round(s.kcal).toLocaleString('vi-VN'):wo.length?wo.length+' buổi':'–',p:s.n?s.kcal/g.kcal:0,warn:s.kcal>g.kcal*1.3,title:'Sức khỏe',rows:[['Đã ăn hôm nay',s.n?Math.round(s.kcal).toLocaleString('vi-VN')+' / '+g.kcal.toLocaleString('vi-VN')+' kcal':'chưa ghi bữa nào'],['Đạm hôm nay',Math.round(s.p)+' / '+g.p+' g'],['Tập tuần này',wo.length+' buổi, '+mt+' phút']].concat(bw?[['Cân nặng gần nhất',String(bw.w).replace('.',',')+' kg']]:[]),btn:s.n?'Mở sức khỏe':'Ghi bữa ăn',go:s.n?'suckhoe':'suckhoe|text'};
@@ -838,14 +846,71 @@ function paintHud(){
  const en=((MW&&MW.entries)||[]).filter(e=>(e.text||'').trim()),rl=(MW&&MW.realms)||[],cnt=rl.map(r=>[r,en.filter(e=>e.realmId===r.id).length]),lit=cnt.filter(x=>x[1]).length,top=cnt.filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,3);
  N.tg={v:String(en.length),p:rl.length?lit/rl.length:0,title:'Thế giới của mình',rows:rl.length?[['Vùng đất đã thắp sáng',lit+' / '+rl.length]].concat(top.map(([r,c])=>[esc((r.icon||'')+' '+(r.short||r.name)),c+' điều'])):[],foot:en.length?'':'Chưa có điều nào được viết.',btn:'Mở thế giới'};
  // điều đã làm = mỗi chấm sáng trên quả cầu
- const sum=all.filter(x=>x.status==='Xong').length+ds.size+en.length+eng.filter(z=>z.done).length+Life.docs('hl_work').length+Life.docs('exp').length+Life.docs('days').reduce((a,x)=>a+Object.values(x.h||{}).filter(Boolean).length,0);
+ const sum=all.filter(x=>x.status==='Xong').length+ds.size+en.length+H.total+Life.docs('hl_work').length+Life.docs('exp').length+Life.docs('days').reduce((a,x)=>a+Object.values(x.h||{}).filter(Boolean).length,0);
+ // tổng quan: việc theo thứ tự nên làm, rồi những điều cần để ý ở các mảng khác
+ const sc=x=>(endOf(x)<t?0:10)+({P1:0,P2:3,P3:6}[x.priority]??4)+(x.status==='Đang làm'?-1:0),tm=x=>{const m=String(x.time||'').match(/(\d{1,2})[:h](\d{2})?/);return m?+m[1]*60+(+m[2]||0):null};
+ const seq=todo.slice().sort((a,b)=>sc(a)-sc(b)||(tm(a)??1e4)-(tm(b)??1e4)||(a.deadline<b.deadline?-1:1)),row=x=>{const lt=endOf(x)<t;
+  return '<div class="it'+(lt?' w':'')+'"><button class="chk" data-tick="'+esc(x.id)+'" aria-label="Đánh dấu xong: '+esc(x.task)+'"></button><div class="tx">'+esc(x.task)+'<small>'+[lt?'Trễ '+(-diff(endOf(x)))+' ngày':'Hôm nay'+(x.time?' lúc '+esc(x.time):''),x.priority==='P1'?'quan trọng':'',x.status==='Đang làm'?'đang làm dở':''].filter(Boolean).join(', ')+'</small>'+(lt?'<div class="bs"><button data-mv="'+esc(x.id)+'|0">Chuyển sang hôm nay</button><button data-mv="'+esc(x.id)+'|1">Để mai</button></div>':'')+'</div></div>'};
+ const load={};next.forEach(x=>{if(diff(x.deadline)<=7)(load[x.deadline]=load[x.deadline]||[]).push(x)});
+ const heavy=Object.entries(load).filter(([,l])=>l.length>=3).sort((a,b)=>b[1].length-a[1].length)[0],A=[];
+ if(heavy){const p1=heavy[1].filter(x=>x.priority==='P1')[0]||heavy[1][0];A.push(itm(fmtW(heavy[0])+' đang dồn '+heavy[1].length+' việc','Nên làm trước: '+esc(p1.task),'<button class="a" data-go="lich">Xem lịch</button>'))}
+ const nP=Pend.list().length;if(nP)A.push(itm(nP+' khoản tiền chưa ghi','Ghi xong thì số dư mới đúng','<button class="a" data-go="tien">Ghi</button>'));
+ const M$=v=>Hud.masked()?'•••':kk(v);
+ if(M.bal!=null&&M.bal<0)A.push(itm('Số dư đang âm','Xem lại khoản đã ghi hoặc nhập lại số dư','<button class="a" data-go="tien">Xem</button>',1));
+ if(wk&&wk.left<0)A.push(itm('Tuần này tiêu lố '+M$(-wk.left),'Các tuần sau sẽ tự giảm mức','<button class="a" data-go="tien">Xem</button>',1));
+ else if(day&&day.left<0)A.push(itm('Hôm nay tiêu lố '+M$(-day.left),wk?'Cả tuần vẫn còn '+M$(wk.left):'','<button class="a" data-go="tien">Xem</button>',1));
+ const dl7=7-(d.getDay()+6)%7;habits().filter(x=>x.id!=='english').forEach(x=>{const c=habCount(x.id,ws,addD(ws,6)),rm=(x.target||3)-c;if(rm>0&&!habOn(x.id,t)&&rm>=dl7)A.push(itm(esc((x.emoji||'')+' '+x.name)+': còn '+rm+' buổi','Tuần này còn '+dl7+' ngày','<button class="a" data-hab="'+esc(x.id)+'">Đã làm</button>'))});
+ H.tests.slice(0,2).forEach(x=>A.push(test(x)));
+ if(H.open.length)A.push(itm('Đang học dở: '+esc(H.open[0].t),esc(H.open[0].s),H.open[0].go?'<button class="a" data-go="'+esc(H.open[0].go)+'">Học tiếp</button>':openU));
+ else if(h>=17&&!H.today&&!H.pause&&H.next.length)A.push(itm('Hôm nay học một chút nhé',esc(H.next[0].t),H.next[0].go?'<button class="a" data-go="'+H.next[0].go+'">Vào học</button>':openU));
+ rvDue().slice(0,1).forEach(p=>A.push(itm('Đến lúc nhìn lại '+esc(p.label.toLowerCase()),'','<button class="a" data-rv="'+p.kind+'|'+p.from+'">Viết</button>')));
+ if(h>=20&&!ds.has(t))A.push(itm('Chưa viết nhật ký hôm nay','Một dòng cũng được','<button class="a" data-go="nhatky">Viết</button>'));
+ if(h>=13&&cfg&&!s.n)A.push(itm('Chưa ghi bữa nào hôm nay','','<button class="a" data-go="suckhoe|text">Ghi</button>'));
+ N.all={title:'Cần bạn để ý',btn:'Hỏi Claude',html:(seq.length?'<h3>Việc, theo thứ tự nên làm</h3>'+seq.slice(0,4).map(row).join(''):'')+(A.length?'<h3>Nhắc thêm</h3>'+A.slice(0,5).join(''):'')+(seq.length||A.length?'':'<p class="ft">Mọi thứ đang ổn. Bạn cứ thong thả.</p>'),foot:[seq.length>4?(seq.length-4)+' việc nữa ở vòng Việc':'',A.length>5?(A.length-5)+' nhắc nhở nữa ở các vòng khác':''].filter(Boolean).map(x=>'Còn '+x+'.').join(' ')};
  // một câu chào có số liệu
  const p=[];if(late.length)p.push(late.length+' việc đang trễ');if(tod.length-dn)p.push((tod.length-dn)+' việc cần làm hôm nay');
  const hi=(h<11?'Chào buổi sáng':h<14?'Chào buổi trưa':h<18?'Chào buổi chiều':'Chào buổi tối')+', '+nm+'. ';
  Hud.paint({say:hi+(p.length?'Có '+p.join(' và ')+'.':tod.length?'Việc hôm nay đã xong hết.':'Hôm nay trống lịch.'),sum,nodes:N})}
+/* Việc học: tiếng Anh đọc ngay trong app; My University là bản tóm tắt (coll 'uni') lịch 8:45 sáng chép sang, chỉ có mã bài và ngày */
+let CAT=null,ECO=null;
+fetch('data/uni-catalog.json?v=1').then(r=>r.ok?r.json():null).then(j=>{CAT=j;render()}).catch(()=>{});
+fetch('data/eng-course.json?v=1').then(r=>r.ok?r.json():null).then(j=>{ECO=j;render()}).catch(()=>{});
+function study(t){
+ const o={open:[],next:[],tests:[],total:0,n7:0,at:'',today:false,pause:false},eng=Life.docs('eng'),pos=Life.docs('eng_ex').find(z=>z.id==='pos')||{},rd=Life.docs('eng_read'),T4={l:'Nghe',s:'Nói',r:'Đọc',w:'Viết'},LV=['B1','B1+','B2','C1','C2'],days=new Set();
+ const act=z=>iso(new Date(z.doneAt||z.updated||t+'T12:00'));
+ const top=(s,st,n)=>{const T=ECO&&ECO.stages[st-1]&&ECO.stages[st-1].topics[Math.floor((n-1)/4)];return T?T[1][(n-1)%4]:'bài '+n};
+ const name=id=>{const l=rd.find(x=>x.id===id+'_les'),m=id.match(/^t-([lsrw])(\d)-(\d\d)$/);return(m?T4[m[1]]+': ':'Tiếng Anh: ')+((l&&l.title)||(m?top(m[1],+m[2],+m[3]):'bài đang học'))};
+ const L=eng.filter(z=>z.fl&&z.fl.at);L.forEach(z=>{Object.keys(z.on||{}).forEach(d=>days.add(d));days.add(act(z))});
+ L.filter(z=>!z.done).sort((a,b)=>(a.updated||'')<(b.updated||'')?1:-1).forEach(z=>o.open.push({t:name(z.id),s:'Dừng từ '+(act(z)===t?'hôm nay':fmtW(act(z))),go:'tienganh|'+z.id}));
+ const ed=eng.filter(z=>z.done).length;o.total+=ed;
+ const sk=Object.keys(T4).filter(k=>pos[k]);
+ sk.map(k=>{const st=pos[k].st;for(let n=1;n<=40;n++){const id='t-'+k+st+'-'+pad(n),z=eng.find(x=>x.id===id);if(z&&(z.done?(z.sc==null||z.sc>=80):z.fl&&z.fl.at))continue;return{t:T4[k]+': '+top(k,st,n),s:'Tiếng Anh '+LV[st-1]+', bài '+n+'/40',go:'tienganh',l:eng.filter(x=>x.id.startsWith('t-'+k)).map(act).sort().pop()||''}}}).filter(Boolean).sort((a,b)=>a.l<b.l?-1:1).slice(0,1).forEach(x=>o.next.push(x));
+ if(!sk.length)o.next.push({t:'Tiếng Anh: làm bài xếp chặng',s:'Để biết mỗi môn bắt đầu từ đâu',go:'tienganh'});
+ // kiểm tra tiếng Anh: Chủ nhật, và bài đo 28 ngày một lần (cùng quy tắc với tab Tiếng Anh)
+ const wk=Life.docs('eng_week').sort((a,b)=>a.id<b.id?-1:1),wd=pd(t).getDay(),sun=addD(t,-wd),lw=wk.filter(x=>x.done).pop(),go=wk.find(x=>!x.done&&diff(x.id)>-7),fr=lw&&lw.id>addD(sun,-14)?lw.id:addD(sun,-14);
+ if(go)o.tests.push({t:'Bài kiểm tra tiếng Anh đang làm dở',s:'Vào lại là tiếp đúng chỗ',go:'tienganh',b:'Làm tiếp'});
+ else if(!(lw&&lw.id>=sun)&&L.some(z=>act(z)<=sun&&act(z)>fr))o.tests.push({t:wd?'Chưa làm bài kiểm tra tiếng Anh Chủ nhật '+fmt(sun):'Hôm nay có bài kiểm tra tiếng Anh',s:'Chỉ hỏi những gì đã học',go:'tienganh',b:wd?'Làm bù':'Vào làm'});
+ else if(wd>=5&&L.some(z=>act(z)>(lw?lw.id:addD(t,-7))))o.tests.push({t:(wd===6?'Ngày mai':'Chủ nhật này')+' có bài kiểm tra tiếng Anh',s:'Ôn lại vài câu sai trước nhé',go:'tienganh',b:'Ôn'});
+ const mt=Life.docs('eng_test').filter(x=>x.done).map(x=>x.id).sort().pop();if(mt){const n=28+diff(mt);if(n<=2)o.tests.push({t:n>0?'Còn '+n+' ngày tới bài đo tiếng Anh hằng tháng':'Đến kỳ bài đo tiếng Anh hằng tháng',s:'Lần trước '+fmt(mt),go:'tienganh',b:'Mở'})}
+ // My University
+ const U=Life.docs('uni').find(x=>x.id==='main');
+ if(U&&CAT){const dn=U.done||{},S=[['Khoa học thần kinh',CAT.neu]].concat((U.ac||[]).filter(a=>CAT.sub[a]).map(a=>[CAT.sub[a].t,CAT.sub[a].l.map((x,i)=>[a+(i+1),x])])),tt={};
+  CAT.som.forEach(([k,x])=>tt[k]=[x,'The Science of Me']);Object.keys(CAT.sub).forEach(a=>CAT.sub[a].l.forEach((x,i)=>tt[a+(i+1)]=[x,CAT.sub[a].t]));CAT.neu.forEach(([k,x])=>tt[k]=[x,'Khoa học thần kinh']);
+  o.total+=Object.values(dn).filter(x=>x!=='bo').length;(U.days||[]).forEach(d=>days.add(d));
+  const tk=Object.entries(U.touch||{}).filter(([k])=>tt[k]&&!dn[k]).sort((a,b)=>b[1]-a[1]);tk.forEach(([k,ts])=>o.open.push({t:tt[k][0],s:tt[k][1]+(ts?', dừng từ '+fmtW(iso(new Date(ts))):'')}));
+  S.forEach(([n,l])=>{const i=l.findIndex(x=>!dn[x[0]]&&!(U.touch||{})[x[0]]);if(i>=0)o.next.push({t:l[i][1],s:n+', đã xong '+l.filter(x=>dn[x[0]]).length+'/'+l.length})});
+  const P=Object.entries(dn).filter(([k,x])=>x!=='bo'&&x<t&&tt[k]),m=P.map(x=>x[1]).sort().pop(),ke=P.filter(([k,x])=>x===m&&!((U.kex||{})[k]>x)&&!((U.teach||{})[k]>x));
+  if(ke.length&&!(U.days||[]).includes(t)&&U.kebo!==t)o.tests.push({t:'Kể lại bài '+(m===addD(t,-1)?'hôm qua':'ngày '+fmt(m))+' trước khi học bài mới',s:ke.map(([k])=>tt[k][0]).join('; ')});
+  const c=Object.entries(U.due||{}).filter(([x])=>x<=t).reduce((a,x)=>a+x[1],0);if(c)o.tests.push({t:'Ôn '+c+' thẻ đến hạn',s:'My University, khoảng '+Math.max(1,Math.ceil(c/2))+' phút'});
+  o.pause=(U.ps||[]).some(p=>t>=p.a&&t<=p.b);
+  const a=new Date(U.at);if(!isNaN(a))o.at=(iso(a)===t?'hôm nay':fmt(iso(a)))+' lúc '+a.toTimeString().slice(0,5)}
+ for(let i=0;i<7;i++)if(days.has(addD(t,-i)))o.n7++;o.today=days.has(t);
+ return o}
+const studyCtx=()=>{const x=study(today()),f=l=>l.slice(0,4).map(z=>cut(z.t,80)+(z.s?' ('+cut(z.s,70)+')':''));return{dang_do:f(x.open),bai_tiep:f(x.next),kiem_tra_on_tap:f(x.tests),tong_bai_da_xong:x.total,so_ngay_hoc_7_ngay_qua:x.n7}};
+document.getElementById('hud').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)window.open(b.dataset.open,'_blank','noopener')});
 const hudBtn=()=>{$('hudMsg').textContent='Đang dùng: '+(Hud.isOn()?'bản đồ công nghệ.':'màu nhẹ như cũ.')};
 $('hudOn').onclick=()=>{Hud.setOn(true);render();hudBtn()};$('hudOff').onclick=()=>{Hud.setOn(false);hudBtn()};hudBtn();
-Hud.mount(()=>openSet());
+Hud.mount(()=>openSet(),()=>render());
 
 /* ---------- khởi động ---------- */
 render();

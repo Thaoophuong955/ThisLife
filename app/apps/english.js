@@ -1679,5 +1679,5 @@ function render() { if (view === 'map') renderMap(); else if (view === 'log') re
       if (!c.colls || !c.colls.some(x => /^eng/.test(x))) return; const n = recs(), a = document.activeElement; if (a && a.tagName === 'TEXTAREA') return; R = n; if (view !== 'day' && $('sheet').hidden) render(); });
   } catch (e) { console.error(e); $('main').innerHTML = '<div class="wrap"><div class="card"><h2>Chưa mở được lộ trình</h2><p>Không tải được các file trong thư mục data (english-2027, eng-course, eng-words). Kiểm tra mạng, hoặc xem file đó đã lên GitHub chưa.</p></div></div>'; }
 })();
-window.__eng = { tkAsk, tkScore, posSet, go, save, get R() { return R; }, openDay, get C() { return C; } };
+window.__eng = { tkAsk, tkScore, posSet, go, save, get R() { return R; }, openDay, has: d => !!(R[d] && les(d)), get C() { return C; } };
 })();

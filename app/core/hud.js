@@ -7,26 +7,30 @@
   const $ = id => document.getElementById(id);
   const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
   const reduce = matchMedia('(prefers-reduced-motion:reduce)');
-  const NODES = [['viec', 'Việc', 'lich'], ['tien', 'Tiền', 'tien'], ['hoc', 'Tiếng Anh', 'tienganh'], ['khoe', 'Sức khỏe', 'suckhoe'], ['nk', 'Nhật ký', 'nhatky'], ['tg', 'Thế giới', 'thegioi']];
+  const NODES = [['viec', 'Việc', 'lich'], ['tien', 'Tiền', 'tien'], ['hoc', 'Đang học', 'tienganh'], ['khoe', 'Sức khỏe', 'suckhoe'], ['nk', 'Nhật ký', 'nhatky'], ['tg', 'Thế giới', 'thegioi']];
   const POS = { viec: [14, 15], tien: [86, 15], hoc: [12.5, 48], khoe: [87.5, 48], nk: [14, 81], tg: [86, 81] };
-  let on = ls('hud-on') !== '0', hide = ls('hud-hide') === '1', sel = 'viec', D = null, home = true;
+  let on = ls('hud-on') !== '0', hide = ls('hud-hide') === '1', sel = 'all', D = null, home = true;
   const C = 2 * Math.PI * 27;
   const EYE = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
   const EYEX = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12zM4 20 20 4"/></svg>';
   const GEAR = '<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>';
 
-  function mount(openSet) {
+  let redraw = null;
+  function mount(openSet, rd) {
+    redraw = rd;
     $('hud').innerHTML = '<div class="in"><div class="top"><p><span id="hSay"></span></p><button class="tb" id="hEye"></button><button class="tb" id="hSet" aria-label="Cài đặt">' + GEAR + '</button></div>' +
       '<div id="map"><canvas id="mapC" aria-hidden="true"></canvas><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="foil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6faff"/><stop offset=".45" stop-color="#35b4ff"/><stop offset="1" stop-color="#a79bff"/></linearGradient></defs></svg>' +
       '<button class="core" id="hCore"><b id="hTime"></b><span id="hDay"></span><em id="hIns"></em></button>' +
       NODES.map(([k, l]) => '<button class="nd" data-nd="' + k + '" aria-controls="read" style="left:' + POS[k][0] + '%;top:' + POS[k][1] + '%"><span class="g"><svg viewBox="0 0 72 72"><circle class="tk" cx="36" cy="36" r="33.5"/><circle class="bk" cx="36" cy="36" r="27"/><circle class="vl" cx="36" cy="36" r="27" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '"/></svg><span class="v"></span></span><span class="l">' + l + '</span></button>').join('') +
       '</div><section id="read" aria-live="polite"></section><p class="syn" id="hSyn"></p></div>';
     $('hSet').onclick = openSet;
-    $('hEye').onclick = () => { hide = !hide; ls('hud-hide', hide ? '1' : '0'); draw(); };
-    $('hCore').onclick = () => { if (moved) return; $('aiCard').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'center' }); $('askT').focus({ preventScroll: true }); };
-    $('map').addEventListener('click', e => { const b = e.target.closest('[data-nd]'); if (b) { sel = b.dataset.nd; draw(); } });
+    $('hEye').onclick = () => { hide = !hide; ls('hud-hide', hide ? '1' : '0'); if (redraw) redraw(); else draw(); };
+    $('hCore').onclick = () => { if (moved) return; if (sel !== 'all') { sel = 'all'; draw(); } else ask(); };
+    $('read').addEventListener('click', e => { if (e.target.closest('[data-hask]')) ask(); });
+    $('map').addEventListener('click', e => { const b = e.target.closest('[data-nd]'); if (b) { sel = sel === b.dataset.nd ? 'all' : b.dataset.nd; draw(); const v = $('v-today'), y = $('read').getBoundingClientRect().top; if (sel !== 'all' && y > innerHeight * .45) v.scrollBy({ top: y - innerHeight * .3, behavior: reduce.matches ? 'auto' : 'smooth' }); } });
     globe(); apply();
   }
+  const ask = () => { $('aiCard').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'center' }); $('askT').focus({ preventScroll: true }); };
   const apply = () => { document.body.classList.toggle('hud', on && home); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = on && home ? '#04142b' : '#b8f5d0'; wake(); };
 
   /* mỗi ngày một câu, viết riêng cho app này; thêm bớt thoải mái, giữ dưới ~36 ký tự cho vừa quả cầu */
@@ -37,7 +41,7 @@
     const d = new Date(), p = n => String(n).padStart(2, '0'), t = p(d.getHours()) + ':' + p(d.getMinutes()); if ($('hTime').textContent === t) return;
     const day = WDS[d.getDay()] + ', ' + d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(), n = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
     $('hTime').textContent = t; $('hDay').textContent = day; $('hIns').textContent = INS[n % INS.length];
-    $('hCore').setAttribute('aria-label', t + ', ' + day + '. ' + INS[n % INS.length] + ' Chạm để hỏi Claude');
+    $('hCore').setAttribute('aria-label', t + ', ' + day + '. ' + INS[n % INS.length] + ' Chạm để xem điều cần chú ý');
   }
   setInterval(() => { if (on && home && !document.hidden) clock(); }, 1000);
   document.addEventListener('visibilitychange', clock);
@@ -57,7 +61,7 @@
       b.querySelector('.vl').style.visibility = n.p > 0 ? '' : 'hidden';
       let bd = b.querySelector('.n'); if (n.badge) { if (!bd) { bd = document.createElement('span'); bd.className = 'n'; b.querySelector('.g').appendChild(bd); } bd.textContent = n.badge; bd.setAttribute('aria-label', n.badge + ' quá hạn'); } else if (bd) bd.remove();
     });
-    const n = D.nodes[sel], h = '<h2>' + n.title + '<button data-go="' + (n.go || NODES.find(x => x[0] === sel)[2]) + '">' + n.btn + '</button></h2>' + (n.html || '') +
+    const n = D.nodes[sel], h = '<h2>' + n.title + '<button ' + (sel === 'all' ? 'data-hask="1"' : 'data-go="' + (n.go || NODES.find(x => x[0] === sel)[2]) + '"') + '>' + n.btn + '</button></h2>' + (n.html || '') +
       (n.rows || []).map(r => '<div class="rw' + (r[2] ? ' w' : '') + '"><span>' + r[0] + '</span><b>' + (r[3] ? m(r[1]) : r[1]) + '</b></div>').join('') + (n.foot ? '<p class="ft">' + n.foot + '</p>' : '');
     const R = $('read'); if (R._h !== h) { R._h = h; R.innerHTML = h; }
     wake();
@@ -119,6 +123,7 @@
   window.Hud = {
     mount, paint, sync,
     isOn: () => on, setOn: v => { on = v; ls('hud-on', v ? '1' : '0'); apply(); },
+    masked: () => hide,
     home: v => { home = v; apply(); }
   };
 })();

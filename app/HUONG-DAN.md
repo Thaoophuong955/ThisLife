@@ -99,3 +99,7 @@ Thẻ 🪞 ở màn Hôm nay. Claude gom dữ liệu MỌI tab trong kỳ (việ
 
 ## Bản đồ ở màn Hôm nay
 File: `core/hud.js`, `core/hud.css`, hàm `paintHud` trong `index.html`, font tự chứa ở `vendor/fonts` (Chakra Petch, giấy phép OFL). Chỉ đọc dữ liệu, không gọi AI. Mỗi chấm sáng là một điều đã ghi (tối đa 720 chấm). Số dư tính cùng công thức với tab Tiền: đổi `wallet()` hoặc `debtOf()` trong `apps/lich.html` thì sửa cả `moneyNow`. Bật, tắt trong ⚙️; nút con mắt che số tiền. Cả hai lưu theo từng máy.
+
+**Bảng "Cần bạn để ý"** (mặc định dưới bản đồ, chạm giữa quả cầu để quay lại): hàm `paintHud` tự soát mọi mảng bằng quy tắc, không gọi AI. Việc xếp theo trễ, P1, giờ; nút dời việc có Hoàn tác. Nhắc thêm: ngày dồn việc, tiền tiêu lố, khoản chưa ghi, thói quen sắp lỡ, bài kiểm tra, bài học dở, review, nhật ký, bữa ăn. Tối đa 4 việc và 5 nhắc nhở.
+
+**Đang học:** hàm `study`. My University là artifact riêng nên không đọc trực tiếp: lịch "Nhắc ghi chi tiêu" 8:45 sáng chép bản tóm tắt vào coll `uni`, id `main` (chỉ mã bài và ngày, không có ghi chú). Tên bài nằm ở `data/uni-catalog.json`; thêm bài mới ở My University thì tạo lại file này.

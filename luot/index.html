@@ -6,11 +6,29 @@
 .t{padding:14px 18px 0;display:flex;gap:12px;align-items:center}.t div{flex:1}h2{font-size:20px;line-height:1.25;margin:0}p{margin:3px 0 0;color:#bdd0ec;font-size:14px}
 button,.t a{flex:none;min-height:44px;padding:0 16px;border:1px solid #ffffff40;border-radius:22px;background:#0b1a38;color:#fff;font:600 15px system-ui;text-decoration:none;display:inline-flex;align-items:center}.t button{width:48px;padding:0;justify-content:center;background:#1f6bff;border:0;font-size:22px}.t .l{background:#0b1a38;border:1px solid #ffffff40}.l svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}.l[aria-pressed=true]{background:#fff;color:#1557d6}.l[aria-pressed=true] svg{fill:currentColor}.t .l:last-child{margin-left:auto}#bao{position:fixed;z-index:4;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;padding:10px 18px;border-radius:20px;background:#fff;color:#0b1a38;font-weight:600;white-space:nowrap}
 nav{position:fixed;z-index:2;top:env(safe-area-inset-top);left:0;right:0;display:flex;gap:6px;overflow-x:auto;padding:9px 12px;scrollbar-width:none}nav [aria-pressed=true]{background:#fff;color:#1557d6}:focus-visible{outline:3px solid #4cc2ff}#cong{position:fixed;z-index:3;top:calc(9px + env(safe-area-inset-top));right:12px;width:44px;padding:0;justify-content:center;font-size:24px;background:#1f6bff;border:0}nav{right:60px!important}dialog{border:0;border-radius:22px;padding:22px;width:min(420px,calc(100vw - 24px));background:#0b1a38;color:#fff}dialog::backdrop{background:#000a}form{display:grid;gap:14px}label{display:grid;gap:6px}input{font:16px system-ui;padding:12px;border-radius:12px;border:1px solid #ffffff40;background:#050b18;color:#fff;width:100%}form button{justify-content:center;background:#1f6bff;border:0}.mot nav,.mot #cong{display:none}.mot section{padding-top:env(safe-area-inset-top)}.mot .t .g{display:inline;min-height:0;padding:0;border:0;background:none;color:#8db8ff;font:inherit;text-decoration:underline}</style></head>
-<body><nav aria-label="Chủ đề"></nav><main id="s" tabindex="0"></main><p id="bao" role="status" hidden></p><button id="cong" aria-label="Thêm video">+</button><dialog id="dl" aria-label="Thêm video"><form><h2>Thêm video</h2><label>Link TikTok hoặc YouTube<input name="u" type="url" required placeholder="https://…"></label><label>Tên dễ nhớ<input name="n"></label><button>Thêm</button></form></dialog>
+<body><nav aria-label="Chủ đề"></nav><main id="s" tabindex="0"></main><p id="bao" role="status" hidden></p><button id="cong" aria-label="Thêm video">+</button><dialog id="dl" aria-label="Thêm video"><form><h2>Lưu video của mình</h2><label>Link TikTok hoặc YouTube<input name="u" type="url" required placeholder="https://…"></label><label>Tên dễ nhớ, bỏ trống cũng được<input name="n"></label><button>Lưu video</button></form></dialog>
 <script src="moi.js"></script>
 <script>
 // Muốn thêm video: thêm một dòng ["mã video","chủ đề","tên","kênh"] vào D
-const D=[["JLYK69W-T14","Vui","Khỉ nổi giận vì bạn được nho, mình chỉ được dưa chuột","YouTube Shorts"],
+const D=[["8YEdm-ZTgT4", "Tương lai", "Elon Musk: 10 năm nữa tiền sẽ hết quan trọng?", "The Economist, 2:56"],
+["mV4cfQIp6jA", "Tương lai", "Elon Musk: đi làm rồi sẽ thành sở thích", "CNBC, 1:40"],
+["1uIzS1uCOcE", "Tương lai", "Năm 2009, Kurzweil đoán gì về hôm nay?", "Big Think, 7:10"],
+["2njn71TqkjA", "Tương lai", "Trái Đất năm 2050 có thể trông thế nào?", "TED-Ed, 4:59"],
+["1XF-NG_35NE", "Tương lai", "Demis Hassabis: AI có thể giúp chữa mọi bệnh?", "60 Minutes, 14:00"],
+["tuVuxKTJeBI", "Tương lai", "Michio Kaku: ba dự đoán táo bạo về tương lai", "Big Think, 15:09"],
+["QiT2yK-5-yg", "Tương lai", "Harari: AI là con dao tự biết quyết định", "Yuval Noah Harari, 18:35"],
+["N5KCm_55xeQ", "Tương lai", "Elon Musk: kinh tế lớn gấp 10 lần sau 10 năm?", "Peter H. Diamandis, 24:05"],
+["-NTpJs_coXo", "Tương lai", "Geoffrey Hinton cảnh báo điều gì về AI?", "Firing Line, PBS, 27:06"],
+["IgifEgm1-e0", "Tương lai", "Elon Musk ở Davos 2026: robot sẽ đông hơn người", "World Economic Forum, 35:54"],
+["AQnwQHMnCrE", "Tương lai", "Elon Musk: hết việc làm, hết tiền, AI điều hành?", "Walter Isaacson, 37:14"],
+["s-qKiBjabY0", "Tương lai", "Gary Marcus: đừng vội tin AI sắp giỏi như người", "Web Science Institute, 37:24"],
+["PXgkm5UvAy8", "Tương lai", "Mo Gawdat: thời AI, điều gì của con người đáng giá hơn?", "Mo Gawdat, 38:22"],
+["5MWT_doo68k", "Tương lai", "Sam Altman nói về ChatGPT và siêu trí tuệ", "TED, 47:30"],
+["PqVbypvxDto", "Tương lai", "Demis Hassabis: trí tuệ sẽ đi về đâu?", "Google DeepMind, 56:07"],
+["FNZhxTtOL-I", "Tương lai", "Harari: AI có nắm quyền điều khiển văn minh?", "The Economist, 1:07:17"],
+["XuoqKYxDHVc", "Tương lai", "Phỏng vấn Elon Musk, bản đầy đủ", "The Economist, 1:25:06"],
+["Rni7Fz7208c", "Tương lai", "Elon Musk nói chuyện tương lai, không kịch bản", "Nikhil Kamath, 1:54:14"],
+["JLYK69W-T14","Vui","Khỉ nổi giận vì bạn được nho, mình chỉ được dưa chuột","YouTube Shorts"],
 ["7518512404209093918","Vui","Socrates đúng là người thích chọc tức","Landeno"],
 ["7135533556159352107","Vui","Não mình lúc 3 giờ sáng, bản con vịt","sweetwaterducks"],
 ["7669531917523406113","Vui","Ảo giác quay ngược: bạn thấy nó quay chiều nào?","The Illusion Master"],
@@ -159,7 +177,7 @@ let hb;const bao=t=>{const b=document.getElementById('bao');b.textContent=t;b.hi
 const luu=(b,t)=>{const v=b.dataset.l,on=!daL(v);L0=on?[(D.find(x=>x[0]==v)||[v,'Mình thêm',t||'Video','']).slice(0,4),...L0]:L0.filter(x=>x[0]!=v);let ok=1;try{localStorage.setItem('luot-luu',JSON.stringify(L0))}catch{ok=0}b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Bỏ lưu':'Lưu lại');bao(!ok?'Máy này chặn lưu, video chỉ được nhớ tới khi đóng trang.':on?'Đã lưu. Xem lại ở mục Đã lưu.':'Đã bỏ lưu.')};
 const them=(v,n)=>{let x=D.find(d=>d[0]==v);if(!x){x=[v,'Mình thêm',n||'Video mới',''];D.unshift(x);M.unshift(x);M=M.slice(0,300);try{localStorage.setItem('luot-them',JSON.stringify(M))}catch{}if(!C.includes('Mình thêm'))C.splice(3,0,'Mình thêm')}return x[0]};
 const maV=u=>u.match(/tiktok\.com\/.*video\/(\d{15,})/)?.[1]||u.match(/(?:v=|shorts\/|youtu\.be\/)([\w-]{11})/)?.[1];
-const s=document.getElementById('s'),nav=document.querySelector('nav'),C=['Tất cả',...new Set(D.map(x=>x[1]))];let cur='Tất cả',io,hen;if(D.some(moi))C.splice(1,0,'Mới');C.splice(1,0,'Đã lưu','Đã xem');
+const s=document.getElementById('s'),nav=document.querySelector('nav'),C=['Tất cả',...new Set(D.map(x=>x[1]))];let cur='Tất cả',io,hen;if(D.some(moi))C.splice(1,0,'Mới');C.splice(1,0,'Đã lưu','Đã xem');{const i=C.indexOf('Tương lai');if(i>3)C.splice(3,0,...C.splice(i,1))}
 let X={};try{X=JSON.parse(localStorage.getItem('luot-xem'))||{}}catch{}const xem=v=>{X[v]=Date.now();try{localStorage.setItem('luot-xem',JSON.stringify(X))}catch{}};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';'),tt=v=>/^\d{15,}$/.test(v);
 const src=v=>tt(v)?`https://www.tiktok.com/player/v1/${v}?autoplay=1&loop=1&rel=0&description=0&music_info=0`:`https://www.youtube-nocookie.com/embed/${v}?autoplay=1&playsinline=1&rel=0`;
@@ -176,5 +194,7 @@ const mot=(v,t)=>{io?.disconnect();document.body.className='mot';const g=tt(v)?'
 const tu=()=>{clearTimeout(hen);const H=location.hash.slice(1).split('~'),b=H[0]=='bai';if(b)H.shift();else document.body.className='';const [v,n='']=H;let t='';if(v=='daxem'||v=='daluu'){cur=v=='daxem'?'Đã xem':'Đã lưu';return draw()}try{t=decodeURIComponent(n).slice(0,120)}catch{}if(b&&/^(\d{15,}|[\w-]{11})$/.test(v))return mot(v,t);draw(/^(\d{15,}|[\w-]{11})$/.test(v)?them(v,t):'')};
 addEventListener('hashchange',tu);tu();
 const dl=document.getElementById('dl'),f=dl.querySelector('form');document.getElementById('cong').onclick=()=>{f.reset();f.u.setCustomValidity('');dl.showModal()};f.u.oninput=()=>f.u.setCustomValidity('');
-f.onsubmit=e=>{e.preventDefault();const v=maV(f.u.value.trim());if(!v){f.u.setCustomValidity('Dán link đầy đủ của một video TikTok hoặc YouTube nhé. Link rút gọn vt.tiktok.com thì chưa đọc được.');f.u.reportValidity();return}cur='Tất cả';delete X[v];draw(them(v,f.n.value.trim()));dl.close()};
+// Link rút gọn của app TikTok: hỏi TikTok mã video. Bỏ trống tên thì lấy tên gốc
+const hoi=async u=>{const t=/tiktok\.com/.test(u),c=new AbortController();setTimeout(()=>c.abort(),7000);try{const r=await fetch((t?'https://www.tiktok.com/oembed?url=':'https://www.youtube.com/oembed?format=json&url=')+encodeURIComponent(u),{signal:c.signal});return r.ok?await r.json():{}}catch{return{}}};
+f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button'),u=(f.u.value.match(/https?:\/\/\S+/)||[''])[0].replace('/live/','/shorts/');let v=maV(u),o={};b.disabled=true;b.textContent='Đang lưu…';if(!v||!f.n.value.trim())o=await hoi(u);b.disabled=false;b.textContent='Lưu video';if(!v)v=String(o.html||'').match(/data-video-id="(\d{15,})"/)?.[1]||String(o.embed_product_id||'').match(/^\d{15,}$/)?.[0];if(!v){f.u.setCustomValidity('Dán link đầy đủ của một video TikTok hoặc YouTube nhé. Nếu là link vt.tiktok.com, mở nó trong Safari rồi sao chép link dài trên thanh địa chỉ.');f.u.reportValidity();return}cur='Đã lưu';them(v,(f.n.value.trim()||String(o.title||'')).slice(0,120));if(!daL(v)){L0=[D.find(x=>x[0]==v).slice(0,4),...L0];try{localStorage.setItem('luot-luu',JSON.stringify(L0))}catch{}}draw(v);dl.close();bao('Đã lưu vào mục Đã lưu.')};
 </script></body></html>

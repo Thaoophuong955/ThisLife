@@ -56,7 +56,7 @@
   function goVision(area) {
     tab('vision'); const l = $('.vb-nav [data-vv=lc27]'); if (l && !l.classList.contains('on')) l.click();
     const f = $('#lc27-frame'), msg = { t: 'vb-open', area: area || '' };
-    if (area && !f.dataset.ok) f.src = 'vision.html?v=4#a-' + area; else try { f.contentWindow.postMessage(msg, location.origin); } catch (e) {}
+    if (area && !f.dataset.ok) f.src = 'vision.html?v=5#a-' + area; else try { f.contentWindow.postMessage(msg, location.origin); } catch (e) {}
     f.dataset.ok = '1'; sync(); scrollTo(0, 0);
   }
   document.addEventListener('click', async e => {

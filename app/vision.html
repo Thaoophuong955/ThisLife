@@ -164,7 +164,7 @@ label small{display:block;font-weight:400;color:var(--mute);font-size:13px}
 </style>
 <script src="core/ui26.js?v=1"></script>
 <script>UI26.skin("cosmos")</script>
-<link rel="stylesheet" href="core/vb26.css?v=1">
+<link rel="stylesheet" href="core/vb26.css?v=2">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -520,7 +520,7 @@ if(N26){(function(){
    stars(1290,[[192,372,20],[186,714,14],[350,850,14],[196,1072,12]]))+
    '<div class="vbtn"><button class="btn w" data-tab="areas">Ghép thêm một mảnh</button><button class="btn alt" data-f26>Phát phim '+YEAR+'</button><button class="btn alt" data-w26>Làm hình nền</button></div>'}
  const oldHome=vHome;
- vHome=function(){const h=oldHome(),i=h.indexOf('<div class="card"><h2>Tiến độ');return home26()+(i>0?h.slice(i):'')};
+ vHome=function(){const h=oldHome(),i=h.indexOf('<div class="card"><h2>Tiến độ');const j=h.indexOf('<div class="card"><h2>Phong cách bảng');return home26()+(i>0?h.slice(i,j>i?j:undefined):'')};
 
  const oldArea=vArea,oldPlan=vPlan;
  vAreas=function(){if(S.area)return vArea(areaOf(S.area));

@@ -102,3 +102,4 @@
 #film26 button{position:absolute;right:14px;top:calc(env(safe-area-inset-top,0px) + 12px);width:44px;height:44px;border-radius:22px;background:rgba(4,7,15,.6);text-align:center;z-index:2;font-size:18px}
 .tc{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start}
 .n26 .nav .bk{position:sticky;left:0;z-index:1;box-shadow:0 0 0 8px var(--k0)}
+.n26 #thQ{min-height:150px}

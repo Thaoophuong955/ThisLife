@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="core/config.js"></script>
 <script src="core/life.js?v=4"></script>
@@ -23,6 +23,7 @@
 <script src="core/hud.js?v=4"></script>
 <script src="core/eng-voice.js?v=22"></script>
 <script src="core/jarvis.js?v=2"></script>
+<script src="core/lock.js?v=1"></script>
 <link rel="stylesheet" href="core/hud.css?v=5">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#0b0b0b,#f3f3f3);--mute:light-dark(#6a6a6a,#9b9b9b);--line:light-dark(#e9e9e9,#242424);--card:light-dark(#f5f5f5,#161616);--acc:#b8f5d0;--peach:#ffd3c4;--sun:#ffe7a1;--lav:#e3dcff;--red:light-dark(#d93036,#ff6b70);--tabH:64px;--safeB:env(safe-area-inset-bottom,0px)}
@@ -270,6 +271,10 @@ h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif}
  <p id="syncInfo"></p>
  <div class="row"><button class="btn alt" id="syncNow">Đồng bộ ngay</button><button class="btn alt" id="logout" hidden>Đăng xuất</button></div>
 
+ <h3>🔒 Mật khẩu Nhật ký và My World</h3>
+ <p id="lkInfo"></p>
+ <div class="row"><button class="btn alt" id="lkSet"></button><button class="btn alt" id="lkNow">Khóa ngay</button><button class="btn alt" id="lkOff">Tắt mật khẩu</button></div>
+
  <h3>✨ Claude</h3>
  <p>Key chỉ lưu trên máy này (mỗi thiết bị nhập 1 lần). Không đồng bộ lên đám mây, không nằm trong code trên GitHub.</p>
  <label for="kKey">Claude API key</label>
@@ -357,6 +362,7 @@ let tt;function toast(m,undo){const b=$('toast');b.innerHTML='<div>'+esc(m)+(und
 /* ---------- tabs & khung ---------- */
 const FR={lich:'apps/lich.html?v=14#cong-viec',tien:'apps/lich.html?v=14&tab=money',tienganh:'apps/english.html?v=23',suckhoe:'suckhoe.html?v=5',nhatky:'thislife.html?v=2',thegioi:'myworld.html?v=2'};
 const frames={};
+const PRIV=['nhatky','thegioi'];
 let cur='today';
 function frame(k){
  if(frames[k])return frames[k];
@@ -368,13 +374,19 @@ function show(k,sub){
  cur=k;Hud.home(k==='today');if(k!=='today'&&window.Jarvis)Jarvis.stop();
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===k));
  ['today','lich','tien','tienganh','suckhoe','nhatky','thegioi'].forEach(x=>$('v-'+x).hidden=x!==k);
+ if(PRIV.includes(k)&&!Lock.pass()){Lock.tab(k,()=>show(k,sub));setHash(k);return}
+ Lock.close();
  if(k!=='today'){const f=frame(k);try{f.contentWindow.postMessage({t:'life-activate'},location.origin)}catch(e){}
   if(k==='tien'&&sub)callFrame('tien','__lifeMoney',w=>w.__lifeMoney(sub)).catch(()=>{});
   if(k==='tienganh'&&sub){let n=0;const iv=setInterval(()=>{const w=f.contentWindow,g=w&&w.__eng;if(g&&g.has&&g.has(sub)){clearInterval(iv);g.openDay(sub)}else if(++n>60)clearInterval(iv)},100)}
   if(k==='lich'&&sub)callCal(w=>w.__lifeCal(sub));
   if(k==='suckhoe'&&sub)callFrame('suckhoe','__hlOpen',w=>w.__hlOpen(sub)).catch(()=>{})}
  else render();
- const h='#/'+k;if(location.hash!==h)history.replaceState(null,'',h)}
+ setHash(k)}
+const setHash=k=>{const h='#/'+k;if(location.hash!==h)history.replaceState(null,'',h)};
+Lock.mount({
+ onLock(){$('rv').hidden=true;$('rvB').innerHTML='';if(PRIV.includes(cur))Lock.tab(cur,()=>show(cur));else render();paintLock()},
+ onOpen(){if(cur==='today')render();else if(PRIV.includes(cur)&&!frames[cur])show(cur);paintLock()}});
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)show(b.dataset.tab)});
 addEventListener('hashchange',()=>show(location.hash.replace('#/','')));
 function callCal(fn){const f=frame('lich');let n=0;
@@ -546,12 +558,12 @@ async function runRv(kind,from){
   const rec={kind,from:p.from,to:p.to,label:p.label,text:String(o.text||'').trim(),goals:String(o.goals||'').trim(),questions:(o.questions||[]).slice(0,3).map(String),by:o.by,ans:old.ans||[],mine:old.mine||'',created:stamp()};
   await Life.db.doc('reviews/'+p.id).set(rec);
   if(kind==='W')await Life.db.doc('summaries/W'+p.from).set({from:p.from,to:p.to,text:rec.text,created:stamp()});
-  rvBusy=false;rvShow(p.id);paintRv();
+  rvBusy=false;paintRv();if(Lock.locked())$('rv').hidden=true;else rvShow(p.id);
  }catch(e){rvBusy=false;$('rvB').innerHTML+='<p class="msg">✗ '+esc(e.code==='rate_limited'?'Claude đang bận, thử lại sau ít phút nhé.':e.message||'Có lỗi khi gọi Claude.')+'</p>'}}
 document.addEventListener('click',async e=>{
- const a=e.target.closest('[data-rv]');if(a){const[k,f]=a.dataset.rv.split('|');runRv(k,f);return}
+ const a=e.target.closest('[data-rv]');if(a){const[k,f]=a.dataset.rv.split('|');Lock.need(()=>runRv(k,f));return}
  const ai=e.target.closest('[data-rvai]');if(ai){try{localStorage.setItem('rv-ai',ai.dataset.rvai)}catch(x){}paintRv();toast((ai.dataset.rvai==='gpt'?'ChatGPT':'Claude')+' sẽ viết các bản review tiếp theo');return}
- const o=e.target.closest('[data-rvopen]');if(o){rvShow(o.dataset.rvopen);return}
+ const o=e.target.closest('[data-rvopen]');if(o){Lock.need(()=>rvShow(o.dataset.rvopen));return}
  if(e.target.closest('[data-rvall]')){rvShow(null,true);return}
  if(e.target.closest('[data-rvx]')||e.target.id==='rv'){$('rv').hidden=true;return}
  const s=e.target.closest('[data-rvsave]');if(s){const r=Life.docs('reviews').find(x=>x.id===s.dataset.rvsave);if(!r)return;const n=Object.assign({},r);delete n.id;n.mine=$('rvMine').value;n.ans=[...document.querySelectorAll('[data-rq]')].map(t=>t.value);n.updated=stamp();await Life.db.doc('reviews/'+r.id).set(n);$('rvMsg').textContent='Đã lưu ✓ Lần review sau Claude sẽ đọc cả phần này.'}});
@@ -599,6 +611,7 @@ function render(){
   :'<p class="empty">Chưa viết trang hôm nay.'+(daily.length?' Đã có '+daily.length+' trang 💛':'')+'</p><button class="btn" data-go="nhatky">✍️ Viết ngay</button>';
  // ngày này năm xưa
  const mem=[];[[365,'1 năm trước'],[180,'6 tháng trước'],[30,'1 tháng trước'],[7,'1 tuần trước']].forEach(([n,l])=>{const dd=addD(t,-n);const e=daily.find(x=>x.date===dd&&(x.moment||'').trim());if(e)mem.push([l,e])});
+ if(Lock.locked()){const lk=(t,k)=>'<p class="empty">🔒 '+t+' đang khóa.</p><button class="btn alt" data-go="'+k+'">Mở khóa</button>';$('jToday').innerHTML=lk('Nhật ký','nhatky');mem.length=0}
  $('memCard').hidden=!mem.length;
  $('mem').innerHTML=mem.slice(0,2).map(([l,e])=>'<p class="quote">'+(MO[e.mood]||'📝')+' '+esc(e.moment.slice(0,180))+'<small>'+l+' · '+fmtW(e.date)+'</small></p>').join('');
  // thế giới
@@ -606,6 +619,7 @@ function render(){
  if(ents.length){const seed=+t.replace(/-/g,'')%ents.length,e=ents[seed],r=((MW.realms||[]).find(x=>x.id===e.realmId))||{};
   $('wQuote').innerHTML='<p class="quote">“'+esc(e.text.slice(0,220))+'”<small>'+esc((r.icon||'💫')+' '+(r.short||r.name||''))+(e.date?' · '+fmt(e.date):'')+'</small></p><button class="btn alt" data-go="thegioi">Mở thế giới</button>'}
  else $('wQuote').innerHTML='<p class="empty">Thế giới của bạn đang chờ được vẽ ra.</p><button class="btn alt" data-go="thegioi">Mở My World</button>';
+ if(Lock.locked())$('wQuote').innerHTML='<p class="empty">🔒 My World đang khóa.</p><button class="btn alt" data-go="thegioi">Mở khóa</button>';
  paintAi();paintHud()}
 /* khoản chờ ghi: thẻ trên màn Hôm nay + số trên tab Tiền */
 function paintPend(){const n=Pend.list().length,b=$('pend'),a=document.activeElement;$('pendN').hidden=!n;$('pendN').textContent=n;
@@ -668,7 +682,8 @@ function context(kind){
   trang:daily.slice(-(kind==='month'?10:7)).map(e=>({ngay:fmt(e.date),mood:e.mood,khoanh_khac:cut(e.moment,160),biet_on:cut((e.grat||[]).filter(Boolean).join('; '),140),suy_ngam:cut((e.ref||[]).filter(Boolean).join('; '),140),trai_nghiem:cut(e.expFirst||e.expMem||'',100)}))};
  const ents=((MW&&MW.entries)||[]);
  o.the_gioi={tong_muc:ents.length,moi_trong_ky:ents.filter(e=>inP(e.date)).slice(-6).map(e=>cut(e.text,120)),thu_moi_tu_minh:((MW&&MW.letters)||[]).filter(l=>inP(l.date)).length};
- if(kind==='month'||kind==='focus'){const sm=Life.docs('summaries').filter(s=>s.to>=addD(t,-62)).sort((a,b)=>a.from<b.from?-1:1);o.tong_ket_tuan_da_luu=sm.slice(-8).map(s=>({tuan:fmt(s.from)+'–'+fmt(s.to),noi_dung:cut(s.text,500)}))}
+ if(Lock.locked()){o.nhat_ky={so_trang:daily.length,dang_khoa:true};o.the_gioi={dang_khoa:true};o.ghi_chu='Nhật ký và My World đang khóa mật khẩu. Nếu được hỏi về nội dung hai phần này, nhắc bạn ấy mở khóa trước.'}
+ else if(kind==='month'||kind==='focus'){const sm=Life.docs('summaries').filter(s=>s.to>=addD(t,-62)).sort((a,b)=>a.from<b.from?-1:1);o.tong_ket_tuan_da_luu=sm.slice(-8).map(s=>({tuan:fmt(s.from)+'–'+fmt(s.to),noi_dung:cut(s.text,500)}))}
  return o}
 const SYS=()=>`Bạn là trợ lý cá nhân "all-in-one" sống trong app "Lịch của tôi" của ${CFG.userName||'người dùng'} (nữ, 30 tuổi, Etsy Growth Manager ở Hà Nội). App gộp: lịch công việc + cá nhân, thói quen, sổ thu chi, sức khỏe (bữa ăn, calo, buổi tập, mục tiêu tăng cơ giảm mỡ), nhật ký This Life, và My World (thế giới nội tâm: các vùng đất cuộc sống, danh sách điều tốt).
 Xưng "mình", gọi "bạn". Tiếng Việt, ấm áp, thẳng thắn, cụ thể bằng con số trong dữ liệu, không bịa. Văn bản thường, không markdown, emoji vừa phải.
@@ -757,7 +772,10 @@ $('lSkip').onclick=()=>{try{sessionStorage.setItem('life-skip','1')}catch(e){}$(
 $('logout').onclick=async()=>{if(!confirm('Đăng xuất khỏi máy này? Dữ liệu vẫn an toàn trên đám mây.'))return;await Life.sb.auth.signOut();location.reload()};
 
 /* ---------- cài đặt ---------- */
-function openSet(){$('set').hidden=false;
+function paintLock(){const h=Lock.has();$('lkInfo').textContent=h?'Đang bật. Rời app quá 1 phút thì phải nhập lại.'+(Lock.locked()?' Hiện đang khóa.':''):'Chưa đặt mật khẩu.';
+ $('lkSet').textContent=h?'Đổi mật khẩu':'Đặt mật khẩu';$('lkNow').hidden=!h||Lock.locked();$('lkOff').hidden=!h}
+$('lkSet').onclick=()=>Lock.change();$('lkNow').onclick=()=>{Lock.now();toast('Đã khóa')};$('lkOff').onclick=()=>Lock.off();
+function openSet(){$('set').hidden=false;paintLock();
  $('kKey').value='';$('kKey').placeholder=Life.getKey()?'Đã lưu key (••••'+Life.getKey().slice(-4)+') — nhập key mới để thay':'sk-ant-…';
  $('kModel').innerHTML=Life.MODELS.map(([v,l])=>'<option value="'+v+'"'+(v===Life.getModel()?' selected':'')+'>'+esc(l)+'</option>').join('');
  const u=Life.usage()[new Date().toISOString().slice(0,7)]||{calls:0,in:0,out:0,usd:0};
@@ -812,10 +830,11 @@ async function leg(ns,db,key,name){const msg=$('legMsg');
  const f=frames[ns==='tl'?'nhatky':'thegioi'];if(f)f.contentWindow.location.reload();await loadKv();render()}
 $('legTl').onclick=()=>leg('tl','this-life-db','this-life-journey-v1','This Life');
 $('legMw').onclick=()=>leg('mw','my-world-db','my-world-v2','My World');
-$('expAll').onclick=async()=>{const out={app:'Lich cua toi',exportedAt:stamp(),docs:{},kv:{}};
+$('expAll').onclick=()=>Lock.need(expAll);
+async function expAll(){const out={app:'Lich cua toi',exportedAt:stamp(),docs:{},kv:{}};
  ['tasks','habits','days','checkins','exp','fin','fin_tx','fin_plan','fin_rec','holidays','summaries','eng','eng_err','eng_word','eng_read','eng_src','eng_vid','eng_test','eng_snd','eng_week','eng_ex','uni','hl','hl_meal','hl_work','hl_body','hl_day','hl_sum','reviews','vb27','sh27'].forEach(c=>out.docs[c]=Life.docs(c));
  for(const[ns,k]of[['tl','this-life-journey-v1'],['mw','my-world-v2']]){const v=await Life.kvJson(ns,k);if(v)out.kv[ns+'/'+k]=v}
- const b=new Blob([JSON.stringify(out)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='lich-cua-toi-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+ const b=new Blob([JSON.stringify(out)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='lich-cua-toi-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 
 /* ---------- bản đồ tổng quan (core/hud.js): gom số liệu, chỉ đọc ---------- */
 // cùng công thức với tab Tiền: số đã nhập ± các khoản ghi sau đó; quẹt thẻ, MoMo trả sau tính vào nợ
@@ -853,10 +872,10 @@ function paintHud(){
  N.khoe={v:s.n?Math.round(s.kcal).toLocaleString('vi-VN'):wo.length?wo.length+' buổi':'–',p:s.n?s.kcal/g.kcal:0,warn:s.kcal>g.kcal*1.3,title:'Sức khỏe',rows:[['Đã ăn hôm nay',s.n?Math.round(s.kcal).toLocaleString('vi-VN')+' / '+g.kcal.toLocaleString('vi-VN')+' kcal':'chưa ghi bữa nào'],['Đạm hôm nay',Math.round(s.p)+' / '+g.p+' g'],['Tập tuần này',wo.length+' buổi, '+mt+' phút']].concat(bw?[['Cân nặng gần nhất',String(bw.w).replace('.',',')+' kg']]:[]),btn:s.n?'Mở sức khỏe':'Ghi bữa ăn',go:s.n?'suckhoe':'suckhoe|text'};
  // nhật ký
  const dl=(TL&&TL.daily)||[],ds=new Set(dl.map(e=>e.date));let st=0;for(let x=ds.has(t)?t:addD(t,-1);ds.has(x);x=addD(x,-1))st++;let n7=0;for(let i=0;i<7;i++)if(ds.has(addD(t,-i)))n7++;const lastE=dl.filter(e=>(e.moment||'').trim()).sort((a,b)=>a.date<b.date?1:-1)[0];
- N.nk={v:String(st||ds.size),p:n7/7,title:'Nhật ký',rows:[['Viết liên tục',st+' ngày'],['7 ngày qua',n7+' / 7 ngày'],['Tổng số trang',String(ds.size)]],foot:lastE?'Gần nhất, '+fmt(lastE.date)+': “'+esc(cut(lastE.moment,110))+'”':'',btn:ds.has(t)?'Mở nhật ký':'Viết hôm nay'};
+ N.nk={v:String(st||ds.size),p:n7/7,title:'Nhật ký',rows:[['Viết liên tục',st+' ngày'],['7 ngày qua',n7+' / 7 ngày'],['Tổng số trang',String(ds.size)]],foot:Lock.locked()?'':lastE?'Gần nhất, '+fmt(lastE.date)+': “'+esc(cut(lastE.moment,110))+'”':'',btn:ds.has(t)?'Mở nhật ký':'Viết hôm nay'};
  // thế giới
  const en=((MW&&MW.entries)||[]).filter(e=>(e.text||'').trim()),rl=(MW&&MW.realms)||[],cnt=rl.map(r=>[r,en.filter(e=>e.realmId===r.id).length]),lit=cnt.filter(x=>x[1]).length,top=cnt.filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,3);
- N.tg={v:String(en.length),p:rl.length?lit/rl.length:0,title:'Thế giới của mình',rows:rl.length?[['Vùng đất đã thắp sáng',lit+' / '+rl.length]].concat(top.map(([r,c])=>[esc((r.icon||'')+' '+(r.short||r.name)),c+' điều'])):[],foot:en.length?'':'Chưa có điều nào được viết.',btn:'Mở thế giới'};
+ N.tg={v:String(en.length),p:rl.length?lit/rl.length:0,title:'Thế giới của mình',rows:rl.length?[['Vùng đất đã thắp sáng',lit+' / '+rl.length]].concat((Lock.locked()?[]:top).map(([r,c])=>[esc((r.icon||'')+' '+(r.short||r.name)),c+' điều'])):[],foot:en.length?'':'Chưa có điều nào được viết.',btn:'Mở thế giới'};
  // điều đã làm = mỗi chấm sáng trên quả cầu
  const sum=all.filter(x=>x.status==='Xong').length+ds.size+en.length+H.total+Life.docs('hl_work').length+Life.docs('exp').length+Life.docs('days').reduce((a,x)=>a+Object.values(x.h||{}).filter(Boolean).length,0);
  // tổng quan: việc theo thứ tự nên làm, rồi những điều cần để ý ở các mảng khác

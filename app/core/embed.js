@@ -1,6 +1,9 @@
 /* embed.js — dùng trong This Life / My World khi chạy bên trong app chính */
 (function () {
   const inShell = window.top !== window;
+  // mở thẳng file nhật ký / My World thì đưa về app chính để đi qua lớp khóa mật khẩu
+  const own = location.pathname.match(/^(.*\/app\/)(?:apps\/)?(thislife|myworld|vision|shadow)\.html$/);
+  if (!inShell && own) { location.replace(own[1] + '#/' + (own[2] === 'thislife' ? 'nhatky' : 'thegioi')); return; }
   window.LifeEmbed = {
     inShell,
     openSettings() { if (!inShell) return false; try { parent.postMessage({ t: 'life-settings' }, location.origin); } catch (e) { return false; } return true; }

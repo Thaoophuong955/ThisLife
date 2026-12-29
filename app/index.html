@@ -850,7 +850,7 @@ $('legTl').onclick=()=>leg('tl','this-life-db','this-life-journey-v1','This Life
 $('legMw').onclick=()=>leg('mw','my-world-db','my-world-v2','My World');
 $('expAll').onclick=()=>Lock.need(expAll);
 async function expAll(){const out={app:'Lich cua toi',exportedAt:stamp(),docs:{},kv:{}};
- ['tasks','habits','days','checkins','exp','fin','fin_tx','fin_plan','fin_rec','holidays','summaries','eng','eng_err','eng_word','eng_read','eng_src','eng_vid','eng_test','eng_snd','eng_week','eng_ex','uni','hl','hl_meal','hl_work','hl_body','hl_day','hl_sum','reviews','vb27','sh27','pl_cfg','pl_day','pl_week','pl_month','pl_goal','pl_proj','pl_chal','pl_trip','pl_nf','pl_note','pl_focus','pl_board'].forEach(c=>out.docs[c]=Life.docs(c));
+ ['tasks','habits','days','checkins','exp','fin','fin_tx','fin_plan','fin_rec','holidays','summaries','eng','eng_err','eng_word','eng_read','eng_src','eng_vid','eng_test','eng_snd','eng_week','eng_ex','uni','hl','hl_meal','hl_work','hl_body','hl_day','hl_sum','reviews','vb27','sh27','pl_cfg','pl_day','pl_week','pl_month','pl_goal','pl_proj','pl_chal','pl_trip','pl_nf','pl_note','pl_focus','pl_board','pl_mp'].forEach(c=>out.docs[c]=Life.docs(c));
  for(const[ns,k]of[['tl','this-life-journey-v1'],['mw','my-world-v2']]){const v=await Life.kvJson(ns,k);if(v)out.kv[ns+'/'+k]=v}
  const b=new Blob([JSON.stringify(out)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='lich-cua-toi-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 

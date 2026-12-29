@@ -5,6 +5,8 @@
    - Khung (iframe) không bị xóa khi khóa nên chữ đang viết dở vẫn còn nguyên. */
 (function () {
   'use strict';
+  // planner trên máy tính dùng tiếng Anh, app điện thoại giữ tiếng Việt
+  const EN = /planner/.test(location.pathname) ? {"Face ID hoặc Touch ID":"Face ID or Touch ID","sinh trắc học":"biometrics","Nhật ký và My World":"Journal and My World","Chưa nhận ra bạn, thử lại hoặc nhập mật khẩu nhé.":"Didn't recognise you. Try again or enter your password.","Chưa mở được bằng ":"Couldn't unlock with ",". Bạn chạm lại hoặc nhập mật khẩu nhé.":". Tap again or enter your password.","Nhật ký":"Journal","Phần riêng tư":"Your private space","Chào Tessa":"Hi Tessa"," đang khóa. Dùng ":" is locked. Use "," hoặc mật khẩu nhé.":" or your password."," đang khóa. Nhập mật khẩu để vào nhé.":" is locked. Enter your password to come in.","<button type=\"button\" class=\"go\" data-k=\"face\">Mở bằng ":"<button type=\"button\" class=\"go\" data-k=\"face\">Unlock with ","Mật khẩu":"Password","Mở bằng mật khẩu":"Unlock with password","Mở khóa":"Unlock","Quên mật khẩu":"Forgot password","Bật ":"Turn on ","Lần sau chỉ cần nhìn hoặc chạm là vào. Máy sẽ hỏi lưu một khóa đăng nhập, bạn bấm đồng ý là xong.":"Next time, just look or touch to get in. Your device will ask to save a passkey. Accept it and you're done.","Để sau":"Later","Đặt mật khẩu":"Set a password","Dùng chung cho Nhật ký và My World, trên cả iPhone và iPad. Ít nhất ":"One password for Journal and My World, on iPhone and iPad too. At least "," ký tự.":" characters.","Mật khẩu mới":"New password","Nhập lại lần nữa":"Type it again","Lưu mật khẩu":"Save password","Nhập mật khẩu tài khoản, cái bạn dùng để đăng nhập app bằng email, rồi đặt mật khẩu mới.":"Enter your account password, the one you use to sign in with email, then set a new one.","Mật khẩu tài khoản":"Account password","Tiếp tục":"Continue","Quay lại":"Back","Đóng":"Close","Chưa bật được. Bạn thử lại, hoặc bấm Để sau.":"Couldn't turn it on. Try again, or choose Later.","Sai hơi nhiều lần rồi, đợi ":"Too many tries. Wait "," giây nhé.":" seconds.","Chưa đúng, bạn thử lại nhé.":"That's not it. Try again.","Mật khẩu cần ít nhất ":"Password needs at least ","Hai lần nhập chưa giống nhau.":"The two passwords don't match.","Bạn đã đặt mật khẩu ở máy khác rồi.":"You already set a password on another device.","Máy này chưa đăng nhập. Đăng nhập trong Cài đặt trước nhé.":"This device isn't signed in. Sign in from Settings first.","Mật khẩu tài khoản chưa đúng.":"Wrong account password.","Chưa kiểm tra được, xem lại mạng nhé.":"Couldn't check. Please check your internet.","Có lỗi, bạn thử lại nhé.":"Something went wrong. Please try again.","Tắt mật khẩu cho Nhật ký và My World?":"Turn off the password for Journal and My World?"} : {}, TR = s => EN[s] || s;
   const AWAY = 60 * 1000, ITER = 210000, LEFT = 'life-lock-left', FAIL = 'life-lock-fail', MIN = 4;
   const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
   const cfg = () => Life.docs('app_lock').find(x => x.id === 'cfg' && x.hash) || null;
@@ -27,13 +29,13 @@
   }
   /* Face ID / Touch ID: dùng khóa sinh trắc học của chính máy (WebAuthn). Mỗi máy bật một lần, app không nhận được hình khuôn mặt. */
   const FACE = 'life-lock-face', NOFACE = 'life-lock-noface';
-  const faceName = () => /iPhone/.test(navigator.userAgent) ? 'Face ID' : /iPad|Macintosh/.test(navigator.userAgent) ? 'Face ID hoặc Touch ID' : 'sinh trắc học';
+  const faceName = () => /iPhone/.test(navigator.userAgent) ? 'Face ID' : /iPad|Macintosh/.test(navigator.userAgent) ? TR('Face ID hoặc Touch ID') : TR('sinh trắc học');
   let canFace = false;
   try { if (window.PublicKeyCredential) PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(v => { canFace = v; }).catch(() => {}); } catch (e) {}
   const hasFace = () => !!ls.get(FACE);
   const rnd = n => crypto.getRandomValues(new Uint8Array(n));
   async function faceOn() {
-    const c = await navigator.credentials.create({ publicKey: { challenge: rnd(32), rp: { name: 'Lịch của tôi' }, user: { id: rnd(16), name: 'Nhật ký và My World', displayName: 'Nhật ký và My World' },
+    const c = await navigator.credentials.create({ publicKey: { challenge: rnd(32), rp: { name: 'Lịch của tôi' }, user: { id: rnd(16), name: TR('Nhật ký và My World'), displayName: TR('Nhật ký và My World') },
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], timeout: 60000, attestation: 'none',
       authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' } } });
     ls.set(FACE, b64(c.rawId)); ls.del(NOFACE);
@@ -48,8 +50,8 @@
     busy = true;
     try {
       const ok = await faceCheck(); if (job !== j) return;
-      if (ok) { ls.del(FAIL); open = true; done(); onOpen(); } else say('Chưa nhận ra bạn, thử lại hoặc nhập mật khẩu nhé.');
-    } catch (e) { if (job === j) say('Chưa mở được bằng ' + faceName() + '. Bạn chạm lại hoặc nhập mật khẩu nhé.'); }
+      if (ok) { ls.del(FAIL); open = true; done(); onOpen(); } else say(TR('Chưa nhận ra bạn, thử lại hoặc nhập mật khẩu nhé.'));
+    } catch (e) { if (job === j) say(TR('Chưa mở được bằng ') + faceName() + TR('. Bạn chạm lại hoặc nhập mật khẩu nhé.')); }
     finally { busy = false; }
   }
   const locked = () => !!cfg() && !open;
@@ -86,15 +88,15 @@
   function paint(mode, msg) {
     const j = job; if (!j) return;
     j.mode = mode;
-    const world = j.kind === 'thegioi', b = el(), nm = world ? 'My World' : j.kind === 'nhatky' ? 'Nhật ký' : 'Phần riêng tư';
+    const world = j.kind === 'thegioi', b = el(), nm = world ? 'My World' : j.kind === 'nhatky' ? TR('Nhật ký') : TR('Phần riêng tư');
     b.className = (j.tab ? 'tab ' : '') + (world ? 'world' : '');
     const T = {
-      unlock: ['Chào Tessa', nm + (hasFace() ? ' đang khóa. Dùng ' + faceName() + ' hoặc mật khẩu nhé.' : ' đang khóa. Nhập mật khẩu để vào nhé.'), (hasFace() ? '<button type="button" class="go" data-k="face">Mở bằng ' + faceName() + '</button>' : '') + field('lkA', 'Mật khẩu'), hasFace() ? 'Mở bằng mật khẩu' : 'Mở khóa', link('forgot', 'Quên mật khẩu')],
-      face: ['Bật ' + faceName() + '?', 'Lần sau chỉ cần nhìn hoặc chạm là vào. Máy sẽ hỏi lưu một khóa đăng nhập, bạn bấm đồng ý là xong.', '', 'Bật ' + faceName(), link('noface', 'Để sau')],
-      set: ['Đặt mật khẩu', 'Dùng chung cho Nhật ký và My World, trên cả iPhone và iPad. Ít nhất ' + MIN + ' ký tự.', field('lkA', 'Mật khẩu mới', 'new-password') + field('lkB', 'Nhập lại lần nữa', 'new-password'), 'Lưu mật khẩu', j.change ? '' : link('later', 'Để sau')],
-      forgot: ['Quên mật khẩu', 'Nhập mật khẩu tài khoản, cái bạn dùng để đăng nhập app bằng email, rồi đặt mật khẩu mới.', field('lkA', 'Mật khẩu tài khoản', 'current-password'), 'Tiếp tục', link('back', 'Quay lại')]
+      unlock: [TR('Chào Tessa'), nm + (hasFace() ? TR(' đang khóa. Dùng ') + faceName() + TR(' hoặc mật khẩu nhé.') : TR(' đang khóa. Nhập mật khẩu để vào nhé.')), (hasFace() ? TR('<button type="button" class="go" data-k="face">Mở bằng ') + faceName() + '</button>' : '') + field('lkA', TR('Mật khẩu')), hasFace() ? TR('Mở bằng mật khẩu') : TR('Mở khóa'), link('forgot', TR('Quên mật khẩu'))],
+      face: [TR('Bật ') + faceName() + '?', TR('Lần sau chỉ cần nhìn hoặc chạm là vào. Máy sẽ hỏi lưu một khóa đăng nhập, bạn bấm đồng ý là xong.'), '', TR('Bật ') + faceName(), link('noface', TR('Để sau'))],
+      set: [TR('Đặt mật khẩu'), TR('Dùng chung cho Nhật ký và My World, trên cả iPhone và iPad. Ít nhất ') + MIN + TR(' ký tự.'), field('lkA', TR('Mật khẩu mới'), 'new-password') + field('lkB', TR('Nhập lại lần nữa'), 'new-password'), TR('Lưu mật khẩu'), j.change ? '' : link('later', TR('Để sau'))],
+      forgot: [TR('Quên mật khẩu'), TR('Nhập mật khẩu tài khoản, cái bạn dùng để đăng nhập app bằng email, rồi đặt mật khẩu mới.'), field('lkA', TR('Mật khẩu tài khoản'), 'current-password'), TR('Tiếp tục'), link('back', TR('Quay lại'))]
     }[mode];
-    b.innerHTML = '<div class="in">' + ART + '<h2 id="lockH">' + T[0] + '</h2><p>' + T[1] + '</p><form novalidate>' + T[2] + '<div class="er" role="status"></div><button class="go' + (mode === 'unlock' && hasFace() ? ' alt' : '') + '">' + T[3] + '</button></form>' + T[4] + (j.tab || mode === 'face' ? '' : link('cancel', 'Đóng')) + '</div>';
+    b.innerHTML = '<div class="in">' + ART + '<h2 id="lockH">' + T[0] + '</h2><p>' + T[1] + '</p><form novalidate>' + T[2] + '<div class="er" role="status"></div><button class="go' + (mode === 'unlock' && hasFace() ? ' alt' : '') + '">' + T[3] + '</button></form>' + T[4] + (j.tab || mode === 'face' ? '' : link('cancel', TR('Đóng'))) + '</div>';
     if (msg) say(msg);
     b.hidden = false; seal(true);
   }
@@ -132,7 +134,7 @@
     const j = job, go = e.submitter || box.querySelector('form .go:not([data-k])');
     if (j.mode === 'face') {
       busy = true; go.disabled = true;
-      try { await faceOn(); if (job === j) { done(); onOpen(); } } catch (err) { if (job === j) say('Chưa bật được. Bạn thử lại, hoặc bấm Để sau.'); }
+      try { await faceOn(); if (job === j) { done(); onOpen(); } } catch (err) { if (job === j) say(TR('Chưa bật được. Bạn thử lại, hoặc bấm Để sau.')); }
       finally { busy = false; go.disabled = false; }
       return;
     }
@@ -142,25 +144,25 @@
     try {
       if (j.mode === 'unlock') {
         const f = fails(), left = Math.ceil((f.t + 30000 - Date.now()) / 1000);
-        if (f.n >= 5 && left > 0 && left <= 30) { say('Sai hơi nhiều lần rồi, đợi ' + left + ' giây nhé.'); return; }
+        if (f.n >= 5 && left > 0 && left <= 30) { say(TR('Sai hơi nhiều lần rồi, đợi ') + left + TR(' giây nhé.')); return; }
         const ok = await check(v);
         if (job !== j) return;
-        if (!ok) { ls.set(FAIL, JSON.stringify({ n: f.n + 1, t: Date.now() })); A.value = ''; say('Chưa đúng, bạn thử lại nhé.'); A.focus(); return; }
+        if (!ok) { ls.set(FAIL, JSON.stringify({ n: f.n + 1, t: Date.now() })); A.value = ''; say(TR('Chưa đúng, bạn thử lại nhé.')); A.focus(); return; }
         ls.del(FAIL); open = true; finish();
       } else if (j.mode === 'set') {
-        if (v.length < MIN) { say('Mật khẩu cần ít nhất ' + MIN + ' ký tự.'); return; }
-        if (v !== B.value) { say('Hai lần nhập chưa giống nhau.'); return; }
-        if (cfg() && !j.change) { paint('unlock', 'Bạn đã đặt mật khẩu ở máy khác rồi.'); return; }
+        if (v.length < MIN) { say(TR('Mật khẩu cần ít nhất ') + MIN + TR(' ký tự.')); return; }
+        if (v !== B.value) { say(TR('Hai lần nhập chưa giống nhau.')); return; }
+        if (cfg() && !j.change) { paint('unlock', TR('Bạn đã đặt mật khẩu ở máy khác rồi.')); return; }
         await save(v); ls.del(FAIL); open = true; finish();
       } else {
         const s = Life.sb && (await Life.sb.auth.getSession()).data.session, em = s && s.user.email;
-        if (!em) { say('Máy này chưa đăng nhập. Đăng nhập trong Cài đặt trước nhé.'); return; }
+        if (!em) { say(TR('Máy này chưa đăng nhập. Đăng nhập trong Cài đặt trước nhé.')); return; }
         const { error } = await Life.sb.auth.signInWithPassword({ email: em, password: v });
         if (job !== j) return;
-        if (error) { A.value = ''; say(/invalid login/i.test(error.message) ? 'Mật khẩu tài khoản chưa đúng.' : 'Chưa kiểm tra được, xem lại mạng nhé.'); return; }
+        if (error) { A.value = ''; say(/invalid login/i.test(error.message) ? TR('Mật khẩu tài khoản chưa đúng.') : TR('Chưa kiểm tra được, xem lại mạng nhé.')); return; }
         j.change = true; paint('set');
       }
-    } catch (err) { console.warn('lock', err); say('Có lỗi, bạn thử lại nhé.'); }
+    } catch (err) { console.warn('lock', err); say(TR('Có lỗi, bạn thử lại nhé.')); }
     finally { busy = false; if (box) box.querySelectorAll('.go').forEach(g => { g.disabled = false; }); }
   }
 
@@ -188,6 +190,6 @@
     canFace: () => canFace, hasFace, faceName,
     face() { if (hasFace()) { this.need(() => { ls.del(FACE); ls.set(NOFACE, '1'); onOpen(); }); return; } this.need(() => { job = { kind: '' }; if (hasFace()) { close(); return; } paint('face'); }); },
     now() { if (cfg()) lock(); },
-    off() { this.need(async () => { if (!confirm('Tắt mật khẩu cho Nhật ký và My World?')) return; await Life.db.doc('app_lock/cfg').delete(); ls.del(FACE); ls.del(NOFACE); later = true; onOpen(); }); }
+    off() { this.need(async () => { if (!confirm(TR('Tắt mật khẩu cho Nhật ký và My World?'))) return; await Life.db.doc('app_lock/cfg').delete(); ls.del(FACE); ls.del(NOFACE); later = true; onOpen(); }); }
   };
 })();

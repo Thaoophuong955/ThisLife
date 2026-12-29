@@ -23,7 +23,7 @@
 <script src="core/hud.js?v=4"></script>
 <script src="core/eng-voice.js?v=22"></script>
 <script src="core/jarvis.js?v=2"></script>
-<script src="core/lock.js?v=1"></script>
+<script src="core/lock.js?v=2"></script>
 <link rel="stylesheet" href="core/hud.css?v=5">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#0b0b0b,#f3f3f3);--mute:light-dark(#6a6a6a,#9b9b9b);--line:light-dark(#e9e9e9,#242424);--card:light-dark(#f5f5f5,#161616);--acc:#b8f5d0;--peach:#ffd3c4;--sun:#ffe7a1;--lav:#e3dcff;--red:light-dark(#d93036,#ff6b70);--tabH:64px;--safeB:env(safe-area-inset-bottom,0px)}
@@ -273,7 +273,7 @@ h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif}
 
  <h3>🔒 Mật khẩu Nhật ký và My World</h3>
  <p id="lkInfo"></p>
- <div class="row"><button class="btn alt" id="lkSet"></button><button class="btn alt" id="lkNow">Khóa ngay</button><button class="btn alt" id="lkOff">Tắt mật khẩu</button></div>
+ <div class="row"><button class="btn alt" id="lkSet"></button><button class="btn alt" id="lkFace" hidden></button><button class="btn alt" id="lkNow">Khóa ngay</button><button class="btn alt" id="lkOff">Tắt mật khẩu</button></div>
 
  <h3>✨ Claude</h3>
  <p>Key chỉ lưu trên máy này (mỗi thiết bị nhập 1 lần). Không đồng bộ lên đám mây, không nằm trong code trên GitHub.</p>
@@ -773,7 +773,8 @@ $('logout').onclick=async()=>{if(!confirm('Đăng xuất khỏi máy này? Dữ 
 
 /* ---------- cài đặt ---------- */
 function paintLock(){const h=Lock.has();$('lkInfo').textContent=h?'Đang bật. Rời app quá 1 phút thì phải nhập lại.'+(Lock.locked()?' Hiện đang khóa.':''):'Chưa đặt mật khẩu.';
- $('lkSet').textContent=h?'Đổi mật khẩu':'Đặt mật khẩu';$('lkNow').hidden=!h||Lock.locked();$('lkOff').hidden=!h}
+ $('lkSet').textContent=h?'Đổi mật khẩu':'Đặt mật khẩu';$('lkNow').hidden=!h||Lock.locked();$('lkOff').hidden=!h;$('lkFace').hidden=!h||!(Lock.canFace()||Lock.hasFace());$('lkFace').textContent=(Lock.hasFace()?'Tắt ':'Bật ')+Lock.faceName()}
+$('lkFace').onclick=()=>Lock.face();
 $('lkSet').onclick=()=>Lock.change();$('lkNow').onclick=()=>{Lock.now();toast('Đã khóa')};$('lkOff').onclick=()=>Lock.off();
 function openSet(){$('set').hidden=false;paintLock();
  $('kKey').value='';$('kKey').placeholder=Life.getKey()?'Đã lưu key (••••'+Life.getKey().slice(-4)+') — nhập key mới để thay':'sk-ant-…';

@@ -25,6 +25,33 @@
     const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
     await Life.db.doc('app_lock/cfg').set({ salt, iter: ITER, hash: await digest(pw, salt, ITER), at: new Date().toISOString() });
   }
+  /* Face ID / Touch ID: dùng khóa sinh trắc học của chính máy (WebAuthn). Mỗi máy bật một lần, app không nhận được hình khuôn mặt. */
+  const FACE = 'life-lock-face', NOFACE = 'life-lock-noface';
+  const faceName = () => /iPhone/.test(navigator.userAgent) ? 'Face ID' : /iPad|Macintosh/.test(navigator.userAgent) ? 'Face ID hoặc Touch ID' : 'sinh trắc học';
+  let canFace = false;
+  try { if (window.PublicKeyCredential) PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(v => { canFace = v; }).catch(() => {}); } catch (e) {}
+  const hasFace = () => !!ls.get(FACE);
+  const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+  async function faceOn() {
+    const c = await navigator.credentials.create({ publicKey: { challenge: rnd(32), rp: { name: 'Lịch của tôi' }, user: { id: rnd(16), name: 'Nhật ký và My World', displayName: 'Nhật ký và My World' },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], timeout: 60000, attestation: 'none',
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' } } });
+    ls.set(FACE, b64(c.rawId)); ls.del(NOFACE);
+  }
+  async function faceCheck() {
+    const ch = rnd(32), a = await navigator.credentials.get({ publicKey: { challenge: ch, timeout: 60000, userVerification: 'required', allowCredentials: [{ type: 'public-key', id: unb(ls.get(FACE)), transports: ['internal'] }] } });
+    const got = JSON.parse(new TextDecoder().decode(a.response.clientDataJSON)), want = b64(ch).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return b64(a.rawId) === ls.get(FACE) && got.challenge === want && !!(new Uint8Array(a.response.authenticatorData)[32] & 4);
+  }
+  async function byFace() {
+    const j = job; if (busy || !j || j.mode !== 'unlock' || !hasFace()) return;
+    busy = true;
+    try {
+      const ok = await faceCheck(); if (job !== j) return;
+      if (ok) { ls.del(FAIL); open = true; done(); onOpen(); } else say('Chưa nhận ra bạn, thử lại hoặc nhập mật khẩu nhé.');
+    } catch (e) { if (job === j) say('Chưa mở được bằng ' + faceName() + '. Bạn chạm lại hoặc nhập mật khẩu nhé.'); }
+    finally { busy = false; }
+  }
   const locked = () => !!cfg() && !open;
   const pass = () => cfg() ? open : later;
 
@@ -40,6 +67,7 @@
 #lock input::placeholder{color:inherit;opacity:.72}
 #lock input:focus-visible,#lock button:focus-visible{outline:2px solid var(--a);outline-offset:2px}
 #lock .go{height:54px;border-radius:27px;background:var(--a);color:var(--ai);font-weight:600;font-size:16px}
+#lock .go.alt{background:transparent;color:inherit;border:1.5px solid var(--l)}
 #lock .go:disabled{opacity:.55}
 #lock .ln{min-height:44px;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 #lock .er{min-height:22px;font-weight:600;color:var(--a)}`;
@@ -61,11 +89,12 @@
     const world = j.kind === 'thegioi', b = el(), nm = world ? 'My World' : j.kind === 'nhatky' ? 'Nhật ký' : 'Phần riêng tư';
     b.className = (j.tab ? 'tab ' : '') + (world ? 'world' : '');
     const T = {
-      unlock: ['Chào Tessa', nm + ' đang khóa. Nhập mật khẩu để vào nhé.', field('lkA', 'Mật khẩu'), 'Mở khóa', link('forgot', 'Quên mật khẩu')],
+      unlock: ['Chào Tessa', nm + (hasFace() ? ' đang khóa. Dùng ' + faceName() + ' hoặc mật khẩu nhé.' : ' đang khóa. Nhập mật khẩu để vào nhé.'), (hasFace() ? '<button type="button" class="go" data-k="face">Mở bằng ' + faceName() + '</button>' : '') + field('lkA', 'Mật khẩu'), hasFace() ? 'Mở bằng mật khẩu' : 'Mở khóa', link('forgot', 'Quên mật khẩu')],
+      face: ['Bật ' + faceName() + '?', 'Lần sau chỉ cần nhìn hoặc chạm là vào. Máy sẽ hỏi lưu một khóa đăng nhập, bạn bấm đồng ý là xong.', '', 'Bật ' + faceName(), link('noface', 'Để sau')],
       set: ['Đặt mật khẩu', 'Dùng chung cho Nhật ký và My World, trên cả iPhone và iPad. Ít nhất ' + MIN + ' ký tự.', field('lkA', 'Mật khẩu mới', 'new-password') + field('lkB', 'Nhập lại lần nữa', 'new-password'), 'Lưu mật khẩu', j.change ? '' : link('later', 'Để sau')],
       forgot: ['Quên mật khẩu', 'Nhập mật khẩu tài khoản, cái bạn dùng để đăng nhập app bằng email, rồi đặt mật khẩu mới.', field('lkA', 'Mật khẩu tài khoản', 'current-password'), 'Tiếp tục', link('back', 'Quay lại')]
     }[mode];
-    b.innerHTML = '<div class="in">' + ART + '<h2 id="lockH">' + T[0] + '</h2><p>' + T[1] + '</p><form novalidate>' + T[2] + '<div class="er" role="status"></div><button class="go">' + T[3] + '</button></form>' + T[4] + (j.tab ? '' : link('cancel', 'Đóng')) + '</div>';
+    b.innerHTML = '<div class="in">' + ART + '<h2 id="lockH">' + T[0] + '</h2><p>' + T[1] + '</p><form novalidate>' + T[2] + '<div class="er" role="status"></div><button class="go' + (mode === 'unlock' && hasFace() ? ' alt' : '') + '">' + T[3] + '</button></form>' + T[4] + (j.tab || mode === 'face' ? '' : link('cancel', 'Đóng')) + '</div>';
     if (msg) say(msg);
     b.hidden = false; seal(true);
   }
@@ -78,16 +107,21 @@
   function close() { job = null; if (box) { box.hidden = true; box.innerHTML = ''; } seal(false); }
   function done() { const j = job; close(); if (j && j.then) j.then(); }
 
+  // vừa mở bằng mật khẩu: rủ bật Face ID một lần
+  function finish() { if (canFace && !hasFace() && !ls.get(NOFACE)) paint('face'); else { done(); onOpen(); } }
+
   function ask(o) {
     job = o;
-    if (cfg()) { paint('unlock'); return; }
+    if (cfg()) { paint('unlock'); if (hasFace() && navigator.userActivation && navigator.userActivation.isActive) byFace(); return; }
     paint('set');
     // máy mới có thể chưa kịp nhận mật khẩu đã đặt ở máy kia
     if (Life.pull) Promise.resolve(Life.pull()).then(() => { if (job === o && o.mode === 'set' && !o.change && cfg()) paint('unlock'); }).catch(() => {});
   }
   function act(k) {
     if (!job || busy) return;
-    if (k === 'forgot') paint('forgot');
+    if (k === 'face') byFace();
+    else if (k === 'noface') { ls.set(NOFACE, '1'); done(); onOpen(); }
+    else if (k === 'forgot') paint('forgot');
     else if (k === 'back') paint('unlock');
     else if (k === 'later') { later = true; done(); }
     else if (k === 'cancel') { close(); if (locked()) lock(); }
@@ -95,7 +129,14 @@
   const fails = () => { try { return JSON.parse(ls.get(FAIL)) || { n: 0, t: 0 }; } catch (e) { return { n: 0, t: 0 }; } };
   async function submit(e) {
     e.preventDefault(); if (busy || !job) return;
-    const j = job, A = box.querySelector('#lkA'), B = box.querySelector('#lkB'), v = A.value, go = box.querySelector('.go');
+    const j = job, go = e.submitter || box.querySelector('form .go:not([data-k])');
+    if (j.mode === 'face') {
+      busy = true; go.disabled = true;
+      try { await faceOn(); if (job === j) { done(); onOpen(); } } catch (err) { if (job === j) say('Chưa bật được. Bạn thử lại, hoặc bấm Để sau.'); }
+      finally { busy = false; go.disabled = false; }
+      return;
+    }
+    const A = box.querySelector('#lkA'), B = box.querySelector('#lkB'), v = A.value;
     if (!v) { A.focus(); return; }
     busy = true; go.disabled = true;
     try {
@@ -105,12 +146,12 @@
         const ok = await check(v);
         if (job !== j) return;
         if (!ok) { ls.set(FAIL, JSON.stringify({ n: f.n + 1, t: Date.now() })); A.value = ''; say('Chưa đúng, bạn thử lại nhé.'); A.focus(); return; }
-        ls.del(FAIL); open = true; done(); onOpen();
+        ls.del(FAIL); open = true; finish();
       } else if (j.mode === 'set') {
         if (v.length < MIN) { say('Mật khẩu cần ít nhất ' + MIN + ' ký tự.'); return; }
         if (v !== B.value) { say('Hai lần nhập chưa giống nhau.'); return; }
         if (cfg() && !j.change) { paint('unlock', 'Bạn đã đặt mật khẩu ở máy khác rồi.'); return; }
-        await save(v); ls.del(FAIL); open = true; done(); onOpen();
+        await save(v); ls.del(FAIL); open = true; finish();
       } else {
         const s = Life.sb && (await Life.sb.auth.getSession()).data.session, em = s && s.user.email;
         if (!em) { say('Máy này chưa đăng nhập. Đăng nhập trong Cài đặt trước nhé.'); return; }
@@ -120,7 +161,7 @@
         j.change = true; paint('set');
       }
     } catch (err) { console.warn('lock', err); say('Có lỗi, bạn thử lại nhé.'); }
-    finally { busy = false; const g = box && box.querySelector('.go'); if (g) g.disabled = false; }
+    finally { busy = false; if (box) box.querySelectorAll('.go').forEach(g => { g.disabled = false; }); }
   }
 
   function lock() { open = false; seal(true); onLock(); }
@@ -144,7 +185,9 @@
     // chạy fn nếu đang mở, không thì hỏi mật khẩu trước
     need(fn) { if (!locked()) return fn(); ask({ kind: '', then: fn }); },
     change() { this.need(() => { job = { kind: '', change: true }; paint('set'); }); },
+    canFace: () => canFace, hasFace, faceName,
+    face() { if (hasFace()) { this.need(() => { ls.del(FACE); ls.set(NOFACE, '1'); onOpen(); }); return; } this.need(() => { job = { kind: '' }; if (hasFace()) { close(); return; } paint('face'); }); },
     now() { if (cfg()) lock(); },
-    off() { this.need(async () => { if (!confirm('Tắt mật khẩu cho Nhật ký và My World?')) return; await Life.db.doc('app_lock/cfg').delete(); later = true; onOpen(); }); }
+    off() { this.need(async () => { if (!confirm('Tắt mật khẩu cho Nhật ký và My World?')) return; await Life.db.doc('app_lock/cfg').delete(); ls.del(FACE); ls.del(NOFACE); later = true; onOpen(); }); }
   };
 })();

@@ -45,3 +45,4 @@
 .t26[data-app=lich]:not(:has(body.money)) .top .stats div{opacity:1;font-weight:500}.t26[data-app=lich]:not(:has(body.money)) .top .stats .hot b{color:#a51d1d}
 .t26[data-app=lich]:not(:has(body.money)) .top .pb{background:rgba(64,41,10,.16)}.t26[data-app=lich]:not(:has(body.money)) .top .pb i{background:#40290a}
 .t26[data-app=lich]:not(:has(body.money)) .cc button{background:#ffcf3f}.t26[data-app=lich]:not(:has(body.money)) .aib,.t26[data-app=lich]:not(:has(body.money)) .ckb .go{background:#ffcf3f;color:#40290a}
+.t26 *{font-variant-numeric:lining-nums!important}

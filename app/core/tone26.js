@@ -10,7 +10,7 @@
       .replace(/"Space Grotesk"(,\s*Inter)?(,\s*sans-serif)?/g, '"Playfair Display",Georgia,serif').replace(/\bInter\b/g, '"Be Vietnam Pro"').replace(/#2fae6a|#e5743f/g, 'var(--a)');
   });
   const add = (h, x) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = h; me.parentNode.insertBefore(l, me.nextSibling); };
-  add(me.src.replace('tone26.js', 'tone26.css'));
+  add(me.src.replace('tone26.js', 'tone26.css') + '&n=2');
   add('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@500;700&display=swap');
   // trong Planner thì sáng tối theo Planner
   window.t26Dark = () => { try { const d = window.parent !== window && parent.PL && parent.document.body.dataset.dark; root.style.colorScheme = d ? (d === '1' ? 'dark' : 'light') : ''; } catch (e) {} };

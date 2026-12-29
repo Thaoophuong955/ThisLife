@@ -146,6 +146,9 @@ summary{cursor:pointer;font-weight:600;color:var(--moon);min-height:44px;display
 #toast div{background:var(--moon);color:#0b0a1a;border-radius:14px;padding:11px 15px;font-size:14.5px;font-weight:600;max-width:520px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<script src="core/ui26.js?v=1"></script>
+<script>UI26.skin("blue")</script>
+<style>.n26 body{background-color:#04060c}.n26 .top{padding-top:calc(env(safe-area-inset-top,0px) + 16px)}.n26 .bk26{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:22px;background:#121a2e;color:#e6eefb;margin-bottom:10px}.n26 .nav{gap:8px}.n26 .nav button{border:0;height:44px;padding:0 16px;border-radius:22px;background:#121a2e}.n26 .nav button[aria-pressed=true]{background:#cfe0f7;color:#04060c}.n26 .top h1{font-size:44px}</style>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -358,5 +361,6 @@ Life.loaded.then(()=>{load();draw()});
 Life.ready.then(()=>{load();S.keep=true;draw()});
 })();
 </script>
+<script>if(UI26.on){const b=document.createElement("button");b.className="bk26";b.setAttribute("aria-label","Về My World");b.innerHTML=UI26.back;b.onclick=()=>parent.postMessage({t:"mw-tab",tab:"map"},location.origin);document.querySelector(".top .wrap").prepend(b)}</script>
 </body>
 </html>

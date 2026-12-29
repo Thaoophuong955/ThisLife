@@ -440,6 +440,9 @@
   .qcard .ghost-btn{border-color:rgba(255,255,255,.55);color:#f4f8fd}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<script src="core/ui26.js?v=1"></script>
+<script>UI26.skin("cosmos",true)</script>
+<link rel="stylesheet" href="core/mw26.css?v=1">
 </head>
 <body>
 <div class="wrap">
@@ -1342,6 +1345,7 @@ if(!window.storage){
     $("#m-deep").textContent=state.entries.filter(e=>e.parentId).length;
     $("#m-pct").textContent=worldPct()+"%";
     $("#m-letters").textContent=state.letters.length;
+    if(window.MW26)MW26.paint();
   }
 
   // ================= MAP 2.5D =================
@@ -2694,7 +2698,7 @@ if(!window.storage){
   // The Shadow — khung riêng, dữ liệu ở coll sh27
   function openShadow(){
     const f=$("#shadow-frame");if(!f)return;
-    if(!f.src)f.src="shadow.html?v=1";
+    if(!f.src)f.src="shadow.html?v=2";
     setTimeout(()=>{try{scrollTo({top:f.getBoundingClientRect().top+scrollY-70,behavior:"smooth"})}catch(e){}},80);
   }
   // từ Vision / Shadow chuyển qua lại
@@ -2707,7 +2711,7 @@ if(!window.storage){
   // The Life I Choose 2027 — mở trong khung, dữ liệu đồng bộ qua kho chung (coll vb27)
   function openLc27(){
     const f=$("#lc27-frame");if(!f)return;
-    if(!f.src)f.src="vision.html?v=1";
+    if(!f.src)f.src="vision.html?v=4";
     setTimeout(()=>{try{scrollTo({top:f.getBoundingClientRect().top+scrollY-70,behavior:"smooth"})}catch(e){}},60);
   }
   function renderVision(){
@@ -2843,6 +2847,7 @@ if(!window.storage){
 
   function renderAll(){meters();realmOptions();lovesOptions();renderLaws();renderMap();renderLetters();renderLoves();renderVision();if(curRealm)renderRealm();if(curLoveRealm)renderLoveDetail();}
 
+  window.__mw={get state(){return state;},get realm(){return curRealm;},openRealm(id){curRealm=id;showRealm();},getPhotos,setPhotos,flag};
   (async()=>{
     await load();
     repaintEntryPhotos=mountDraftPhotos($("#e-photos"),eDraft,5,"Thêm ảnh (tối đa 5)");
@@ -2858,5 +2863,6 @@ if(!window.storage){
   })();
 })();
 </script>
+<script src="core/mw26.js?v=1"></script>
 </body>
 </html>

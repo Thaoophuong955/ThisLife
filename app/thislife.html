@@ -458,6 +458,9 @@
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<script src="core/ui26.js?v=1"></script>
+<script>UI26.skin("plum",true)</script>
+<link rel="stylesheet" href="core/nk26.css?v=1">
 </head>
 <body>
 <div class="wrap">
@@ -966,6 +969,7 @@ if(!window.storage){
     {k:"low",e:"😔",label:"Chùng xuống",c:"#8a7ba8"},
     {k:"hard",e:"😫",label:"Mệt mỏi",c:"#a8583f"}
   ];
+  if(window.UI26&&UI26.on){const c={great:"#9c1c48",good:"#d9718c",ok:"#f6dccf",low:"#7d5565",hard:"#2c0b1a"};MOODS.forEach(m=>{m.c=c[m.k];});}
   const moodByKey=k=>MOODS.find(m=>m.k===k);
   const CATS=[
     {k:"explore",name:"Khám phá",ideas:"Khu phố lạ, chợ địa phương, bảo tàng, triển lãm, bookstore, quán concept lạ, ngắm hoàng hôn ở một nơi mới."},
@@ -1103,7 +1107,7 @@ if(!window.storage){
     return `${D[d.getDay()]}, ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
   };
   const fmtShort=(iso)=>{const d=new Date(iso+"T00:00:00");return `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;};
-  const iso=d=>d.toISOString().slice(0,10);
+  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 
   function seed(){
     return {
@@ -1131,7 +1135,7 @@ if(!window.storage){
   let state=seed();
   let tip=Math.floor(Math.random()*DAILY_TIPS.length);
   const draft={moment:"",grat:["","",""],aff:["","",""],ref:["","",""],conn:"",mood:"",photos:[],
-    expMem:"",expFirst:"",expOdd:"",alive:0};
+    expMem:"",expFirst:"",expOdd:"",alive:0,self:0};
 
   async function load(){
     try{
@@ -1255,6 +1259,7 @@ if(!window.storage){
     $("#m-conns").textContent=state.daily.filter(e=>e.conn&&e.conn.trim()).length;
     $("#m-exp").textContent=(state.experiments||[]).length;
     $("#m-trophies").textContent=computeTrophies().filter(t=>t.got).length;
+    if(window.NK26)NK26.paint();
   }
 
   // ---------- trophies ----------
@@ -1520,7 +1525,7 @@ if(!window.storage){
   function draftHasContent(){
     return draft.moment.trim()||draft.grat.some(x=>x.trim())||draft.aff.some(x=>x.trim())||
       draft.ref.some(x=>x.trim())||draft.conn.trim()||draft.mood||draft.photos.length>0||
-      draft.expMem.trim()||draft.expFirst.trim()||draft.expOdd.trim()||draft.alive>0;
+      draft.expMem.trim()||draft.expFirst.trim()||draft.expOdd.trim()||draft.alive>0||draft.self>0;
   }
   function refreshSaveBtn(){ $("#save-today").disabled=!draftHasContent(); }
 
@@ -1575,6 +1580,7 @@ if(!window.storage){
       expFirst:draft.expFirst.trim(),
       expOdd:draft.expOdd.trim(),
       alive:draft.alive,
+      ...(draft.self?{self:draft.self}:{}),
       photoCount
     });
     if(photoCount){
@@ -1586,7 +1592,7 @@ if(!window.storage){
     renderTrail();
     try{aiNudge(justSaved);}catch(e){}
     draft.conn="";draft.mood="";draft.photos=[];
-    draft.expMem="";draft.expFirst="";draft.expOdd="";draft.alive=0;
+    draft.expMem="";draft.expFirst="";draft.expOdd="";draft.alive=0;draft.self=0;
     $("#today-input").value="";$("#conn-input").value="";
     $("#exp-mem").value="";$("#exp-first").value="";$("#exp-odd").value="";
     $("#alive-range").value=0;$("#alive-val").textContent="–";
@@ -2864,8 +2870,10 @@ KHÔNG: không chẩn đoán tâm lý, không đóng vai nhà trị liệu. Nế
     renderWrap();renderTrophies();
   }
 
+  window.__nk={get state(){return state;},draft,MOODS,moodByKey,todayKey,getPhotoSet,setPhotoSet,entryNode,wrapRange,refreshSaveBtn};
   (async()=>{ await load(); await loadAiCfg(); renderAll(); checkTrophies(); })();
 })();
 </script>
+<script src="core/nk26.js?v=1"></script>
 </body>
 </html>

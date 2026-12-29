@@ -23,7 +23,9 @@ const setCfg = d => put('pl_cfg', 'main', d), nid = p => p + Life.genId();
 const del = (c, id, name) => { const old = one(c, id); if (!old) return; delete old.id; Life.db.doc(c + '/' + id).delete(); toast('Đã xóa ' + (name || ''), 'Hoàn tác', () => Life.db.doc(c + '/' + id).set(old)); };
 let tT; function toast(m, act, fn) { const b = $('toast'); b.innerHTML = '<span>' + esc(m) + '</span>' + (act ? '<button>' + esc(act) + '</button>' : ''); if (act) b.querySelector('button').onclick = () => { b.hidden = true; fn(); }; b.hidden = false; clearTimeout(tT); tT = setTimeout(() => b.hidden = true, act ? 7000 : 3200); }
 const src = id => esc(Life.photoSrc(id)), pic = (id, alt) => '<img data-ph="' + esc(id) + '" src="' + src(id) + '" alt="' + esc(alt || '') + '">';
-async function upload(files) { const out = []; for (const f of files) { try { const s = await UI26.shrink(f, 1800, .86), r = await Life.assets.upload(s.blob, nid('pl')); out.push(r.id); } catch (e) { toast(e.code === 'auth' ? 'Bạn cần đăng nhập để lưu ảnh.' : e.code === 'offline' ? 'Chưa kết nối được để tải ảnh.' : 'Ảnh này chưa tải lên được. ' + (e.message || '')); break; } } return out; }
+async function upload(files) { const out = []; for (const f of files) { try { const cut = await alphaPng(f), s = cut ? { blob: cut.blob } : await UI26.shrink(f, 1800, .86), r = await Life.assets.upload(s.blob, nid('pl')); if (cut) upload.cut[r.id] = cut.k; out.push(r.id); } catch (e) { toast(e.code === 'auth' ? 'Bạn cần đăng nhập để lưu ảnh.' : e.code === 'offline' ? 'Chưa kết nối được để tải ảnh.' : 'Ảnh này chưa tải lên được. ' + (e.message || '')); break; } } return out; }
+upload.cut = {}; // ảnh nền trong (PNG, WebP) giữ nguyên nền trong để làm sticker
+async function alphaPng(f) { if (!/png|webp/.test(f.type)) return null; const u = URL.createObjectURL(f); try { const i = await new Promise((a, b) => { const m = new Image(); m.onload = () => a(m); m.onerror = b; m.src = u; }), k = Math.min(1, 1000 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(i.width * k)); c.height = Math.max(1, Math.round(i.height * k)); const x = c.getContext('2d'); x.drawImage(i, 0, 0, c.width, c.height); const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let q = 3; q < d.length; q += 64) if (d[q] < 200) n++; if (n < d.length / 64 * .02) return null; return { blob: await new Promise(r => c.toBlob(r, 'image/png')), k: c.width / c.height }; } catch (e) { return null; } finally { URL.revokeObjectURL(u); } }
 async function pickPhoto() { const f = await UI26.pick(false); if (!f.length) return null; toast('Đang tải ảnh…'); const r = await upload(f); if (r[0]) toast('Đã thêm ảnh'); return r[0] || null; }
 
 /* ---------- việc ---------- */
@@ -45,7 +47,7 @@ const NAV = [
  ['hq', 'Trụ sở', 'home', [['home', 'Trang chủ', 'home'], ['today', 'Hôm nay', 'sun'], ['week', 'Lịch tuần', 'week'], ['month', 'Lịch tháng', 'cal'], ['year', 'Cả năm', 'grid'], ['tasks', 'Việc cần làm', 'check'], ['focus', 'Đồng hồ tập trung', 'clock']]],
  ['gr', 'Mục tiêu', 'target', [['goals', 'Mục tiêu', 'target'], ['vision', 'Vision board', 'img'], ['habits', 'Thói quen', 'loop']]],
  ['li', 'Phong cách sống', 'plane', [['trips', 'Chuyến đi', 'plane'], ['projects', 'Dự án', 'bag'], ['challenges', 'Thử thách', 'cup']]],
- ['st', 'Học và ghi chép', 'book', [['english', 'Tiếng Anh', 'book'], ['notes', 'Ghi chú', 'note']]],
+ ['st', 'Học và ghi chép', 'book', [['uni', 'My University', 'brain'], ['english', 'Tiếng Anh', 'book'], ['notes', 'Ghi chú', 'note']]],
  ['mo', 'Tiền và sức khỏe', 'money', [['money', 'Tiền', 'money'], ['health', 'Sức khỏe', 'heart']]],
  ['me', 'Đời mình', 'pen', [['journal', 'Nhật ký', 'pen'], ['world', 'My World', 'planet']]]];
 const PAGES = {}; NAV.forEach(s => s[3].forEach(p => PAGES[p[0]] = p));
@@ -61,7 +63,7 @@ function side() {
 }
 function sync() { const s = Life.syncState(), b = $('sync'); if (b) b.textContent = !Life.sb ? 'Chỉ lưu trên máy này' : S.guest ? 'Chưa đăng nhập, chỉ lưu trên máy này' : s.error ? 'Chưa đồng bộ được, sẽ thử lại' : s.pending ? 'Đang lưu…' : 'Đã đồng bộ với điện thoại'; }
 function head(t, sub, extra) {
- $('head').innerHTML = '<button class="icb mb" data-a="menu" aria-label="Mở menu">' + ic('menu') + '</button>' + (S.id ? '<button class="icb" data-a="go" data-v="' + S.r + '" aria-label="Quay lại">' + ic('back') + '</button>' : '') + '<div class="ti"><h1>' + esc(t) + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (extra || '') + '<button class="pill hs" data-a="go" data-v="today">' + ic('sun') + 'Hôm nay</button><button class="icb" data-a="find" aria-label="Tìm nhanh">' + ic('find') + '</button><button class="icb" data-a="dark" aria-label="Đổi sáng tối">' + ic(document.body.dataset.dark === '1' ? 'sun' : 'moon') + '</button>';
+ $('head').innerHTML = '<button class="icb mb" data-a="menu" aria-label="Mở menu">' + ic('menu') + '</button>' + (S.id ? '<button class="icb" data-a="go" data-v="' + S.r + '" aria-label="Quay lại">' + ic('back') + '</button>' : '') + '<div class="ti"><h1>' + esc(t) + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (extra || '') + (/^(today|week|month)$/.test(S.r) && window.Stk ? '<button class="pill" data-a="stkOpen">' + ic('heart') + 'Sticker</button>' : '') + '<button class="pill hs" data-a="go" data-v="today">' + ic('sun') + 'Hôm nay</button><button class="icb" data-a="find" aria-label="Tìm nhanh">' + ic('find') + '</button><button class="icb" data-a="dark" aria-label="Đổi sáng tối">' + ic(document.body.dataset.dark === '1' ? 'sun' : 'moon') + '</button>';
 }
 function paintTone() { const c = cfg(); document.body.dataset.tone = c.tone || 'plum'; let d = null; try { d = localStorage.getItem('pl-dark'); } catch (e) {} document.body.dataset.dark = d || '0'; }
 
@@ -71,7 +73,7 @@ function route() {
  const m = location.hash.replace(/^#\/?/, '').split('/'), r = m[0] || 'home', pr = S.r;
  S.r = V[r] || FRAME[r] ? r : 'home'; S.id = decodeURIComponent(m[1] || '');
  const s = NAV.find(n => n[3].some(p => p[0] === S.r)); if (s) S.sec = { [s[0]]: 1 };
- document.body.classList.remove('menu'); $('veil').hidden = true; closeDrawer(); if (window.PLB) PLB.leave();
+ document.body.classList.remove('menu'); $('veil').hidden = true; closeDrawer(); if (window.PLB) PLB.leave(); if (PL.trayShut) PL.trayShut();
  side(); draw(); if (pr !== S.r || S.id) $('main').scrollTop = 0;
  document.title = (PAGES[S.r] ? PAGES[S.r][1] : S.r === 'settings' ? 'Cài đặt' : 'Trang chủ') + ' · Planner 2027';
 }
@@ -85,7 +87,7 @@ function draw() {
  if (lk && !Lock.pass()) { if (S.r === 'vision') head('Vision board'); Lock.tab(lk, draw); return; }
  if (Lock.active()) Lock.close();
  if (fr) { if (!frames[S.r]) { const f = document.createElement('iframe'); f.src = fr; f.title = PAGES[S.r][1]; f.className = 'on'; if (lk) f.id = 'fr-' + S.r; f.allow = 'microphone; autoplay; fullscreen; clipboard-write'; frames[S.r] = f; $('frames').appendChild(f); } else try { frames[S.r].contentWindow.postMessage({ t: 'life-activate' }, location.origin); } catch (e) {} return; }
- V[S.r]();
+ V[S.r](); if (PL.deco) PL.deco();
 }
 const page = h => { $('page').innerHTML = h; };
 // ghi chú tự lưu: <textarea data-auto="coll|id|trường">
@@ -93,7 +95,7 @@ let autoT = {}; function auto(el) { const k = el.dataset.auto; clearTimeout(auto
 function flush() { document.querySelectorAll('[data-auto]').forEach(el => { const k = el.dataset.auto; if (autoT[k]) { clearTimeout(autoT[k]); delete autoT[k]; const [c, id, f] = k.split('|'); put(c, id, { [f]: el.value, updated: stamp() }); } }); }
 
 /* ---------- trang chủ ---------- */
-const FD = { today: ['dots', '#1b1719'], week: ['pin', '#f3eadc'], month: ['leo', '#c0905c'], year: ['plaid', '#4a0d22'], tasks: ['ging', '#eab4c0'], focus: ['quilt', '#1b1719'], goals: ['croc', '#6d1534'], vision: ['star', '#15244d'], habits: ['heart', '#eab4c0'], trips: ['stripe', '#a5c1e4'], projects: ['croc', '#1b1719'], challenges: ['zebra', '#f3eadc'], english: ['ging', '#2f7f7a'], notes: ['flower', '#efdca0'], money: ['croc', '#5b3422'], health: ['quilt', '#a9bd98'], journal: ['bow', '#6d1534'], world: ['star', '#2f5fb3'] };
+const FD = { today: ['dots', '#1b1719'], week: ['pin', '#f3eadc'], month: ['leo', '#c0905c'], year: ['plaid', '#4a0d22'], tasks: ['ging', '#eab4c0'], focus: ['quilt', '#1b1719'], goals: ['croc', '#6d1534'], vision: ['star', '#15244d'], habits: ['heart', '#eab4c0'], trips: ['stripe', '#a5c1e4'], projects: ['croc', '#1b1719'], challenges: ['zebra', '#f3eadc'], uni: ['plaid', '#2f5fb3'], english: ['ging', '#2f7f7a'], notes: ['flower', '#efdca0'], money: ['croc', '#5b3422'], health: ['quilt', '#a9bd98'], journal: ['bow', '#6d1534'], world: ['star', '#2f5fb3'] };
 const look = k => (cfg().folders || {})[k] || {}, fold = (k, cls) => { const x = look(k), d = FD[k] || ['none', '#6d1534']; return Fold.svg(x.p || d[0], x.c || d[1], cls); };
 const order = () => { const o = cfg().order || [], all = Object.keys(FD); return o.filter(k => FD[k]).concat(all.filter(k => !o.includes(k))); };
 function fsub(k) {
@@ -115,13 +117,16 @@ V.home = () => {
  const y0 = d.getFullYear() < 2027 ? 'Còn ' + gap(t, '2027-01-01') + ' ngày nữa là sang 2027' : 'Ngày thứ ' + (gap(d.getFullYear() + '-01-01', t) + 1) + ' của năm ' + d.getFullYear();
  const list = late.concat(tod.filter(x => !late.includes(x))), soon = T.filter(x => isOpen(x) && x.deadline > t && gap(t, x.deadline) <= 7).sort((a, b) => a.deadline < b.deadline ? -1 : 1);
  const ks = order().filter(k => S.edit || !look(k).hide);
- page('<div class="cover">' + (c.cover ? pic(c.cover) : Fold.fill('bow', '#6d1534')) + '<button class="chg" data-a="cover">' + (c.cover ? 'Đổi ảnh bìa' : 'Thêm ảnh bìa') + '</button><div class="in"><h2>Hi Tessa</h2><p>' + y0 + '</p></div>' + (big ? '<div class="cd" data-cd="' + big[1] + '"><div><p style="text-align:right;margin:0 6px 10px;font-weight:600">' + esc(big[0]) + '</p><div class="row">' + cds(big[1]) + '</div></div></div>' : '') + '</div>' +
+ page('<div class="cover' + coverLt(c) + '">' + (c.cover ? pic(c.cover) : coverFill(c)) + '<button class="chg" data-a="cover">' + 'Đổi bìa' + '</button><div class="in"><h2>Hi Tessa</h2><p>' + y0 + '</p></div>' + (big ? '<div class="cd" data-cd="' + big[1] + '"><div><p style="text-align:right;margin:0 6px 10px;font-weight:600">' + esc(big[0]) + '</p><div class="row">' + cds(big[1]) + '</div></div></div>' : '') + '</div>' +
  '<div class="g3" style="margin-top:20px"><section class="card"><h2>Hôm nay<span class="r"><button class="lnk" data-a="go" data-v="today">Mở ngày</button></span></h2>' + (hols(t).map(x => '<div class="ev hol" style="margin-bottom:8px">' + esc(x.name) + '</div>').join('')) + (list.length ? list.slice(0, 6).map(x => tkRow(x, true)).join('') + (list.length > 6 ? '<button class="lnk" data-a="go" data-v="today">Xem thêm ' + (list.length - 6) + ' việc</button>' : '') : '<p class="empty">Hôm nay chưa có việc nào.</p>') + adder(t) + '</section>' +
  '<section class="card"><h2>7 ngày tới<span class="r"><button class="lnk" data-a="go" data-v="week">Mở tuần</button></span></h2>' + (soon.length ? soon.slice(0, 7).map(x => tkRow(x)).join('') : '<p class="empty">Tuần tới đang trống.</p>') + '</section>' +
  '<section class="card"><h2>Thói quen tuần này<span class="r"><button class="lnk" data-a="go" data-v="habits">Mở</button></span></h2>' + habTable(mon(t), 7) + miniGoal() + '</section></div>' +
  '<div class="h2"><span>Không gian của mình</span><span class="r">' + (S.edit ? '<button class="btn s" data-a="edit">Xong</button>' : '<button class="btn o s" data-a="edit">' + ic('pen') + 'Sắp xếp và trang trí</button>') + '</span></div>' + (S.edit ? '<p class="mut" style="margin-bottom:16px">Kéo để đổi chỗ, bấm vào thư mục để đổi họa tiết và màu.</p>' : '') +
  '<div class="folds' + (S.edit ? ' edit' : '') + '">' + ks.map(k => folder(k, S.edit)).join('') + '</div>');
 };
+const coverLt = c => !c.cover && Fold.lum(c.coverC || '#6d1534') > .5 ? ' lt' : '';
+const coverFill = c => Fold.fill(c.coverP || 'bow', c.coverC || '#6d1534');
+function coverDrawer() { const c = cfg(), p = c.coverP || 'bow', k = c.coverC || '#6d1534'; drawer('Bìa trang chủ', '<div class="cover' + coverLt(c) + '" style="min-height:130px">' + (c.cover ? pic(c.cover) : coverFill(c)) + '</div><button class="btn" style="margin-top:16px" data-a="coverPh">' + ic('img') + 'Dùng ảnh của mình</button>' + patPick(p, k, 'cv', 'x'), coverDrawer); }
 function miniGoal() { const g = goals().filter(x => !x.done).slice(0, 3); return g.length ? '<h2 style="font:500 19px var(--pf);margin:18px 0 8px">Mục tiêu</h2>' + g.map(x => '<button style="display:block;width:100%;padding:6px 0" data-a="goal" data-v="' + x.id + '"><span class="row" style="font-weight:500"><span class="sp">' + esc(x.t) + '</span><small class="mut">' + prog(x) + '%</small></span><span class="bar" style="display:block;margin-top:5px"><i style="width:' + prog(x) + '%"></i></span></button>').join('') : ''; }
 function cds(d) { const ms = Math.max(0, pd(d) - Date.now()), a = [[Math.floor(ms / 864e5), 'ngày'], [Math.floor(ms / 36e5) % 24, 'giờ'], [Math.floor(ms / 6e4) % 60, 'phút'], [Math.floor(ms / 1e3) % 60, 'giây']]; return a.map(x => '<div class="cir"><span>' + x[0] + '</span><small>' + x[1] + '</small></div>').join(''); }
 setInterval(() => document.querySelectorAll('[data-cd]').forEach(b => { const ms = Math.max(0, pd(b.dataset.cd) - Date.now()), v = [Math.floor(ms / 864e5), Math.floor(ms / 36e5) % 24, Math.floor(ms / 6e4) % 60, Math.floor(ms / 1e3) % 60]; b.querySelectorAll('.cir>span').forEach((s, i) => { if (s.textContent !== String(v[i])) s.textContent = v[i]; }); }), 1000);
@@ -218,7 +223,7 @@ function goalDrawer(id) {
 /* ---------- phim ---------- */
 let filmT; function film() {
  const c = cfg(), off = c.filmOff || [], G = goals().filter(g => !off.includes(g.id)), tr = trips().filter(t => (t.to || t.from) >= '2027'), sc = [], bg = (p, k) => p ? pic(p) : Fold.fill(...gpat(k));
- sc.push([c.cover ? pic(c.cover) : Fold.fill('bow', '#6d1534'), 'Tessa', c.filmT || 'My 2027', 'Một năm do chính mình viết']);
+ sc.push([c.cover ? pic(c.cover) : coverFill(c), 'Tessa', c.filmT || 'My 2027', 'Một năm do chính mình viết']);
  G.forEach(g => sc.push([bg(g.photo, g.id), areaN(g.area) || 'Mục tiêu', g.t, g.done ? 'Đã thành hiện thực' + (g.doneAt ? ' ngày ' + fmt(g.doneAt.slice(0, 10)) : '') : (g.why || (g.due ? 'Hẹn tháng ' + +g.due.slice(5, 7) + '/' + g.due.slice(0, 4) : 'Đang trên đường tới'))]));
  PL.pilGoals().forEach(p => sc.push([p.photo ? pic(p.photo) : Fold.fill(...p.pat), p.name, p.goal, p.why || 'Mục tiêu năm 2027']));
  tr.forEach(t => sc.push([bg(t.photo, t.id), 'Chuyến đi', t.name, fmt(t.from) + (t.to ? ' tới ' + fmt(t.to) : '')]));
@@ -257,7 +262,7 @@ const A = {
  del: v => { const [c, id, n] = v.split('|'); closeDrawer(); del(c, id, n); if (S.id === id) go(S.r); },
  flen: v => { F.len = +v; F.rest = false; F.left = v * 60; draw(); }, fgo: () => { F.on = !F.on; if (F.on) F.end = Date.now() + F.left * 1000; draw(); }, frs: () => { F.on = false; F.rest = false; F.left = F.len * 60; draw(); },
  edit: () => { S.edit = !S.edit; draw(); }, look: lookDrawer, lkP: v => { const [k, p] = v.split('|'); setLook(k, { p }); }, lkC: v => { const [k, c] = v.split('|'); setLook(k, { c }); }, lkHide: k => setLook(k, { hide: !look(k).hide }), lkReset: k => setLook(k, { p: null, c: null }),
- cover: async () => { const p = await pickPhoto(); if (p) setCfg({ cover: p }); },
+ cover: coverDrawer, coverPh: async () => { const p = await pickPhoto(); if (p) setCfg({ cover: p }); }, cvP: v => setCfg({ coverP: v.split('|')[1], cover: null }), cvC: v => setCfg({ coverC: v.split('|')[1], cover: null }),
  gf: v => { S.gf = v; draw(); }, ga: v => { S.ga = v; draw(); }, goal: goalDrawer, goalNew: async v => { if (S.r === 'goals' && S.id !== 'muc-tieu') go('goals', 'muc-tieu'); const id = nid('g'); await put('pl_goal', id, { t: 'Mục tiêu mới', area: v || S.ga || '', hz: ['month', 'quarter', 'year', 'long'].includes(S.gf) ? S.gf : 'year', due: '2027-12-31', steps: [], done: false, created: stamp() }); goalDrawer(id); const i = $('drawer').querySelector('input'); i.focus(); i.select(); },
  gDone: v => { const g = one('pl_goal', v); put('pl_goal', v, { done: !g.done, doneAt: g.done ? null : stamp() }); if (!g.done) toast('Một điều nữa đã thành hiện thực. Tự hào về bạn!'); }, film: () => { closeDrawer(); film(); }, filmSet,
  photo: async v => { const [c, id] = v.split('|'), p = await pickPhoto(); if (p) put(c, id, { photo: p }); },
@@ -294,7 +299,7 @@ function refresh() {
  if (typing() && !inD && !(a.form && a.form.classList.contains('add') && !a.value)) { dirty = true; return; }
  if (!FRAME[S.r]) { dirty = !$('drawer').hidden && inD && typing(); paintTone(); const m = $('main').scrollTop, nt = !inD && a && a.form && a.form.classList.contains('add') ? a.form.dataset.d : null; if (!(S.r === 'vision' && window.PLB && PLB.busy())) draw(); $('main').scrollTop = m; if (nt != null) { const i = document.querySelector('form.add[data-d="' + nt + '"] input'); i && i.focus(); } }
 }
-const MINE = /^(tasks|habits|days|holidays|pl_|vb27|app_lock)/;
+const MINE = /^(tasks|habits|days|holidays|pl_|vb27|app_lock|uni)/;
 window.PL = { habits, habTable, habOn, monGrid, mon, wrapCard, goalCards, onDay, adder, hols, tripsOn, dnav, $, esc, L, one, put, del, nid, ic, V, A, FM, S, SUB, P, page, head, go, draw, drawer, closeDrawer, toast, pic, src, upload, pickPhoto, phBox, stepsUI, goals, gcard, prog, trips, tasks, isOpen, today, pd, addD, gap, fmt, fmtW, stamp, cut, pad, iso, cds, patPick, gpat, tkRow, cfg, setCfg, AREA, areaN, chLeft, flush, typing, side, paintTone, W2, WD, later,
  async start() {
   try { if (localStorage.getItem('pl-mini')) document.body.classList.add('mini'); } catch (e) {}

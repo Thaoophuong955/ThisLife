@@ -5,7 +5,7 @@ const { $, esc, L, one, put, nid, ic, V, A, S, page, head, today, addD, fmtW, fm
 PL.STC = ['#6d1534', '#eab4c0', '#d98a9a', '#b3243f', '#1b1719', '#fbf1e9', '#6b6636', '#a9bd98', '#c0905c', '#d9ad62', '#b7a6d6', '#a5c1e4', '#2f5fb3', '#15244d'];
 /* ---------- khay ---------- */
 const box = document.createElement('aside'); box.id = 'tray'; box.hidden = true; box.setAttribute('aria-label', 'Khay sticker'); document.body.appendChild(box);
-let on = null, extra = 0, own = null, tab = 'coq', col = '';
+let on = null, extra = 0, own = null, tab = 'win', col = '';
 const thumb = n => Stk.has(n) ? Stk.svg(n, col || Stk.S[n][2]) : '<svg viewBox="0 0 100 100" aria-hidden="true">' + PL.SK[n](col || '#8fb8f0') + '</svg>';
 function paint() {
  const T = Stk.T.concat(extra ? [['sk', 'Hình cơ bản']] : []), K = tab === 'sk' ? Object.keys(PL.SK) : Object.keys(Stk.S).filter(n => Stk.S[n][1] === tab), sc = box.querySelector('.tg'), y = sc && sc.dataset.t === tab ? sc.scrollTop : 0;

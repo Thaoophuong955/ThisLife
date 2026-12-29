@@ -60,7 +60,7 @@ const S = { r: 'home', id: '', sec: { hq: 1 }, d: today(), y: 2027 };
 const V = {}, SUB = {}, frames = {};
 function side() {
  const c = cfg();
- $('side').innerHTML = '<div class="brand"><div><b>Tessa’s HQ</b><small>My own Planner 2027</small></div><button data-a="mini" aria-label="Collapse or expand menu">' + ic(document.body.classList.contains('mini') ? 'go' : 'back') + '</button></div><nav>' +
+ $('side').innerHTML = '<div class="brand"><div><b>Tessa’s 2027</b><small>The year I get everything I want</small></div><button data-a="mini" aria-label="Collapse or expand menu">' + ic(document.body.classList.contains('mini') ? 'go' : 'back') + '</button></div><nav>' +
   NAV.map(s => '<button class="sec" data-a="sec" data-v="' + s[0] + '" aria-expanded="' + !!S.sec[s[0]] + '" title="' + s[1] + '">' + ic(s[2]) + '<span>' + s[1] + '</span>' + ic('go') + '</button>' + (S.sec[s[0]] ? '<div class="subs">' + s[3].map(p => '<button class="sub' + (p[0] === S.r ? ' on" aria-current="page' : '') + '" data-a="go" data-v="' + p[0] + '">' + ic(p[2]) + p[1] + '</button>').join('') + '</div>' : '')).join('') +
   '</nav><div class="sync" id="sync"></div><div class="foot"><button data-a="find">' + ic('find') + '<span>Search</span><kbd>' + (/Mac|iP/.test(navigator.platform) ? '⌘K' : 'Ctrl K') + '</kbd></button><button data-a="go" data-v="settings">' + ic('cog') + '<span>Settings</span></button></div>'; sync();
 }

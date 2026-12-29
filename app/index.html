@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Lịch của tôi">
-<meta name="theme-color" content="#b8f5d0">
+<meta name="theme-color" content="#1f3c72">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.json">
@@ -167,6 +167,7 @@ h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(var(--tabH) + var(--safeB) + 12px);z-index:70;display:flex;justify-content:center;pointer-events:none}
 #toast div{background:#0b0b0b;color:#fff;border-radius:14px;padding:10px 14px;font-size:14.5px;pointer-events:auto;max-width:520px}
 </style>
+<script src="core/tone26.js?v=1" data-app="home"></script>
 </head>
 <body>
 
@@ -304,6 +305,9 @@ h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif}
  <div class="row"><button class="btn alt" id="hudOn">Bản đồ công nghệ</button><button class="btn alt" id="hudOff">Màu nhẹ như cũ</button></div>
  <p class="msg" id="hudMsg"></p>
 
+ <h3>💻 Planner 2027 cho máy tính</h3>
+ <p class="msg">Trên máy tính, mở địa chỉ thaoophuong955.github.io/ThisLife/planner và đăng nhập cùng tài khoản.</p>
+ <div class="row"><a class="btn alt" href="planner.html" style="text-decoration:none">Mở Planner</a></div>
  <h3>🎀 Giao diện Nhật ký và My World</h3>
  <p>Chọn riêng cho từng máy, dữ liệu không đổi.</p>
  <div class="row"><button class="btn alt" id="uiNew">Giao diện mới</button><button class="btn alt" id="uiOld">Giao diện cũ</button></div>
@@ -369,7 +373,7 @@ let signed=false;
 let tt;function toast(m,undo){const b=$('toast');b.innerHTML='<div>'+esc(m)+(undo?' <button style="margin-left:10px;font-weight:700;text-decoration:underline">Hoàn tác</button>':'')+'</div>';if(undo)b.querySelector('button').onclick=()=>{b.hidden=true;undo()};b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,undo?6000:3500)}
 
 /* ---------- tabs & khung ---------- */
-const FR={lich:'apps/lich.html?v=14#cong-viec',tien:'apps/lich.html?v=14&tab=money',tienganh:'apps/english.html?v=23',suckhoe:'suckhoe.html?v=5',nhatky:'thislife.html?v=3',thegioi:'myworld.html?v=4'};
+const FR={lich:'apps/lich.html?v=15#cong-viec',tien:'apps/lich.html?v=15&tab=money',tienganh:'apps/english.html?v=24',suckhoe:'suckhoe.html?v=6',nhatky:'thislife.html?v=3',thegioi:'myworld.html?v=4'};
 const frames={};
 const PRIV=['nhatky','thegioi'];
 let cur='today';
@@ -846,7 +850,7 @@ $('legTl').onclick=()=>leg('tl','this-life-db','this-life-journey-v1','This Life
 $('legMw').onclick=()=>leg('mw','my-world-db','my-world-v2','My World');
 $('expAll').onclick=()=>Lock.need(expAll);
 async function expAll(){const out={app:'Lich cua toi',exportedAt:stamp(),docs:{},kv:{}};
- ['tasks','habits','days','checkins','exp','fin','fin_tx','fin_plan','fin_rec','holidays','summaries','eng','eng_err','eng_word','eng_read','eng_src','eng_vid','eng_test','eng_snd','eng_week','eng_ex','uni','hl','hl_meal','hl_work','hl_body','hl_day','hl_sum','reviews','vb27','sh27'].forEach(c=>out.docs[c]=Life.docs(c));
+ ['tasks','habits','days','checkins','exp','fin','fin_tx','fin_plan','fin_rec','holidays','summaries','eng','eng_err','eng_word','eng_read','eng_src','eng_vid','eng_test','eng_snd','eng_week','eng_ex','uni','hl','hl_meal','hl_work','hl_body','hl_day','hl_sum','reviews','vb27','sh27','pl_cfg','pl_day','pl_week','pl_month','pl_goal','pl_proj','pl_chal','pl_trip','pl_nf','pl_note','pl_focus','pl_board'].forEach(c=>out.docs[c]=Life.docs(c));
  for(const[ns,k]of[['tl','this-life-journey-v1'],['mw','my-world-v2']]){const v=await Life.kvJson(ns,k);if(v)out.kv[ns+'/'+k]=v}
  const b=new Blob([JSON.stringify(out)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='lich-cua-toi-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 

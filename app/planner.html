@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Planner 2027</title>
+<meta name="theme-color" content="#5a1030">
+<link rel="icon" href="icons/planner.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/planner-192.png">
+<link rel="manifest" href="planner.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="core/config.js"></script>
+<script src="core/life.js?v=4"></script>
+<script src="core/lock.js?v=2"></script>
+<script src="core/ui26.js?v=1"></script>
+<script src="core/fold27.js?v=1"></script>
+<link rel="stylesheet" href="core/pl27.css?v=1">
+</head>
+<body>
+<div id="app">
+ <aside id="side" aria-label="Menu"></aside>
+ <div id="veil" data-a="menu" hidden></div>
+ <main id="main">
+  <header id="head"></header>
+  <div id="page"></div>
+  <div id="v-thegioi"></div>
+  <div id="frames"></div>
+ </main>
+</div>
+<div id="drawer" hidden></div>
+<div id="pal" hidden></div>
+<div id="film" hidden></div>
+<div id="login" hidden><form id="loginF"><div class="lgf"></div><h1>Planner 2027</h1><p>Dùng chung tài khoản với app trên điện thoại, dữ liệu hai bên là một.</p>
+ <input id="lEmail" type="email" autocomplete="username" placeholder="Email" aria-label="Email" required>
+ <input id="lPass" type="password" autocomplete="current-password" placeholder="Mật khẩu" aria-label="Mật khẩu" required>
+ <button class="btn" id="lGo">Đăng nhập</button><div id="lMsg" role="status"></div>
+ <button type="button" class="lnk" id="lSkip">Xem thử, chỉ lưu trên máy này</button></form></div>
+<div id="toast" role="status" hidden></div>
+<script src="core/pl27.js?v=1"></script>
+<script src="core/pl27-more.js?v=1"></script>
+<script src="core/pl27-board.js?v=1"></script>
+<script>PL.start()</script>
+</body>
+</html>

@@ -27,9 +27,9 @@ const cut = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 
 /* 5 đỉnh thật: độ cao chọn sao cho nói đủ mục tiêu là lên tới (1 phút nói = 1 mét) */
 const MT = [
-  { n: 'Hàm Lợn', at: 'Hà Nội', h: 462, c: '#b8f5d0', d: '#2f8f61' }, { n: 'Mẫu Sơn', at: 'Lạng Sơn', h: 1541, c: '#ffe7a1', d: '#a9801b' },
-  { n: 'Tây Côn Lĩnh', at: 'Hà Giang', h: 2427, c: '#ffd3c4', d: '#b8634a' }, { n: 'Fansipan', at: 'Lào Cai', h: 3143, c: '#e3dcff', d: '#6b5cb8' },
-  { n: 'Matterhorn', at: 'dãy Alps', h: 4478, c: '#cfe6ff', d: '#3c74ad' }];
+  { n: 'Hàm Lợn', at: 'Hà Nội', h: 462, c: '#d3e6e1', d: '#1f5a55' }, { n: 'Mẫu Sơn', at: 'Lạng Sơn', h: 1541, c: '#d2e3e4', d: '#23606a' },
+  { n: 'Tây Côn Lĩnh', at: 'Hà Giang', h: 2427, c: '#dbe7d6', d: '#3c6b4e' }, { n: 'Fansipan', at: 'Lào Cai', h: 3143, c: '#d2dfe6', d: '#2c5a75' },
+  { n: 'Matterhorn', at: 'dãy Alps', h: 4478, c: '#d6e4e2', d: '#1d4f5f' }];
 const BONUS = { n: 'Mont Blanc', h: 4806 };
 const STEPS = [['listen', '🎧', 'Nghe'], ['read', '📖', 'Đọc'], ['speak', '🗣️', 'Nói'], ['write', '✍️', 'Viết']], SUBS = [['sound', '👄 Âm'], ['shadow', '🦜 Nhại'], ['call', '📞 Gọi']];
 
@@ -97,11 +97,11 @@ function pano(a) {
   const W = 360, H = 118, base = 104, X = [38, 104, 172, 244, 318], y = h => base - h / 4900 * 88; let s = '';
   MT.forEach((m, i) => {
     const px = X[i], py = y(m.h), w = 34 + i * 7, ok = !!rec(C.peaks[i].summit_date).flag || SKO.every(k => posR(k) && posOf(k) > i + 1), sel = i === selP;
-    s += '<g class="pkg" data-a="peak" data-p="' + i + '" role="button" tabindex="0" aria-label="' + m.n + ' ' + num(m.h) + ' mét"><rect x="' + (px - 33) + '" y="0" width="66" height="' + H + '" fill="transparent"/><path d="M' + (px - w) + ' ' + base + ' L' + (px - w * .42) + ' ' + (py + (base - py) * .46) + ' L' + (px - w * .3) + ' ' + (py + (base - py) * .4) + ' L' + px + ' ' + py + ' L' + (px + w * .36) + ' ' + (py + (base - py) * .5) + ' L' + (px + w * .5) + ' ' + (py + (base - py) * .47) + ' L' + (px + w) + ' ' + base + 'Z" fill="' + (sel ? '#0b0b0b' : 'rgba(0,0,0,.24)') + '"/>' +
-      (ok ? '<text x="' + px + '" y="' + (py - 2) + '" font-size="13" text-anchor="middle">🚩</text>' : '') + '<text x="' + px + '" y="116" font-size="10.5" text-anchor="middle" font-weight="' + (sel ? 700 : 500) + '" fill="#0b0b0b">' + m.n + '</text></g>';
+    s += '<g class="pkg" data-a="peak" data-p="' + i + '" role="button" tabindex="0" aria-label="' + m.n + ' ' + num(m.h) + ' mét"><rect x="' + (px - 33) + '" y="0" width="66" height="' + H + '" fill="transparent"/><path d="M' + (px - w) + ' ' + base + ' L' + (px - w * .42) + ' ' + (py + (base - py) * .46) + ' L' + (px - w * .3) + ' ' + (py + (base - py) * .4) + ' L' + px + ' ' + py + ' L' + (px + w * .36) + ' ' + (py + (base - py) * .5) + ' L' + (px + w * .5) + ' ' + (py + (base - py) * .47) + ' L' + (px + w) + ' ' + base + 'Z" fill="' + (sel ? '#fffaf5' : 'rgba(255,255,255,.27)') + '"/>' +
+      (ok ? '<text x="' + px + '" y="' + (py - 2) + '" font-size="13" text-anchor="middle">🚩</text>' : '') + '<text x="' + px + '" y="116" font-size="10.5" text-anchor="middle" font-weight="' + (sel ? 700 : 500) + '" fill="#fffaf5">' + m.n + '</text></g>';
   });
   const ly = y(Math.min(a, 4900));
-  s += '<line x1="0" x2="' + W + '" y1="' + ly + '" y2="' + ly + '" stroke="#c3272d" stroke-width="1.6" stroke-dasharray="4 4"/>';
+  s += '<line x1="0" x2="' + W + '" y1="' + ly + '" y2="' + ly + '" stroke="#f0c9a0" stroke-width="1.6" stroke-dasharray="4 4"/>';
   return '<svg class="pano" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Độ cao hiện tại so với 5 đỉnh">' + s + '</svg>';
 }
 function wrap2(s, n) { const w = s.split(' '), o = ['']; for (const x of w) { const l = o[o.length - 1]; if ((l + ' ' + x).trim().length > n && l) { if (o.length === 2) { o[1] = cut(o[1] + ' ' + x, n); break; } o.push(x); } else o[o.length - 1] = (l + ' ' + x).trim(); } return o; }
@@ -116,14 +116,14 @@ function climb(i) {
   s += '<path d="M-20 ' + H + ' L20 ' + (H * .62) + ' L62 ' + (H * .5) + ' L96 ' + (H * .34) + ' L150 ' + (H * .56) + ' L380 ' + (H * .9) + ' V' + H + 'Z" fill="' + M.d + '" opacity=".13"/><path d="M380 ' + H + ' L350 ' + (H * .5) + ' L306 ' + (H * .3) + ' L262 ' + (H * .5) + ' L120 ' + H + 'Z" fill="' + M.d + '" opacity=".16"/>';
   s += '<path d="M' + cx + ' 74 L206 128 L222 134 L268 ' + (H * .42) + ' L290 ' + (H * .5) + ' L392 ' + H + ' H-32 L64 ' + (H * .53) + ' L88 ' + (H * .45) + ' L142 146 L156 130Z" fill="#fff" opacity=".82"/><path d="M' + cx + ' 74 L206 128 L196 124 L186 137 L175 126 L165 138 L156 130Z" fill="' + M.d + '" opacity=".35"/>';
   s += '<path d="' + path + '" fill="none" stroke="' + M.d + '" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 11" opacity=".8"/>';
-  s += '<text x="' + cx + '" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#0b0b0b">' + M.n + ' · ' + num(M.h) + ' m</text><g class="wk" data-a="open" data-d="' + P.summit_date + '" role="button" tabindex="0" aria-label="Ngày lên đỉnh"><circle cx="' + cx + '" cy="70" r="24" fill="transparent"/><text x="' + (cx + 5) + '" y="75" text-anchor="middle" font-size="28">' + (rec(P.summit_date).flag ? '🚩' : '🏳️') + '</text></g>';
+  s += '<text x="' + cx + '" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#15302e">' + M.n + ' · ' + num(M.h) + ' m</text><g class="wk" data-a="open" data-d="' + P.summit_date + '" role="button" tabindex="0" aria-label="Ngày lên đỉnh"><circle cx="' + cx + '" cy="70" r="24" fill="transparent"/><text x="' + (cx + 5) + '" y="75" text-anchor="middle" font-size="28">' + (rec(P.summit_date).flag ? '🚩' : '🏳️') + '</text></g>';
   ws.forEach((w, k) => {
     const [x, y] = pts[k], f = done(w), ds = weekDays(w), rest = ds.some(q => q.rest), now = ds.some(q => q.d === td), R0 = 21, L = 2 * Math.PI * R0, left = x < cx;
     const nm = wrap2(C.weeks[w].t, 19), tx = left ? x + 34 : x - 34, an = left ? 'start' : 'end';
     s += '<g class="wk" data-a="week" data-w="' + w + '" role="button" tabindex="0" aria-label="Tuần ' + w + ': ' + esc(C.weeks[w].t) + '"><circle cx="' + x + '" cy="' + y + '" r="' + R0 + '" fill="' + (f === 1 ? M.d : '#fff') + '" stroke="' + M.d + '" stroke-opacity=".3" stroke-width="5"/>' +
       (f > 0 && f < 1 ? '<circle cx="' + x + '" cy="' + y + '" r="' + R0 + '" fill="none" stroke="' + M.d + '" stroke-width="5" stroke-dasharray="' + L * f + ' ' + L + '" transform="rotate(-90 ' + x + ' ' + y + ')" stroke-linecap="round"/>' : '') +
-      '<text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" font-size="15" font-weight="700" fill="' + (f === 1 ? '#fff' : '#0b0b0b') + '">' + (f === 1 ? '✓' : w || '★') + '</text>' +
-      nm.map((l, z) => '<text x="' + tx + '" y="' + (y + (nm.length > 1 ? -3 : 1) + z * 15) + '" text-anchor="' + an + '" font-size="12.5" font-weight="' + (now ? 700 : 500) + '" fill="#0b0b0b">' + esc(l) + '</text>').join('') +
+      '<text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" font-size="15" font-weight="700" fill="' + (f === 1 ? '#fff' : '#15302e') + '">' + (f === 1 ? '✓' : w || '★') + '</text>' +
+      nm.map((l, z) => '<text x="' + tx + '" y="' + (y + (nm.length > 1 ? -3 : 1) + z * 15) + '" text-anchor="' + an + '" font-size="12.5" font-weight="' + (now ? 700 : 500) + '" fill="#15302e">' + esc(l) + '</text>').join('') +
       '<text x="' + tx + '" y="' + (y + (nm.length > 1 ? 28 : 17)) + '" text-anchor="' + an + '" font-size="11" fill="#3d3d3d">' + bn(ds) + (rest ? ' · ⛺ trạm nghỉ' : '') + (now ? ' · đang ở đây' : '') + '</text></g>';
   });
   const meAt = Math.max(0, last); if (last >= 0 || i === 0) s += '<g transform="translate(' + (pts[meAt][0] + (pts[meAt][0] < cx ? -34 : 34)) + ' ' + (pts[meAt][1] + 8) + ')"><text class="me" text-anchor="middle" font-size="25">🧗</text></g>';

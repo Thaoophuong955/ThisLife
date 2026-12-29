@@ -49,7 +49,7 @@ const NAV = [
  ['mo', 'Tiền và sức khỏe', 'money', [['money', 'Tiền', 'money'], ['health', 'Sức khỏe', 'heart']]],
  ['me', 'Đời mình', 'pen', [['journal', 'Nhật ký', 'pen'], ['world', 'My World', 'planet']]]];
 const PAGES = {}; NAV.forEach(s => s[3].forEach(p => PAGES[p[0]] = p));
-const FRAME = { english: 'apps/english.html?v=24', money: 'apps/lich.html?v=15&tab=money', health: 'suckhoe.html?v=6', journal: 'thislife.html?v=3', world: 'myworld.html?v=4' };
+const FRAME = { english: 'apps/english.html?v=25', money: 'apps/lich.html?v=16&tab=money', health: 'suckhoe.html?v=7', journal: 'thislife.html?v=3', world: 'myworld.html?v=4' };
 const LOCKED = { vision: 'thegioi', world: 'thegioi', journal: 'nhatky' };
 const S = { r: 'home', id: '', sec: { hq: 1 }, d: today(), y: 2027 };
 const V = {}, SUB = {}, frames = {};

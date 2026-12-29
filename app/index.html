@@ -167,7 +167,7 @@ h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(var(--tabH) + var(--safeB) + 12px);z-index:70;display:flex;justify-content:center;pointer-events:none}
 #toast div{background:#0b0b0b;color:#fff;border-radius:14px;padding:10px 14px;font-size:14.5px;pointer-events:auto;max-width:520px}
 </style>
-<script src="core/tone26.js?v=1" data-app="home"></script>
+<script src="core/tone26.js?v=2" data-app="home"></script>
 </head>
 <body>
 
@@ -373,7 +373,7 @@ let signed=false;
 let tt;function toast(m,undo){const b=$('toast');b.innerHTML='<div>'+esc(m)+(undo?' <button style="margin-left:10px;font-weight:700;text-decoration:underline">Hoàn tác</button>':'')+'</div>';if(undo)b.querySelector('button').onclick=()=>{b.hidden=true;undo()};b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,undo?6000:3500)}
 
 /* ---------- tabs & khung ---------- */
-const FR={lich:'apps/lich.html?v=15#cong-viec',tien:'apps/lich.html?v=15&tab=money',tienganh:'apps/english.html?v=24',suckhoe:'suckhoe.html?v=6',nhatky:'thislife.html?v=3',thegioi:'myworld.html?v=4'};
+const FR={lich:'apps/lich.html?v=16#cong-viec',tien:'apps/lich.html?v=16&tab=money',tienganh:'apps/english.html?v=25',suckhoe:'suckhoe.html?v=7',nhatky:'thislife.html?v=3',thegioi:'myworld.html?v=4'};
 const frames={};
 const PRIV=['nhatky','thegioi'];
 let cur='today';

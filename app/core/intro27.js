@@ -32,7 +32,7 @@ const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.g
 const CSS = `#intro{position:fixed;inset:0;z-index:120;overflow:hidden;color:#fff1ec;cursor:pointer;user-select:none;-webkit-user-select:none}
 #intro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #intro .gl{pointer-events:none;transition:opacity .4s}#intro.bye .gl{opacity:0}
-#intro .tx{position:absolute;left:0;right:0;top:9vh;text-align:center;transition:opacity .5s ease,transform .9s cubic-bezier(.5,0,.8,.4)}
+#intro .tx{position:absolute;left:0;right:0;top:7.5vh;text-align:center;transition:opacity .5s ease,transform .9s cubic-bezier(.5,0,.8,.4)}
 #intro.bye .tx{opacity:0;transform:scale(1.12)}
 #intro svg{display:block;margin:0 auto;overflow:visible}
 #intro .hi{height:min(27vh,20vw);max-width:88vw;filter:drop-shadow(0 0 22px rgba(240,190,120,.3))}
@@ -82,7 +82,7 @@ function play() {
  const ll = (la, lo) => [Math.cos(la * RAD) * Math.cos(lo * RAD), Math.cos(la * RAD) * Math.sin(lo * RAD), Math.sin(la * RAD)];
  const HN = ll(21.03, 105.85), arcs = [[35.01, 135.77, 1.9], [30.29, 120.16, 2.1], [1.35, 103.82, 2.25], [48.86, 2.35, 2.4], [25.2, 55.27, 2.7]].map(q => { const b = ll(q[0], q[1]), w = Math.acos(cl(HN[0] * b[0] + HN[1] * b[1] + HN[2] * b[2], -1, 1)), n = 44, pt = []; for (let i = 0; i <= n; i++) { const s = i / n, k1 = Math.sin((1 - s) * w) / Math.sin(w), k2 = Math.sin(s * w) / Math.sin(w), h = 1 + Math.sin(s * Math.PI) * (w > 1 ? .025 : w * .14); pt.push([(HN[0] * k1 + b[0] * k2) * h, (HN[1] * k1 + b[1] * k2) * h, (HN[2] * k1 + b[2] * k2) * h]); } return { pt, at: q[2], end: b }; });
  function size() {
-  W = innerWidth; H = innerHeight; D = Math.min(devicePixelRatio || 1, 2); cv.width = W * D; cv.height = H * D; gv.width = W * D; gv.height = H * D; sr = null; R = Math.max(H * .62, W * .4); cx = W / 2; cy = H * .57 + R;
+  W = innerWidth; H = innerHeight; D = Math.min(devicePixelRatio || 1, 2); cv.width = W * D; cv.height = H * D; gv.width = W * D; gv.height = H * D; sr = null; R = Math.max(H * .62, W * .4); cx = W / 2; { const q = el.querySelector('.tx'); cy = Math.max(H * .57, q.offsetTop + q.offsetHeight + 24) + R; }
   bg = document.createElement('canvas'); bg.width = W; bg.height = H; const q = bg.getContext('2d'); let g = q.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#17040d'); g.addColorStop(.36, '#350820'); g.addColorStop(.6, '#5f1433'); g.addColorStop(1, '#480c27'); q.fillStyle = g; q.fillRect(0, 0, W, H);
   const cloud = (a, b, r, c, sx, rot) => { q.save(); q.translate(a, b); q.rotate(rot || 0); q.scale(sx || 1, 1); const k = q.createRadialGradient(0, 0, 0, 0, 0, r); k.addColorStop(0, c); k.addColorStop(1, c.replace(/[\d.]+\)$/, '0)')); q.fillStyle = k; q.fillRect(-r, -r, 2 * r, 2 * r); q.restore(); };
   cloud(W * .16, H * .3, H * .42, 'rgba(150,42,80,.24)', 1.9, -.4); cloud(W * .84, H * .2, H * .4, 'rgba(190,110,104,.15)', 1.8, -.45); cloud(W * .55, H * .1, H * .3, 'rgba(120,30,80,.4)', 2.4, -.3); cloud(W * .5, H * .62, H * .5, 'rgba(232,180,130,.2)', 2.2);

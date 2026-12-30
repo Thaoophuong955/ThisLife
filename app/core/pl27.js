@@ -66,7 +66,7 @@ function side() {
 }
 function sync() { const s = Life.syncState(), b = $('sync'); if (b) b.textContent = !Life.sb ? 'Saved on this device only' : S.guest ? 'Not signed in, saved on this device only' : s.error ? 'Couldn\'t sync yet, will try again' : s.pending ? 'Saving…' : 'Synced with your phone'; }
 function head(t, sub, extra) { sub = sub ? one1(String(sub)) : sub;
- $('head').innerHTML = '<button class="icb mb" data-a="menu" aria-label="Open menu">' + ic('menu') + '</button>' + (S.id ? '<button class="icb" data-a="go" data-v="' + S.r + '" aria-label="Back">' + ic('back') + '</button>' : '') + '<div class="ti"><h1>' + esc(t) + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (extra || '') + (/^(today|week|month)$/.test(S.r) && window.Stk ? '<button class="pill" data-a="stkOpen">' + ic('heart') + 'Sticker</button>' : '') + '<button class="pill hs" data-a="go" data-v="today">' + ic('sun') + 'Today</button><button class="icb" data-a="find" aria-label="Search">' + ic('find') + '</button><button class="icb" data-a="dark" aria-label="Switch light or dark">' + ic(document.body.dataset.dark === '1' ? 'sun' : 'moon') + '</button>';
+ $('head').innerHTML = '<button class="icb mb" data-a="menu" aria-label="Open menu">' + ic('menu') + '</button>' + (S.id ? '<button class="icb" data-a="go" data-v="' + S.r + '" aria-label="Back">' + ic('back') + '</button>' : '') + '<div class="ti"><h1>' + esc(t) + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (extra || '') + (/^(today|week|month)$/.test(S.r) && window.Stk ? '<button class="pill" data-a="stkOpen">' + ic('heart') + 'Sticker</button>' : '') + (PL.handBtn ? PL.handBtn() : '') + '<button class="pill hs" data-a="go" data-v="today">' + ic('sun') + 'Today</button><button class="icb" data-a="find" aria-label="Search">' + ic('find') + '</button><button class="icb" data-a="dark" aria-label="Switch light or dark">' + ic(document.body.dataset.dark === '1' ? 'sun' : 'moon') + '</button>';
 }
 function paintTone() { const c = cfg(); document.body.dataset.tone = c.tone || 'plum'; let d = null; try { d = localStorage.getItem('pl-dark'); } catch (e) {} document.body.dataset.dark = d || '0'; }
 
@@ -90,7 +90,7 @@ function draw() {
  if (lk && !Lock.pass()) { if (S.r === 'vision') head('Vision board'); Lock.tab(lk, draw); return; }
  if (Lock.active()) Lock.close();
  if (fr) { if (!frames[S.r]) { const f = document.createElement('iframe'); f.src = fr; f.title = PAGES[S.r][1]; f.className = 'on'; if (lk) f.id = 'fr-' + S.r; f.allow = 'microphone; autoplay; fullscreen; clipboard-write'; frames[S.r] = f; $('frames').appendChild(f); } else try { frames[S.r].contentWindow.postMessage({ t: 'life-activate' }, location.origin); } catch (e) {} return; }
- V[S.r](); if (PL.deco) PL.deco();
+ V[S.r](); if (PL.inkUp) PL.inkUp(); if (PL.deco) PL.deco();
 }
 const page = h => { $('page').innerHTML = one1(h); };
 // ghi chú tự lưu: <textarea data-auto="coll|id|trường">
@@ -277,7 +277,7 @@ const FM = {
  saveHab: f => { const id = f.dataset.id, o = { name: f.elements.name.value.trim(), emoji: f.emoji.value.trim(), target: Math.max(1, Math.min(7, +f.target.value || 3)), pl: f.elements.pl.value || null }; if (!o.name) return; if (!id) { o.added = today(); o.order = habits().length + 1; } put('habits', id || nid('h'), o); closeDrawer(); },
  stA: f => { const t = f.t.value.trim(); if (!t) return; const x = one(f.dataset.c, f.dataset.id); S.refocus = 1; put(f.dataset.c, f.dataset.id, { steps: (x.steps || []).concat([{ t, d: false }]) }); f.t.value = ''; }
 };
-document.addEventListener('click', e => { if (e.target.id === 'drawer') { closeDrawer(); return; } const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const f = A[b.dataset.a]; if (f) f(b.dataset.v, b, e); });
+document.addEventListener('click', e => { if (e.target.id === 'drawer') { closeDrawer(); return; } const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const ae = document.activeElement; if (typing() && !b.contains(ae) && !b.closest('[data-ml]') && !$('drawer').contains(ae)) ae.blur(); const f = A[b.dataset.a]; if (f) f(b.dataset.v, b, e); });
 document.addEventListener('submit', e => { const f = e.target; if (f.dataset.f && FM[f.dataset.f]) { e.preventDefault(); FM[f.dataset.f](f); } });
 document.addEventListener('input', e => { const t = e.target; if (t.dataset.auto) auto(t); else if (t.dataset.top != null) { clearTimeout(S.tt); const d = S.id || today(); S.tt = setTimeout(() => put('pl_day', d, { top: [...document.querySelectorAll('[data-top]')].map(i => i.value) }), 400); } });
 document.addEventListener('change', e => { const t = e.target; if (t.dataset.set) { const [c, id, f] = t.dataset.set.split('|'); put(c, id, { [f]: t.value }); } else if (t.dataset.ft != null) { F.t = t.value; draw(); } else if (t.dataset.foff) { const o = new Set(cfg().filmOff || []); t.checked ? o.delete(t.dataset.foff) : o.add(t.dataset.foff); setCfg({ filmOff: [...o] }); } });
@@ -314,7 +314,7 @@ window.PL = { habits, habTable, habOn, monGrid, mon, wrapCard, goalCards, onDay,
   Lock.mount({ onLock() { closeDrawer(); if (LOCKED[S.r]) { if (S.r === 'vision') { $('v-thegioi').innerHTML = ''; if (window.PLB) PLB.leave(); } draw(); } }, onOpen() { if (LOCKED[S.r]) draw(); } });
   addEventListener('hashchange', route); route();
   const u = await Life.uid(); let sk = 0; try { sk = sessionStorage.getItem('life-skip'); } catch (e) {} S.guest = !u; $('login').hidden = !!u || !!sk; side();
-  Life.onChange(e => { if (e.colls.some(c => MINE.test(c))) later(); }); Life.onSync(sync);
+  Life.onChange(e => { if (e.colls.some(c => c !== 'pl_ink' && MINE.test(c))) later(); }); Life.onSync(sync);
   Life.onPhotos(() => document.querySelectorAll('img[data-ph]').forEach(i => { const s = Life.photoSrc(i.dataset.ph); if (i.src !== s) i.src = s; }));
   Life.ready.then(later); setInterval(() => { if (today() !== last) { if (S.d === last) S.d = today(); last = today(); later(); } }, 30000);
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

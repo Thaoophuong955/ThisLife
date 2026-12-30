@@ -1188,13 +1188,15 @@ ${F.hist.map(h=>'Người dùng: '+h.u+'\nTrợ lý: '+h.a).join('\n')||'(chưa 
 Tin nhắn mới: """${text}"""
 
 Quy tắc:
+- Đọc "Trò chuyện gần đây" trước. Tin nhắn mới ngắn hoặc thiếu ý ("hôm nay 3 triệu", "thu phụ nhé", "ừ") là câu trả lời cho điều bạn vừa hỏi: ghép các tin lại (số tiền ở tin này, loại và nơi nhận ở tin kia) rồi làm luôn. KHÔNG hỏi lại điều họ đã nói ở bất kỳ tin nào. Chỉ hỏi khi thiếu số tiền hoặc không biết là thu hay chi; thiếu ngày thì lấy hôm nay. Đã ghi rồi ([App đã làm: ...] hoặc có trong sổ) thì không ghi lại.
+- Tiền nhận hộ, giữ hộ người khác (vd khách cọc phòng nhưng một phần phải trả mẹ) → chỉ ghi "in" phần thuộc về người dùng, nhắc để riêng phần còn lại.
 - Tiền: "k"=nghìn, "tr/triệu/củ"=triệu, "1tr2"=1.200.000. amount luôn là số nguyên VND.
 - Chi tiêu → op tx_add type "out", chọn đúng danh mục; nguồn: "quẹt thẻ/thẻ"→card, "momo trả sau/ví trả sau"→momo, "tiền mặt/ck/chuyển khoản/tài khoản/quét QR"→bank (đều là tiền sẵn có, người dùng không phân biệt). Người dùng KHÔNG nói cách trả → bỏ hẳn trường src (app sẽ hỏi bằng nút bấm), đừng tự đoán. Một tin có thể nhiều khoản.
 - Thanh toán thẻ tín dụng → tx_add type "pay", cat "trano"; trả MoMo → type "pay", cat "tramomo"; trả lại tiền đã mượn bạn bè, người thân → type "pay", cat "tranguoi" (không làm giảm nợ thẻ); src bank (không tính là chi).
 - Ưu tiên trả nợ: khoản nhỏ, phí trễ hạn cao (MoMo) dứt điểm trước nếu được, rồi dồn vào thẻ tín dụng; luôn trả tối thiểu đúng hạn cả hai.
 - Lương về → tx_add type "in" cat "luong", không cộng thêm vào quỹ (lương đã nằm trong plan).
 - ${ownTxt()} Chuyển tiền qua lại giữa các tài khoản của chính người dùng, rút tiền mặt → KHÔNG ghi thu hay chi, giải thích 1 câu, ops rỗng.
-- Tiền ngoài lương (thưởng, thu phụ, hoàn tiền) → chỉ ghi tx_add "in", CHƯA chia vào quỹ. Trong reply đề xuất cách chia bằng số tiền cụ thể, cộng lại đúng bằng khoản vừa nhận, mỗi dòng kèm lý do ngắn, dựa trên tình hình thật ở trên. Thứ tự: (1) bù khoản cố định, khoản đến hạn hoặc quỹ đang âm tháng này; (2) dứt điểm MoMo; (3) trả thẻ tín dụng (lãi khoảng 22%/năm nên ưu tiên trước tiết kiệm và trả trước nợ nhà); (4) hết nợ thẻ rồi mới dồn quỹ dự phòng tới 1 tháng rồi 3 tháng chi phí thiết yếu; (5) sau đó mới trả trước nợ nhà (nhắc hỏi phí trả trước hạn). Thưởng cho bản thân tối đa 5–10%. Kết bằng câu hỏi "Chia như vậy nhé?".
+- Tiền ngoài lương (thưởng, thu phụ, hoàn tiền) → chỉ ghi tx_add "in", CHƯA chia vào quỹ. Trong reply đề xuất cách chia bằng số tiền cụ thể, cộng lại đúng bằng khoản vừa nhận, mỗi dòng kèm lý do ngắn, dựa trên tình hình thật ở trên. Thứ tự: (1) bù khoản cố định, khoản đến hạn hoặc quỹ đang âm tháng này; (2) dứt điểm MoMo; (3) trả thẻ tín dụng (lãi khoảng 22%/năm nên ưu tiên trước tiết kiệm và trả trước nợ nhà); (4) hết nợ thẻ rồi mới dồn quỹ dự phòng tới 1 tháng rồi 3 tháng chi phí thiết yếu; (5) sau đó mới trả trước nợ nhà (nhắc hỏi phí trả trước hạn). Thưởng cho bản thân tối đa 5–10%. Kết bằng câu hỏi "Chia như vậy nhé?". Riêng khi người dùng ĐÃ tự nói cách chia → làm theo luôn, không đề xuất lại: tx_add "in" cộng alloc_add cho từng quỹ (phần trả thẻ → quỹ trano).
 - Người dùng đồng ý cách chia vừa đề xuất (hoặc sửa số) → alloc_add cho từng quỹ theo số đã chốt, KHÔNG ghi lại khoản thu. Nhắc chuyển tiền/trả thẻ thật ngay hôm nay; khi nào họ báo đã trả mới ghi tx_add "pay".
 - Sau khoản chi: tự chọn đúng danh mục để tiền vào đúng quỹ, reply 1–2 câu nói đã xếp vào quỹ nào. App TỰ hiện số còn lại của tuần và tháng ngay bên dưới, nên đừng tự tính lại các số đó. Nếu khoản này làm quỹ âm, vượt mức tuần hoặc quẹt thẻ ngoài gói đăng ký → nhắc thẳng, nhẹ nhàng, kèm 1 việc cụ thể nên làm; muốn bù thì đề xuất alloc_move và hỏi trước, chưa tự chuyển (không lấy từ quỹ fixed hay debt).
 - Không rõ khoản chi thuộc mục nào → vẫn ghi vào mục gần nhất và hỏi lại 1 câu có đúng không.
@@ -1296,16 +1298,17 @@ async function sendFin(text){
  if(im.length){const g=document.createElement('div');g.className='pick';im.forEach(x=>{const d=document.createElement('div'),i=document.createElement('img');d.className='ph';i.src=x.url;i.alt='Ảnh đã gửi';d.appendChild(i);g.appendChild(d)});ub.appendChild(g)}
  const w=bubble('a wait',im.length?'Đang đọc ảnh…':'Đang tính…');
  try{let r;
+  let again=x=>sample(finPrompt(text)+x,{modelTier:'default',cache:false});
   if(im.length){const b64=[];for(const x of im)b64.push(await SaoKe.readImg(x.file));
    const tx=text||'Ghi giao dịch trong ảnh giúp mình.';
-   r=await window.Life.ai({messages:[{role:'user',content:[...b64.map(d=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:d}})),{type:'text',text:finPrompt(tx)+imgRule(im.length)}]}],max_tokens:3000})}
+   const go=x=>window.Life.ai({messages:[{role:'user',content:[...b64.map(d=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:d}})),{type:'text',text:finPrompt(tx)+imgRule(im.length)+x}]}],max_tokens:3000});again=go;r=await go('')}
   else r=await sample(finPrompt(text),{modelTier:'default',cache:false});
-  const out=parseOut(r&&r.text);
-  if(!out){w.className='m a';w.textContent=(r&&r.text)||'Mình chưa hiểu, bạn nói lại giúp mình nhé.';return}
-  w.className='m a';w.textContent=out.reply||'Xong.';F.hist.push({u:text+(im.length?' [kèm '+im.length+' ảnh]':''),a:out.reply||''});F.hist=F.hist.slice(-6);
-  if(out.ops&&out.ops.length){const b=await runFinOps(out.ops);
+  const out=await askOut(r,again);
+  const rp=plain(out.reply),hx={u:text+(im.length?' [kèm '+im.length+' ảnh]':''),a:rp};
+  w.className='m a';w.textContent=rp||'Xong.';F.hist.push(hx);F.hist=F.hist.slice(-10);
+  if(out.ops&&out.ops.length){const b=await runFinOps(out.ops);hx.a+=b.done.length?' [App đã làm: '+b.done.join('; ')+']':' [App chưa làm được thao tác nào]';
    if(b.done.length){const box=document.createElement('div');box.className='done';const ul=document.createElement('ul');b.done.forEach(x=>{const li=document.createElement('li');li.textContent=x;ul.appendChild(li)});box.appendChild(ul);
-    if(b.undo.length){const u=document.createElement('button');u.textContent='Hoàn tác';u.onclick=async()=>{u.disabled=true;try{for(const f of b.undo.slice().reverse())await f();u.textContent='Đã hoàn tác'}catch(e){u.disabled=false;u.textContent='Hoàn tác thất bại — thử lại'}};box.appendChild(u)}
+    if(b.undo.length){const u=document.createElement('button');u.textContent='Hoàn tác';u.onclick=async()=>{u.disabled=true;try{for(const f of b.undo.slice().reverse())await f();u.textContent='Đã hoàn tác';hx.a+=' [Người dùng đã bấm hoàn tác các thao tác này]'}catch(e){u.disabled=false;u.textContent='Hoàn tác thất bại — thử lại'}};box.appendChild(u)}
     w.appendChild(box);
     if(b.outs.length){await new Promise(r=>setTimeout(r,60));paintTx(w,box,b)}}}
  }catch(e){w.className='m a err';w.textContent=e&&e.code==='rate_limited'?'Claude đang bận, thử lại sau ít phút.':e&&e.code==='not_granted'?(e.message||'Chưa có Claude API key — vào ⚙️ Cài đặt.')+'':'Có lỗi: '+(e&&e.message||'không rõ')+'. Thử lại nhé.';console.warn(e);if(im.length){finImgs=im.concat(finImgs).slice(0,6);drawFin();if(!$('inp').value)$('inp').value=text}}
@@ -1445,8 +1448,21 @@ Quy tắc:
 
 Chỉ trả về DUY NHẤT một JSON hợp lệ, không markdown:
 {"reply":"...","ops":[{"op":"add","cal":"work","task":"...","group":null,"deadline":"YYYY-MM-DD","end":null,"time":null,"priority":"P2","status":"Chưa làm","people":null,"note":null},{"op":"update","id":"w-12","set":{"status":"Xong"}},{"op":"habit_check","habit":"gym","date":"YYYY-MM-DD","done":true},{"op":"exp_add","text":"...","date":"YYYY-MM-DD","emoji":"✨"}]}`}
-function parseOut(t){if(!t)return null;let s=String(t).trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
- const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)return null;try{return JSON.parse(s.slice(a,b+1))}catch(e){return null}}
+/* Đọc JSON Claude trả về, chịu được lời dẫn ở ngoài, xuống dòng thật và dấu " chưa thoát trong chuỗi */
+function fixJson(s){let o='',q=false;for(let i=0;i<s.length;i++){const c=s[i];
+ if(!q){o+=c;if(c==='"')q=true;continue}
+ if(c==='\\'){o+=c+(s[++i]||'');continue}
+ if(c==='"'){if(/^\s*([:}\]]|,\s*["{[]|$)/.test(s.slice(i+1))){q=false;o+=c}else o+='\\"';continue}
+ o+=c==='\n'?'\\n':c==='\r'?'':c==='\t'?' ':c}return o}
+function parseOut(t){if(!t)return null;const s=String(t),b=s.lastIndexOf('}'),from=[];
+ const k=s.search(/\{\s*"(reply|ops)"/);if(k>=0)from.push(k);const f=s.indexOf('{');if(f>=0&&f!==k)from.push(f);
+ for(const a of from){if(b<a)continue;const x=s.slice(a,b+1);for(const y of [x,fixJson(x)]){try{const o=JSON.parse(y);if(o&&typeof o==='object'&&('reply' in o||Array.isArray(o.ops)))return o}catch(e){}}}
+ return null}
+const plain=t=>String(t||'').replace(/\*\*(.+?)\*\*/g,'$1');
+/* Trả lời sai định dạng thì nhờ viết lại một lần; vẫn hỏng thì chỉ giữ phần lời, không bao giờ hiện JSON */
+async function askOut(r,again){const t=(r&&r.text)||'';let o=parseOut(t);if(o)return o;
+ if(t){try{const r2=await again('\n\nBạn vừa trả lời tin nhắn này nhưng sai định dạng, app chưa thực hiện thao tác nào:\n"""'+t.slice(0,4000)+'"""\nViết lại đúng nội dung và thao tác đó thành DUY NHẤT một JSON hợp lệ {"reply":"...","ops":[...]}, không có chữ nào bên ngoài.');o=parseOut(r2&&r2.text);if(o)return o}catch(e){console.warn(e)}}
+ return {reply:(t.split(/```|\{\s*"(?:reply|ops)"/)[0].trim()||'Mình chưa hiểu, bạn nói lại giúp mình nhé.')+'\n\n(Mình chưa ghi hay sửa gì cả.)',ops:[]}}
 async function runOps(ops){
  const done=[],undo=[];
  for(const o of ops||[]){
@@ -1484,10 +1500,9 @@ async function send(text){
  bubble('u',text);const w=bubble('a wait','Đang xếp lịch…');
  try{
   const r=await sample(prompt(text),{modelTier:'default',cache:false});
-  const out=parseOut(r&&r.text);
-  if(!out){w.className='m a';w.textContent=(r&&r.text)||'Mình chưa hiểu, bạn nói lại giúp mình nhé.';return}
-  w.className='m a';w.textContent=out.reply||'Xong.';
-  S.hist.push({u:text,a:out.reply||''});S.hist=S.hist.slice(-6);
+  const out=await askOut(r,x=>sample(prompt(text)+x,{modelTier:'default',cache:false}));
+  const rp=plain(out.reply);w.className='m a';w.textContent=rp||'Xong.';
+  S.hist.push({u:text,a:rp});S.hist=S.hist.slice(-10);
   if(out.ops&&out.ops.length){
    const b=await runOps(out.ops);
    if(b&&b.done.length){const box=document.createElement('div');box.className='done';

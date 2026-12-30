@@ -48,11 +48,11 @@ const adder = (d, ph, k) => '<form class="add" data-f="addTask" data-d="' + (d |
 /* ---------- menu ---------- */
 const NAV = [
  ['hq', 'Headquarters', 'home', [['home', 'Home', 'home'], ['reflect', 'Daily reflection', 'moon'], ['week', 'Week', 'week'], ['month', 'Month', 'cal'], ['year', 'Year', 'grid'], ['tasks', 'Tasks', 'check'], ['focus', 'Focus timer', 'clock']]],
- ['gr', 'Goals', 'target', [['goals', 'Goals', 'target'], ['vision', 'Vision board', 'img'], ['habits', 'Habits', 'loop']]],
- ['li', 'Lifestyle', 'plane', [['trips', 'Trips', 'plane'], ['projects', 'Projects', 'bag'], ['challenges', 'Challenges', 'cup']]],
+ ['gr', 'Goals', 'target', [['goals', 'Goals', 'target'], ['vision', 'Vision board', 'img']]],
+ ['li', 'Lifestyle', 'plane', [['trips', 'Trips', 'plane'], ['projects', 'Projects', 'bag'], ['habits', 'Habits', 'loop'], ['challenges', 'Challenges', 'cup'], ['money', 'Money', 'money'], ['health', 'Health', 'heart']]],
  ['st', 'Learn and write', 'book', [['uni', 'My University', 'brain'], ['english', 'English', 'book'], ['notes', 'Notes', 'note']]],
- ['mo', 'Money and health', 'money', [['money', 'Money', 'money'], ['health', 'Health', 'heart']]],
- ['me', 'My life', 'pen', [['journal', 'Journal', 'pen'], ['world', 'My World', 'planet']]]];
+ ['jr', 'Journal', 'pen', [['journal', 'Journal', 'pen']]],
+ ['mw', 'My World', 'planet', [['world', 'My World', 'planet']]]];
 const PAGES = {}; NAV.forEach(s => s[3].forEach(p => PAGES[p[0]] = p));
 const FRAME = { english: 'apps/english.html?v=25', money: 'apps/lich.html?v=16&tab=money', health: 'suckhoe.html?v=7', journal: 'thislife.html?v=3', world: 'myworld.html?v=4' };
 const LOCKED = { vision: 'thegioi', world: 'thegioi', journal: 'nhatky' };
@@ -61,7 +61,7 @@ const V = {}, SUB = {}, frames = {};
 function side() {
  const c = cfg();
  $('side').innerHTML = '<div class="brand"><div><b>Tessa’s 2027</b><small>The year I get<br>everything I want</small></div><button data-a="mini" aria-label="Collapse or expand menu">' + ic(document.body.classList.contains('mini') ? 'go' : 'back') + '</button></div><nav>' +
-  NAV.map(s => '<button class="sec" data-a="sec" data-v="' + s[0] + '" aria-expanded="' + !!S.sec[s[0]] + '" title="' + s[1] + '">' + ic(s[2]) + '<span>' + s[1] + '</span>' + ic('go') + '</button>' + (S.sec[s[0]] ? '<div class="subs">' + s[3].map(p => '<button class="sub' + (p[0] === S.r ? ' on" aria-current="page' : '') + '" data-a="go" data-v="' + p[0] + '">' + ic(p[2]) + p[1] + '</button>').join('') + '</div>' : '')).join('') +
+  NAV.map(s => s[3].length === 1 ? '<button class="sec one' + (s[3][0][0] === S.r ? ' on" aria-current="page' : '') + '" data-a="go" data-v="' + s[3][0][0] + '" title="' + s[1] + '">' + ic(s[2]) + '<span>' + s[1] + '</span></button>' : '<button class="sec" data-a="sec" data-v="' + s[0] + '" aria-expanded="' + !!S.sec[s[0]] + '" title="' + s[1] + '">' + ic(s[2]) + '<span>' + s[1] + '</span>' + ic('go') + '</button>' + (S.sec[s[0]] ? '<div class="subs">' + s[3].map(p => '<button class="sub' + (p[0] === S.r ? ' on" aria-current="page' : '') + '" data-a="go" data-v="' + p[0] + '">' + ic(p[2]) + p[1] + '</button>').join('') + '</div>' : '')).join('') +
   '</nav><div class="sync" id="sync"></div><div class="foot"><button data-a="find">' + ic('find') + '<span>Search</span><kbd>' + (/Mac|iP/.test(navigator.platform) ? '⌘K' : 'Ctrl K') + '</kbd></button><button data-a="go" data-v="settings">' + ic('cog') + '<span>Settings</span></button></div>'; sync();
 }
 function sync() { const s = Life.syncState(), b = $('sync'); if (b) b.textContent = !Life.sb ? 'Saved on this device only' : S.guest ? 'Not signed in, saved on this device only' : s.error ? 'Couldn\'t sync yet, will try again' : s.pending ? 'Saving…' : 'Synced with your phone'; }
@@ -74,7 +74,7 @@ function paintTone() { const c = cfg(); document.body.dataset.tone = c.tone || '
 function go(r, id) { location.hash = '#/' + r + (id ? '/' + encodeURIComponent(id) : ''); }
 function route() {
  const m = location.hash.replace(/^#\/?/, '').split('/'), r = m[0] === 'today' ? 'reflect' : m[0] || 'home', pr = S.r;
- S.r = V[r] || FRAME[r] ? r : 'home'; S.id = decodeURIComponent(m[1] || '');
+ S.r = V[r] || FRAME[r] ? r : 'home'; S.id = decodeURIComponent(m[1] || ''); if (S.r === 'goals' && S.id === 'thoi-quen') { S.r = 'habits'; S.id = ''; }
  const s = NAV.find(n => n[3].some(p => p[0] === S.r)); if (s) S.sec = { [s[0]]: 1 };
  document.body.classList.remove('menu'); $('veil').hidden = true; closeDrawer(); if (window.PLB) PLB.leave(); if (PL.trayShut) PL.trayShut();
  side(); draw(); if (pr !== S.r || S.id) $('main').scrollTop = 0;
@@ -184,9 +184,9 @@ const habits = () => L('habits').filter(h => h.name && !h.archived).sort((a, b) 
 function setHab(id, d) { if (d > today()) return; const x = one('days', d) || {}, h = Object.assign({}, x.h); h[id] = !h[id]; put('days', d, { h, updated: stamp() }); }
 function habTable(from, n, only) { const H = only || habits(), t = today(), ds = Array.from({ length: n }, (_, i) => addD(from, i)); return H.length ? '<div class="hbw"><table class="hb"><tr><th></th>' + ds.map(d => '<th class="' + (d === t ? 'td' : '') + '">' + (n > 7 ? pd(d).getDate() : W2[(pd(d).getDay() + 6) % 7][0]) + '</th>').join('') + '</tr>' + H.map(h => '<tr><td>' + esc((h.emoji || '') + ' ' + cut(h.name, 18)) + '</td>' + ds.map(d => { const on = habOn(h.id, d); return '<td><button class="c' + (on ? ' on' : '') + '" data-a="hab" data-v="' + esc(h.id) + '|' + d + '" aria-pressed="' + on + '" aria-label="' + esc(h.name) + ', ' + fmtW(d) + '"' + (d > t ? ' disabled' : '') + '>' + (on ? ic('tick') : '') + '</button></td>'; }).join('') + '</tr>').join('') + '</table></div>' : '<p class="empty">No habits yet.</p>'; }
 V.habits = () => {
- const d0 = S.d.slice(0, 8) + '01', m = pd(d0).getMonth(), n = new Date(pd(d0).getFullYear(), m + 1, 0).getDate(), w = mon(today());
+ const d0 = S.d.slice(0, 8) + '01', m = pd(d0).getMonth(), w = mon(today());
  head('Habits', MF[m] + ' ' + pd(d0).getFullYear(), dnav());
- page('<section class="card">' + habTable(d0, n) + '</section><div class="g3" style="margin-top:18px">' + habits().map(h => { const c = L('days').filter(x => x.id >= w && x.h && x.h[h.id]).length, tg = h.target || 3; let st = 0, d = today(); if (!habOn(h.id, d)) d = addD(d, -1); while (habOn(h.id, d)) { st++; d = addD(d, -1); } return '<section class="card"><h2><span>' + esc((h.emoji || '') + ' ' + h.name) + '</span><button class="lnk" style="font:600 14px Be Vietnam Pro,sans-serif" data-a="habEd" data-v="' + esc(h.id) + '">Edit</button></h2><p class="mut">This week ' + c + '/' + tg + ' times' + (st > 1 ? ', streak of ' + st + ' days' : '') + '</p><div class="bar" style="margin-top:12px"><i style="width:' + Math.min(100, 100 * c / tg) + '%"></i></div></section>'; }).join('') + '<button class="card" data-a="habEd" style="text-align:center;font-weight:600;min-height:120px">+ Add habit</button></div>');
+ page('<div class="g3 hbc">' + habits().map(h => { const c = L('days').filter(x => x.id >= w && x.h && x.h[h.id]).length, tg = h.target || 3; let st = 0, d = today(); if (!habOn(h.id, d)) d = addD(d, -1); while (habOn(h.id, d)) { st++; d = addD(d, -1); } return '<section class="card"><h2><span>' + esc((h.emoji || '') + ' ' + h.name) + '</span><button class="lnk" style="font:600 14px Be Vietnam Pro,sans-serif" data-a="habEd" data-v="' + esc(h.id) + '">Edit</button></h2><p class="mut">This week ' + c + '/' + tg + ' times' + (st > 1 ? ', streak of ' + st + ' days' : '') + '</p><div class="bar" style="margin-top:12px"><i style="width:' + Math.min(100, 100 * c / tg) + '%"></i></div></section>'; }).join('') + '<button class="card" data-a="habEd" style="text-align:center;font-weight:600;min-height:120px">+ Add habit</button></div><div style="height:18px"></div>' + PL.habMonth()); PL.growAll();
 };
 function habDrawer(id) { const h = id ? one('habits', id) : {}; drawer(id ? 'Edit habit' : 'New habit', '<form data-f="saveHab" data-id="' + esc(id || '') + '"><div style="display:grid;grid-template-columns:90px 1fr;gap:12px"><label class="f"><span>Icon</span><input name="emoji" value="' + esc(h.emoji || '🌷') + '"></label><label class="f"><span>Name</span><input name="name" value="' + esc(h.name || '') + '" required></label></div><label class="f"><span>Weekly goal (times)</span><input type="number" min="1" max="7" name="target" value="' + (h.target || 3) + '"></label><label class="f"><span>Pillar</span><select name="pl"><option value="">Not sorted</option>' + (PL.PIL || []).map(p => '<option value="' + p[0] + '"' + (h.pl === p[0] ? ' selected' : '') + '>' + p[1] + ', ' + p[2].toLowerCase() + '</option>').join('') + '</select></label><p class="mut sm" style="margin-top:10px">This habit also shows in the phone app.</p><div class="row" style="margin-top:20px"><button class="btn">Save</button>' + (id ? '<span class="sp"></span><button type="button" class="lnk bad" data-a="habArc" data-v="' + esc(id) + '">Archive</button>' : '') + '</div></form>'); }
 

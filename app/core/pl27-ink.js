@@ -7,7 +7,7 @@ const { $, esc, L, put, S, A, toast } = PL, C = 'pl_ink', M = new Map();
 const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
 let on = ls('pl-hand') === '1', T = { t: 'pen', c: 0, w: 1, f: false }, cur = null, U = [], R = [], pend = new Map(), loaded = false;
 try { Object.assign(T, JSON.parse(ls('pl-pen') || '{}')); } catch (e) {}
-const WD = { pen: [1.7, 2.8, 4.6], hi: [12, 18, 26] }, INKS = ['Ink', 'Plum', 'Rose', 'Blue', 'Olive'], HIS = ['Butter', 'Blush', 'Sky', 'Sage', 'Lilac'], OKP = /^(goals|reflect|week|month|notes)$/;
+const WD = { pen: [1.7, 2.8, 4.6], hi: [12, 18, 26] }, INKS = ['Ink', 'Plum', 'Rose', 'Blue', 'Olive'], HIS = ['Butter', 'Blush', 'Sky', 'Sage', 'Lilac'], OKP = /^(goals|habits|reflect|week|month|notes)$/;
 const idOf = k => k.replace(/\|/g, '~'), rec = k => M.get(idOf(k)) || { w: 0, s: [] };
 function load() { L(C).forEach(x => { if (!pend.has(x.id)) M.set(x.id, { w: x.w || 600, s: x.s || [] }); }); loaded = true; }
 const need = () => { if (!loaded) load(); };

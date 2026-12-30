@@ -21,7 +21,7 @@ document.addEventListener('dragend', () => setTimeout(() => PL.stkDrag = null, 0
 
 /* ---------- dán lên trang ngày, tuần, tháng: x theo % bề ngang, y theo px ---------- */
 let dec = false, sel = null, dr = null, D = null, DK = '', sv = null;
-const key = () => S.r === 'reflect' ? 'd_' + (S.id || today()) : S.r === 'week' ? 'w_' + PL.mon(S.d) : S.r === 'month' ? 'm_' + S.d.slice(0, 7) : '';
+const key = () => S.r === 'reflect' ? (/^[wm]-/.test(S.id) ? S.id[0] + '_' + S.id.slice(2) : 'd_' + (S.id || today())) : S.r === 'week' ? 'w_' + PL.mon(S.d) : S.r === 'month' ? 'm_' + S.d.slice(0, 7) : '';
 const store = () => { clearTimeout(sv); const k = DK, it = D; sv = setTimeout(() => { sv = null; put('pl_deco', k, { items: it, updated: PL.stamp() }); }, 400); };
 const flushD = () => { if (sv) { clearTimeout(sv); sv = null; put('pl_deco', DK, { items: D, updated: PL.stamp() }); } };
 addEventListener('pagehide', flushD);

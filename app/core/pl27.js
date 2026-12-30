@@ -47,7 +47,7 @@ const adder = (d, ph, k) => '<form class="add" data-f="addTask" data-d="' + (d |
 
 /* ---------- menu ---------- */
 const NAV = [
- ['hq', 'Headquarters', 'home', [['home', 'Home', 'home'], ['reflect', 'Daily reflection', 'moon'], ['week', 'Week', 'week'], ['month', 'Month', 'cal'], ['year', 'Year', 'grid'], ['tasks', 'Tasks', 'check'], ['focus', 'Focus timer', 'clock']]],
+ ['hq', 'Headquarters', 'home', [['home', 'Home', 'home'], ['reflect', 'Reflection', 'moon'], ['week', 'Week', 'week'], ['month', 'Month', 'cal'], ['year', 'Year', 'grid'], ['tasks', 'Tasks', 'check'], ['focus', 'Focus timer', 'clock']]],
  ['gr', 'Goals', 'target', [['goals', 'Goals', 'target'], ['vision', 'Vision board', 'img']]],
  ['li', 'Lifestyle', 'plane', [['habits', 'Habits', 'loop'], ['money', 'Money', 'money'], ['health', 'Health', 'heart'], ['trips', 'Trips', 'plane'], ['projects', 'Projects', 'bag'], ['challenges', 'Challenges', 'cup']]],
  ['st', 'Learn and write', 'book', [['uni', 'My University', 'brain'], ['english', 'English', 'book'], ['notes', 'Notes', 'note']]],
@@ -87,7 +87,7 @@ function draw() {
  if (S.r !== 'vision') $('v-thegioi').innerHTML = '';
  if (fr || lk) $('page').innerHTML = '';
  if (fr) head(PAGES[S.r][1]);
- if (lk && !Lock.pass()) { if (S.r === 'vision') head('Vision board'); if (S.r === 'reflect') head('Daily reflection'); Lock.tab(lk, draw); return; }
+ if (lk && !Lock.pass()) { if (S.r === 'vision') head('Vision board'); if (S.r === 'reflect') head('Reflection'); Lock.tab(lk, draw); return; }
  if (Lock.active()) Lock.close();
  if (fr) { if (!frames[S.r]) { const f = document.createElement('iframe'); f.src = fr; f.title = PAGES[S.r][1]; f.className = 'on'; if (lk) f.id = 'fr-' + S.r; f.allow = 'microphone; autoplay; fullscreen; clipboard-write'; frames[S.r] = f; $('frames').appendChild(f); } else try { frames[S.r].contentWindow.postMessage({ t: 'life-activate' }, location.origin); } catch (e) {} return; }
  V[S.r](); if (PL.inkUp) PL.inkUp(); if (PL.deco) PL.deco();
@@ -247,7 +247,7 @@ const A = {
  mini: () => { if (innerWidth <= 900) { A.menu(); return; } const m = document.body.classList.toggle('mini'); try { localStorage.setItem('pl-mini', m ? '1' : ''); } catch (e) {} side(); dispatchEvent(new Event('resize')); },
  menu: () => { const o = document.body.classList.toggle('menu'); $('veil').hidden = !o; }, find, dark: () => { const d = document.body.dataset.dark === '1' ? '0' : '1'; try { localStorage.setItem('pl-dark', d); } catch (e) {} paintTone(); Object.values(frames).forEach(f => { try { f.contentWindow.t26Dark && f.contentWindow.t26Dark(); } catch (e) {} }); draw(); },
  tick, task: (v, el) => taskDrawer(v, el.dataset.d), day: v => go('reflect', v), mon: v => { S.d = v; go('month'); }, shut: closeDrawer, tf: v => { S.tf = v; draw(); }, more: v => { S[v] = 1; draw(); },
- shift: v => { v = +v; if (S.r === 'reflect') { go(S.r, addD(S.id || today(), v)); return; } if (S.r === 'week') S.d = addD(S.d, 7 * v); else if (S.r === 'year') S.y += v; else if (S.r === 'goals') { PL.planShift(v); return; } else { const d = pd(S.d.slice(0, 8) + '01'); d.setMonth(d.getMonth() + v); S.d = iso(d); } draw(); },
+ shift: v => { v = +v; if (S.r === 'reflect') { PL.rfShift(v); return; } if (S.r === 'week') S.d = addD(S.d, 7 * v); else if (S.r === 'year') S.y += v; else if (S.r === 'goals') { PL.planShift(v); return; } else { const d = pd(S.d.slice(0, 8) + '01'); d.setMonth(d.getMonth() + v); S.d = iso(d); } draw(); },
  hab: v => { const [h, d] = v.split('|'); setHab(h, d); }, habEd: v => habDrawer(v), habArc: v => { put('habits', v, { archived: true }); closeDrawer(); toast('Habit archived', 'Undo', () => put('habits', v, { archived: false })); },
  del: v => { const [c, id, n] = v.split('|'); closeDrawer(); del(c, id, n); if (S.id === id) go(S.r); },
  flen: v => { F.len = +v; F.rest = false; F.left = v * 60; draw(); }, fgo: () => { F.on = !F.on; if (F.on) F.end = Date.now() + F.left * 1000; draw(); }, frs: () => { F.on = false; F.rest = false; F.left = F.len * 60; draw(); },

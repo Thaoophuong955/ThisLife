@@ -49,7 +49,7 @@ const adder = (d, ph, k) => '<form class="add" data-f="addTask" data-d="' + (d |
 const NAV = [
  ['hq', 'Headquarters', 'home', [['home', 'Home', 'home'], ['reflect', 'Daily reflection', 'moon'], ['week', 'Week', 'week'], ['month', 'Month', 'cal'], ['year', 'Year', 'grid'], ['tasks', 'Tasks', 'check'], ['focus', 'Focus timer', 'clock']]],
  ['gr', 'Goals', 'target', [['goals', 'Goals', 'target'], ['vision', 'Vision board', 'img']]],
- ['li', 'Lifestyle', 'plane', [['trips', 'Trips', 'plane'], ['projects', 'Projects', 'bag'], ['habits', 'Habits', 'loop'], ['challenges', 'Challenges', 'cup'], ['money', 'Money', 'money'], ['health', 'Health', 'heart']]],
+ ['li', 'Lifestyle', 'plane', [['habits', 'Habits', 'loop'], ['money', 'Money', 'money'], ['health', 'Health', 'heart'], ['trips', 'Trips', 'plane'], ['projects', 'Projects', 'bag'], ['challenges', 'Challenges', 'cup']]],
  ['st', 'Learn and write', 'book', [['uni', 'My University', 'brain'], ['english', 'English', 'book'], ['notes', 'Notes', 'note']]],
  ['jr', 'Journal', 'pen', [['journal', 'Journal', 'pen']]],
  ['mw', 'My World', 'planet', [['world', 'My World', 'planet']]]];

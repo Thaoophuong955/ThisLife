@@ -460,7 +460,7 @@
 </style>
 <script src="core/ui26.js?v=1"></script>
 <script>UI26.skin("plum",true)</script>
-<link rel="stylesheet" href="core/nk26.css?v=1">
+<link rel="stylesheet" href="core/nk26.css?v=2">
 </head>
 <body>
 <div class="wrap">
@@ -905,6 +905,7 @@
 <script src="core/config.js"></script>
 <script src="core/life.js"></script>
 <script src="core/embed.js"></script>
+<script src="core/jr27.js?v=1"></script>
 <script>window.storage=Life.kvStore("tl",{db:"this-life-db",mainKey:"this-life-journey-v1"});</script>
 <script>
 if(!window.storage){
@@ -1142,12 +1143,14 @@ if(!window.storage){
       const r=await window.storage.get(KEY);
       if(r&&r.value){ state=Object.assign(seed(),JSON.parse(r.value)); }
     }catch(e){ /* first run */ }
+    try{ await Life.loaded; }catch(e){}
+    state.daily=JR.merge(state.daily);
   }
   let saveTimer=null;
   function scheduleSave(){
     clearTimeout(saveTimer);
     saveTimer=setTimeout(async()=>{
-      try{ await window.storage.set(KEY,JSON.stringify(state)); flag("Đã lưu ✓"); }
+      try{ await window.storage.set(KEY,JR.strip(state)); flag("Đã lưu ✓"); }
       catch(e){ console.error("save failed",e); }
     },450);
     checkTrophies();
@@ -1162,6 +1165,7 @@ if(!window.storage){
 
   // ---------- generic photo storage ----------
   async function getPhotoSet(key){
+    const pl=/^tl-photos:(\d{8})$/.exec(key); if(pl)return JR.photos(pl[1]);
     try{const r=await window.storage.get(key);return r&&r.value?JSON.parse(r.value):[];}
     catch(e){return[];}
   }
@@ -1458,6 +1462,25 @@ if(!window.storage){
       const p=document.createElement("p");p.textContent=e.conn;s.appendChild(p);
       d.appendChild(s);
     }
+    if(e.pl){
+      const add=(cls,title,txt,key,list)=>{
+        const ink=key&&e.ink&&e.ink[key]; if(!(txt&&txt.trim())&&!ink&&!(list&&list.length))return;
+        const s=document.createElement("div");s.className="log-sec "+cls;
+        const t=document.createElement("div");t.className="t";t.textContent=title;s.appendChild(t);
+        if(list&&list.length){const ul=document.createElement("ul");list.forEach(x=>{const li=document.createElement("li");li.textContent=x;ul.appendChild(li);});s.appendChild(ul);}
+        if(txt&&txt.trim()){const p=document.createElement("p");p.textContent=txt;s.appendChild(p);}
+        if(ink){const x=document.createElement("div");x.innerHTML=JR.ink(ink);s.appendChild(x);}
+        d.appendChild(s);
+      };
+      const inkOf=(cls,title,keys)=>{const L=keys.filter(k=>e.ink&&e.ink[k]);if(!L.length)return;const s=document.createElement("div");s.className="log-sec "+cls;s.innerHTML='<div class="t">'+title+'</div>'+L.map(k=>JR.ink(e.ink[k])).join("");d.appendChild(s);};
+      add("n","👀 Điều mình nhận ra","", "note");
+      inkOf("g","🙏 Biết ơn",["g0","g1","g2"]);inkOf("a","🌱 Khẳng định",["a0","a1","a2"]);inkOf("r","💭 Suy nghĩ",["r0","r1","carry"]);
+      inkOf("x","🎲 Trải nghiệm",["xm","xf","xo"]);inkOf("c","🤝 Kết nối",["conn"]);
+      add("f","🍀 Tự đến với mình",e.fort,"fort");add("f","🌟 Mình đã sẵn sàng đón nó",e.luck,"luck");
+      add("w","✅ Việc mình đã làm",e.did,"did",JR.done(e.date));
+      const lv=[e.energy?"Năng lượng "+e.energy+"/5":"",e.self?"Dịu dàng với mình "+e.self+"/5":""].filter(Boolean).join(" · ");
+      if(lv){const p=document.createElement("p");p.className="log-lv";p.textContent=lv;d.appendChild(p);}
+    }
     if(e.photoCount){
       const ph=document.createElement("div");ph.className="log-photos";
       d.appendChild(ph);
@@ -1544,7 +1567,7 @@ if(!window.storage){
     const t=$("#draft-thumbs");t.innerHTML="";
     draft.photos.forEach((src,i)=>{
       const d=document.createElement("div");d.className="pthumb";
-      const im=document.createElement("img");im.src=src;d.appendChild(im);
+      const im=document.createElement("img");if(/^data:/.test(src))im.src=src;else JR.src(src).then(u=>{im.src=u;});d.appendChild(im);
       const b=document.createElement("button");b.textContent="✕";b.title="Bỏ ảnh này";b.type="button";
       b.addEventListener("click",()=>{draft.photos.splice(i,1);renderDraftPhotos();refreshSaveBtn();});
       d.appendChild(b);t.appendChild(d);
@@ -1566,39 +1589,15 @@ if(!window.storage){
 
   $("#save-today").addEventListener("click",async()=>{
     if(!draftHasContent())return;
-    const id=Date.now();
-    const photoCount=draft.photos.length;
-    state.daily.push({
-      id,date:todayKey(),
-      moment:draft.moment.trim(),
-      grat:draft.grat.map(x=>x.trim()),
-      aff:draft.aff.map(x=>x.trim()),
-      ref:draft.ref.map(x=>x.trim()),
-      conn:draft.conn.trim(),
-      mood:draft.mood,
-      expMem:draft.expMem.trim(),
-      expFirst:draft.expFirst.trim(),
-      expOdd:draft.expOdd.trim(),
-      alive:draft.alive,
-      ...(draft.self?{self:draft.self}:{}),
-      photoCount
-    });
-    if(photoCount){
-      try{ await window.storage.set("tl-photos:"+id,JSON.stringify(draft.photos)); }
-      catch(e){ console.error("photo save failed",e); }
-    }
-    draft.moment="";draft.grat=["","",""];draft.aff=["","",""];draft.ref=["","",""];
-    const justSaved=state.daily[state.daily.length-1];
+    const btn=$("#save-today");btn.disabled=true;
+    try{ await JR.save(todayKey(),draft); }
+    catch(e){ btn.disabled=false; alert(e.code==="auth"?"Bạn cần đăng nhập để lưu ảnh nhé.":"Chưa lưu được trang hôm nay. Bạn thử lại nhé."); return; }
+    state.daily=JR.merge(state.daily);
+    const justSaved=state.daily.filter(e=>e.date===todayKey()).pop();
     renderTrail();
     try{aiNudge(justSaved);}catch(e){}
-    draft.conn="";draft.mood="";draft.photos=[];
-    draft.expMem="";draft.expFirst="";draft.expOdd="";draft.alive=0;draft.self=0;
-    $("#today-input").value="";$("#conn-input").value="";
-    $("#exp-mem").value="";$("#exp-first").value="";$("#exp-odd").value="";
-    $("#alive-range").value=0;$("#alive-val").textContent="–";
-    $$("#grat-lines input,#aff-lines input,#ref-lines input").forEach(i=>i.value="");
-    renderMoodBtns();renderDraftPhotos();refreshSaveBtn();
-    renderToday();renderArchive();renderMemory();renderPixels();renderWrap();meters();scheduleSave();
+    renderDraftPhotos();refreshSaveBtn();
+    renderToday();renderArchive();renderMemory();renderPixels();renderWrap();meters();checkTrophies();flag("Đã lưu ✓");
     window.scrollTo({top:0,behavior:"smooth"});
   });
 
@@ -1656,7 +1655,8 @@ if(!window.storage){
   $("#log-list").addEventListener("click",async e=>{
     const b=e.target.closest(".del"); if(!b)return;
     if(!confirm("Xóa trang nhật ký này?"))return;
-    const id=+b.dataset.id; state.daily=state.daily.filter(x=>x.id!==id);
+    const id=+b.dataset.id, was=state.daily.find(x=>x.id===id); state.daily=state.daily.filter(x=>x.id!==id);
+    if(was&&was.pl){ await JR.clear(id); fillDraft(); }
     try{ await window.storage.delete("tl-photos:"+id); }catch(err){}
     renderArchive();renderMemory();renderPixels();renderWrap();meters();scheduleSave();
   });
@@ -2292,12 +2292,13 @@ if(!window.storage){
     if(!confirm("Khôi phục bản sao lưu này?\n\nDữ liệu hiện tại trên máy ("+cur+" trang) sẽ bị thay thế bằng "+d.daily.length+" trang trong bản sao lưu. Không thể hoàn tác."))return;
     $("#restore-go").disabled=true;$("#restore-go").textContent="Đang khôi phục…";
     state=Object.assign(seed(),d);
+    { const have=new Set(JR.entries().map(e=>e.id)); state.daily=JR.merge(state.daily.map(e=>e.pl&&!have.has(e.id)?Object.assign({},e,{pl:false,ink:null}):e)); }
     if(b.photos){
       for(const k of Object.keys(b.photos)){
         try{await window.storage.set(k,JSON.stringify(b.photos[k]));}catch(e){}
       }
     }
-    try{await window.storage.set(KEY,JSON.stringify(state));}catch(e){}
+    try{await window.storage.set(KEY,JR.strip(state));}catch(e){}
     $("#restore-modal").hidden=true;
     $("#restore-go").disabled=false;$("#restore-go").textContent="Khôi phục";
     renderAll();checkTrophies();
@@ -2858,8 +2859,9 @@ KHÔNG: không chẩn đoán tâm lý, không đóng vai nhà trị liệu. Nế
         }
       }
     }catch(e){}
+    for(const e of state.daily.filter(x=>x.pl))await JR.clear(e.id);
     state=seed();
-    try{ await window.storage.set(KEY,JSON.stringify(state)); }catch(e){}
+    try{ await window.storage.set(KEY,JR.strip(state)); }catch(e){}
     renderAll();
   });
 
@@ -2870,10 +2872,33 @@ KHÔNG: không chẩn đoán tâm lý, không đóng vai nhà trị liệu. Nế
     renderWrap();renderTrophies();
   }
 
+  // trang của ngày dùng chung với Daily reflection trong planner: đọc lại khi bên kia vừa sửa
+  function fillDraft(){
+    JR.draft(todayKey(),draft);
+    $("#today-input").value=draft.moment;$("#conn-input").value=draft.conn;
+    $("#exp-mem").value=draft.expMem;$("#exp-first").value=draft.expFirst;$("#exp-odd").value=draft.expOdd;
+    $("#alive-range").value=draft.alive;$("#alive-val").textContent=draft.alive||"–";
+    [["g","grat"],["a","aff"],["r","ref"]].forEach(([k,f])=>$$(`input[data-${k}]`).forEach(i=>{i.value=draft[f][+i.dataset[k]]||"";}));
+    renderMoodBtns();renderDraftPhotos();refreshSaveBtn();if(window.__nk&&__nk.repaintSelf)__nk.repaintSelf();
+  }
+  function live(){
+    let t=null,base=JSON.stringify(JR.draft(todayKey(),{}));
+    const run=()=>{
+      const a=document.activeElement;
+      if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)){clearTimeout(t);t=setTimeout(run,3000);return;}
+      const now=JSON.stringify(JR.draft(todayKey(),{}));
+      // chữ đang viết dở ở đây thì giữ nguyên
+      if(now!==base&&JSON.stringify(draft)===base)fillDraft();
+      base=now;state.daily=JR.merge(state.daily);
+      renderArchive();renderMemory();renderPixels();renderWrap();renderTrail();meters();if(window.NK26&&NK26.memo)NK26.memo();
+    };
+    Life.onChange(e=>{ if((e.colls||[]).some(c=>c==="pl_mp"||c==="pl_ink")){clearTimeout(t);t=setTimeout(run,250);} });
+  }
+
   window.__nk={get state(){return state;},draft,MOODS,moodByKey,todayKey,getPhotoSet,setPhotoSet,entryNode,wrapRange,refreshSaveBtn};
-  (async()=>{ await load(); await loadAiCfg(); renderAll(); checkTrophies(); })();
+  (async()=>{ await load(); await loadAiCfg(); fillDraft(); renderAll(); checkTrophies(); live(); })();
 })();
 </script>
-<script src="core/nk26.js?v=1"></script>
+<script src="core/nk26.js?v=2"></script>
 </body>
 </html>

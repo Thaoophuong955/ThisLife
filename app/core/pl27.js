@@ -54,8 +54,8 @@ const NAV = [
  ['jr', 'Journal', 'pen', [['journal', 'Journal', 'pen']]],
  ['mw', 'My World', 'planet', [['world', 'My World', 'planet']]]];
 const PAGES = {}; NAV.forEach(s => s[3].forEach(p => PAGES[p[0]] = p));
-const FRAME = { english: 'apps/english.html?v=25', money: 'apps/lich.html?v=16&tab=money', health: 'suckhoe.html?v=7', journal: 'thislife.html?v=3', world: 'myworld.html?v=4' };
-const LOCKED = { vision: 'thegioi', world: 'thegioi', journal: 'nhatky' };
+const FRAME = { english: 'apps/english.html?v=25', money: 'apps/lich.html?v=16&tab=money', health: 'suckhoe.html?v=7', journal: 'thislife.html?v=4', world: 'myworld.html?v=4' };
+const LOCKED = { vision: 'thegioi', reflect: 'nhatky', world: 'thegioi', journal: 'nhatky' };
 const S = { r: 'home', id: '', sec: { hq: 1 }, d: today(), y: 2027 };
 const V = {}, SUB = {}, frames = {};
 function side() {
@@ -87,7 +87,7 @@ function draw() {
  if (S.r !== 'vision') $('v-thegioi').innerHTML = '';
  if (fr || lk) $('page').innerHTML = '';
  if (fr) head(PAGES[S.r][1]);
- if (lk && !Lock.pass()) { if (S.r === 'vision') head('Vision board'); Lock.tab(lk, draw); return; }
+ if (lk && !Lock.pass()) { if (S.r === 'vision') head('Vision board'); if (S.r === 'reflect') head('Daily reflection'); Lock.tab(lk, draw); return; }
  if (Lock.active()) Lock.close();
  if (fr) { if (!frames[S.r]) { const f = document.createElement('iframe'); f.src = fr; f.title = PAGES[S.r][1]; f.className = 'on'; if (lk) f.id = 'fr-' + S.r; f.allow = 'microphone; autoplay; fullscreen; clipboard-write'; frames[S.r] = f; $('frames').appendChild(f); } else try { frames[S.r].contentWindow.postMessage({ t: 'life-activate' }, location.origin); } catch (e) {} return; }
  V[S.r](); if (PL.inkUp) PL.inkUp(); if (PL.deco) PL.deco();

@@ -168,3 +168,5 @@
 .n26 #wrap-card b{color:var(--pink)}
 .n26 #dice-level{min-height:44px;padding:0 14px;background:#fff8f4;color:var(--ink0)}
 .n26 input[type=range]{accent-color:var(--plum)}
+
+.log-lv{margin:12px 0 0;font-size:.88rem;opacity:.8}.log-sec svg{color:inherit}

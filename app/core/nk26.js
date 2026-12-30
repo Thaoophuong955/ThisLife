@@ -14,6 +14,8 @@
     wrap: { t: 'Wrap', tabs: [['wrapped', '']] }
   };
   const groupOf = tab => Object.keys(G).find(g => G[g].tabs.some(x => x[0] === tab));
+  // mở trong planner trên máy tính: viết ở Daily reflection, Nhật ký chỉ để đọc lại
+  let inPl = false; try { inPl = parent !== window && /planner/.test(parent.location.pathname); } catch (e) {}
   let at = null; // null = đang ở bìa
 
   const home = document.createElement('div'); home.id = 'nkHome'; home.dataset.n = '';
@@ -32,7 +34,7 @@
       '<div class="bow">' + U.bow('#b02a50', '#7a1635', '#c63d64') + '</div><p class="sd" style="left:18px;top:262px">sống, không chỉ trôi qua</p><p class="sd" style="right:16px;top:330px;text-align:right">những lần đầu tiên</p>' +
       '<svg class="st" aria-hidden="true" viewBox="0 0 390 560" fill="#f6d9a8">' + U.star(52, 219, 13) + U.star(342, 287, 17) + U.star(44, 429, 9) + '</svg>' +
       '<div class="ln bt"><span>Tháng ' + MON[d.getMonth()] + '</span><em>' + d.getDate() + '.' + (d.getMonth() + 1) + '</em></div></div></div>' +
-      '<div class="bd"><button class="go" data-g="today"><span><b>' + (wrote ? 'Viết thêm cho hôm nay' : 'Viết trang hôm nay') + '</b><small>' + (wrote ? 'Hôm nay bạn đã ghé rồi' : 'Viết được dòng nào quý dòng đó') + '</small></span><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M13.500 6.500l4 4"/></svg></button>' +
+      '<div class="bd"><button class="go" data-g="today"><span><b>' + (inPl ? 'Mở Daily reflection' : wrote ? 'Viết thêm cho hôm nay' : 'Viết trang hôm nay') + '</b><small>' + (inPl ? (wrote ? 'Trang hôm nay đã nằm trong Kỷ niệm' : 'Viết ở đó, trang tự cất vào đây') : wrote ? 'Hôm nay bạn đã ghé rồi' : 'Viết được dòng nào quý dòng đó') + '</small></span><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M13.500 6.500l4 4"/></svg></button>' +
       '<h2>Ngăn tủ của mình</h2><div class="fs">' +
       fold('memo', 'Kỷ niệm', n ? n + ' trang đã viết' : 'Đọc lại, cả năm', '#b9566f', 'background:#f0bcc8 linear-gradient(90deg,rgba(154,38,76,.38) 50%,transparent 50%);background-image:linear-gradient(90deg,rgba(154,38,76,.38) 50%,transparent 50%),linear-gradient(rgba(154,38,76,.38) 50%,transparent 50%);background-size:24px 24px') +
       fold('adv', 'Phiêu lưu', 'Thử nghiệm, tuần, tháng, quý, Life Menu', '#8a5230', 'background:#d9a878', leo) +
@@ -68,7 +70,8 @@
   function goHome() { at = null; view(); scrollTo(0, 0); }
   document.addEventListener('click', e => {
     const q = s => e.target.closest(s); let b;
-    if ((b = q('#nkHome [data-g]'))) openTab(G[b.dataset.g].tabs[0][0]);
+    if (inPl && q('#nkHome [data-g=today]')) parent.postMessage({ t: 'pl-go', r: 'reflect' }, location.origin);
+    else if ((b = q('#nkHome [data-g]'))) openTab(G[b.dataset.g].tabs[0][0]);
     else if (q('[data-cover]')) setCover();
     else if (q('#nkBar [data-home]')) goHome();
     else if ((b = q('#nkBar [data-t]'))) openTab(b.dataset.t);
@@ -109,7 +112,7 @@
     if (bigAt > 0) L.unshift(L.splice(bigAt, 1)[0]);
     let k = 0;
     g.innerHTML = L.map((e, i) => {
-      const day = +e.date.slice(8), tx = (e.moment || (e.grat || []).find(x => x && x.trim()) || (e.aff || []).find(x => x && x.trim()) || e.expMem || e.conn || (K.moodByKey(e.mood) || {}).label || 'Một ngày').trim();
+      const day = +e.date.slice(8), tx = (e.moment || (e.grat || []).find(x => x && x.trim()) || (e.aff || []).find(x => x && x.trim()) || e.expMem || e.conn || e.did || e.fort || e.luck || (K.moodByKey(e.mood) || {}).label || 'Một ngày').trim();
       return e.photoCount ? '<button class="ph' + (i === 0 && bigAt >= 0 ? ' big' : '') + '" data-e="' + e.id + '" aria-label="Ngày ' + day + '"><i>' + day + '</i></button>' : '<button class="tx t' + (k++ % 4) + '" data-e="' + e.id + '"><i>' + day + '</i><span>' + esc(tx) + '</span></button>';
     }).join('');
     g.hidden = !L.length;

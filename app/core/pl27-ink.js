@@ -7,7 +7,7 @@ const { $, esc, L, put, S, A, toast } = PL, C = 'pl_ink', M = new Map();
 const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
 let on = ls('pl-hand') === '1', T = { t: 'pen', c: 0, w: 1, f: false }, cur = null, U = [], R = [], pend = new Map(), loaded = false;
 try { Object.assign(T, JSON.parse(ls('pl-pen') || '{}')); } catch (e) {}
-const WD = { pen: [1.7, 2.8, 4.6], hi: [12, 18, 26] }, INKS = ['Ink', 'Plum', 'Rose', 'Blue', 'Olive'], HIS = ['Butter', 'Blush', 'Sky', 'Sage', 'Lilac'], OKP = /^(goals|habits|reflect|week|month|notes)$/;
+const WD = { pen: [1.7, 2.8, 4.6], hi: [12, 18, 26] }, INKS = ['Ink', 'Plum', 'Rose', 'Blue', 'Olive'], HIS = ['Butter', 'Blush', 'Sky', 'Sage', 'Lilac'], OKP = /^(goals|habits|reflect|trips|week|month|notes)$/;
 const idOf = k => k.replace(/\|/g, '~'), rec = k => M.get(idOf(k)) || { w: 0, s: [] };
 function load() { L(C).forEach(x => { if (!pend.has(x.id)) M.set(x.id, { w: x.w || 600, s: x.s || [] }); }); loaded = true; }
 const need = () => { if (!loaded) load(); };
@@ -41,7 +41,7 @@ function up() {
  if (ok) pg.querySelectorAll('textarea[data-auto],input[data-auto],[data-ml],[data-top],[data-mtop],[data-ik]').forEach(h => {
   const k = keyOf(h); if (!k) return;
   if (h.matches('.cell')) { h.parentNode.querySelectorAll('.ikp').forEach(x => x.remove()); h.insertAdjacentHTML('afterend', PL.inkPic(k)); return; }
-  if (h.matches('[type=date],[type=number],[inputmode]') || (h.closest('table') && !h.closest('.cyt')) || (h.closest('.ed') && h.tagName === 'INPUT') || h.closest('form')) return;
+  if (h.matches('[type=date],[type=number],[inputmode]') || (h.closest('table') && !h.closest('.cyt')) || (h.closest('.ed') && h.tagName === 'INPUT') || h.closest('form') || /\|name$/.test(h.dataset.auto || '')) return;
   const has = rec(k).s.length > 0; let b = h._ink;
   if (!on && !has) { if (b) { b.remove(); h._ink = null; } h.classList.remove('ih'); }
   else {

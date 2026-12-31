@@ -13,6 +13,9 @@
       const r = await fetch(location.pathname, { cache: 'no-store' }); if (!r.ok) return; const now = sig(await r.text());
       if (!now || !mine || now === mine || sessionStorage.getItem('fresh') === now) return;
       const go = () => { try { if (window.PL && PL.flush) PL.flush(); } catch (e) {} sessionStorage.setItem('fresh', now); setTimeout(() => location.reload(), 400); };
+      // màn chào đang chạy: chưa bấm thì tải lại rồi chào từ đầu, đang có nhạc thì đợi xong mới tải lại
+      const it = window.Intro && Intro.state ? Intro.state() : '';
+      if (it === 'play') { last = 0; setTimeout(check, 5e3); return; } if (it === 'wait') Intro.again();
       const a = document.activeElement, dr = document.getElementById('drawer');
       if ((a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || (dr && !dr.hidden) || document.body.classList.contains('hand')) { last = 0; setTimeout(check, 9e4); return; }
       go();

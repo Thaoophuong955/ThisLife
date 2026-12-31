@@ -22,9 +22,11 @@ function tune(c, dest, t0) {
 // tiếng kim chạm đĩa: vài hạt lách tách rất nhỏ
 function crackle(c, dest, t0) { const n = c.sampleRate * 4, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() - .5) * .012; for (let k = 0; k < 70; k++) { const p = Math.floor(Math.random() * n), a = .06 + Math.random() * .16; for (let i = 0; i < 60 && p + i < n; i++) d[p + i] += (Math.random() - .5) * a * Math.exp(-i / 12); } for (let i = 0; i < 1800; i++) d[i] += Math.sin(i * .012) * .16 * Math.exp(-i / 420); for (let i = 0; i < n; i++) d[i] *= 1 - i / n; const s = c.createBufferSource(); s.buffer = b; s.connect(dest); s.start(t0); }
 let AC;
+// iPad, iPhone để chế độ im lặng vẫn nghe được nhạc, như khi mở video
+const newAC = () => { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} return new (window.AudioContext || window.webkitAudioContext)(); };
 const soundOn = () => get(localStorage, SND) !== '0';
 // trình duyệt chỉ cho phát tiếng khi được phép: thử trước, không được thì chờ một lần chạm
-async function canPlay() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') { const p = AC.resume(); if (p && p.catch) p.catch(() => {}); await Promise.race([p, new Promise(r => setTimeout(r, 260))]); } return AC.state === 'running'; } catch (e) { return false; } }
+async function canPlay() { try { AC = AC && AC.state !== 'closed' ? AC : newAC(); if (AC.state !== 'running') { const p = AC.resume(); if (p && p.catch) p.catch(() => {}); await Promise.race([p, new Promise(r => setTimeout(r, 260))]); } return AC.state === 'running'; } catch (e) { return false; } }
 function startSound(own) { const g = AC.createGain(), cp = AC.createDynamicsCompressor(), t = AC.currentTime + .05; g.gain.value = 1.45; g.connect(cp); cp.connect(AC.destination); crackle(AC, g, t + 1.05); const m = t + 1.4; let src; if (own) { src = AC.createBufferSource(); src.buffer = own; const at = Math.min(song.at(), Math.max(0, own.duration - 2)); const sg = AC.createGain(); sg.gain.setValueAtTime(.0001, m); sg.gain.linearRampToValueAtTime(.62, m + .5); src.connect(sg); sg.connect(g); src.start(m, at); } else tune(AC, g, m); return { fade(s) { const n = AC.currentTime; try { g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.linearRampToValueAtTime(.0001, n + s); } catch (e) {} setTimeout(() => { try { src && src.stop(); g.disconnect(); cp.disconnect(); } catch (e) {} }, s * 1000 + 150); } }; }
 const loadOwn = async () => { if (!song.name()) return null; const f = await song.get(); if (!f) return null; try { const b = await f.blob.arrayBuffer(); return await new Promise((a, n) => { const p = AC.decodeAudioData(b, a, n); if (p && p.catch) p.catch(n); }); } catch (e) { return null; } };
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -125,17 +127,17 @@ function play() {
  }
  function end() { if (done) return; done = 1; cancelAnimationFrame(raf); el.remove(); removeEventListener('resize', rs); removeEventListener('keydown', kd, true); live = null; if (back && back !== document.body && back.isConnected) back.focus({ preventScroll: true }); }
  function go() { if (leave >= 0) return; leave = t; el.classList.add('bye'); if (snd) snd.fade(own ? 4 : 3); setTimeout(end, quiet ? 520 : 4000); }
- function begin() { ready = 1; waiting = 0; el.classList.remove('wait'); const p = el.querySelector('.press'); if (p) setTimeout(() => p.remove(), 800); if (music && AC && AC.state === 'running') snd = startSound(own); }
- function tap() { if (!ready) { if (waiting !== 2) return; waiting = 3; const p = AC && AC.resume(); Promise.race([p, new Promise(r => setTimeout(r, 400))]).catch(() => {}).then(async () => { if (AC && song.name() && !own) own = await loadOwn(); if (!done) begin(); }); return; } go(); }
+ function begin() { ready = 1; waiting = 0; el.classList.remove('wait'); const p = el.querySelector('.press'); if (p) setTimeout(() => p.remove(), 800); if (!music || !AC) return; const st = () => { if (!snd && !done && leave < 0 && AC.state === 'running') snd = startSound(own); }; st(); if (!snd) { AC.addEventListener('statechange', st); AC.resume().catch(() => {}); } }
+ function tap() { if (!ready) { if (waiting !== 2) return; waiting = 3; let p; try { if (!AC || AC.state !== 'running') { const old = AC; AC = newAC(); if (old) old.close().catch(() => {}); } p = AC.resume(); } catch (e) {} Promise.race([p, new Promise(r => setTimeout(r, 1200))]).catch(() => {}).then(async () => { if (AC && song.name() && !own) own = await loadOwn(); if (!done) begin(); }); return; } go(); }
  const rs = () => { size(); if (quiet) { last = 0; draw(0); } }, kd = e => { if (e.metaKey || e.ctrlKey || e.altKey || e.key === 'Shift' || e.key === 'Tab') return; e.stopImmediatePropagation(); if (e.repeat) return; if (leave < 0) { e.preventDefault(); tap(); } };
  if (music && !quiet) { waiting = 1; el.classList.add('wait'); canPlay().then(async ok => { if (AC && song.name()) own = await loadOwn(); if (done) return; if (ok) begin(); else { waiting = 2; const p = document.createElement('div'); p.className = 'say press'; p.innerHTML = W1('Press', .1) + ' <span class="u">' + W1('<em>play</em>', .22) + ARC(.9) + '</span>'; el.appendChild(p); } }); } else ready = 1;
  size(); if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('20px PFI'), document.fonts.load('italic 20px PFI')]).then(() => { if (!done) { size(); if (quiet) draw(0); } }).catch(() => {});
  addEventListener('resize', rs); addEventListener('keydown', kd, true); el.addEventListener('click', tap);
- live = { go }; put(sessionStorage, KEY, '1'); put(localStorage, DAY, dayKey());
+ live = { go, fresh: () => !ready }; put(sessionStorage, KEY, '1'); put(localStorage, DAY, dayKey());
  if (quiet) { draw(0); setTimeout(go, 3600); } else raf = requestAnimationFrame(draw);
 }
 const on = () => get(localStorage, KEY) !== '0';
-window.Intro = { play, song, tune, sound: v => v == null ? soundOn() : put(localStorage, SND, v ? '1' : '0'), on, set: v => put(localStorage, KEY, v ? '1' : '0') };
+window.Intro = { state: () => !live ? '' : live.fresh() ? 'wait' : 'play', again: () => { try { sessionStorage.removeItem(KEY); } catch (e) {} }, play, song, tune, sound: v => v == null ? soundOn() : put(localStorage, SND, v ? '1' : '0'), on, set: v => put(localStorage, KEY, v ? '1' : '0') };
 if (on() && !get(sessionStorage, KEY)) play();
 // cửa sổ để mở qua đêm: quay lại vào ngày mới thì chào lại, trừ khi đang gõ dở
 let hid = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { hid = Date.now(); return; } const a = document.activeElement; if (on() && hid && Date.now() - hid > 6e5 && get(localStorage, DAY) !== dayKey() && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) play(); });

@@ -54,7 +54,7 @@ const NAV = [
  ['jr', 'Journal', 'pen', [['journal', 'Journal', 'pen']]],
  ['mw', 'My World', 'planet', [['world', 'My World', 'planet']]]];
 const PAGES = {}; NAV.forEach(s => s[3].forEach(p => PAGES[p[0]] = p));
-const FRAME = { english: 'apps/english.html?v=25', money: 'apps/lich.html?v=16&tab=money', health: 'suckhoe.html?v=7', journal: 'thislife.html?v=4', world: 'myworld.html?v=4' };
+const FRAME = { english: 'apps/english.html?v=25', money: 'apps/lich.html?v=17&tab=money', health: 'suckhoe.html?v=7', journal: 'thislife.html?v=4', world: 'myworld.html?v=4' };
 const LOCKED = { vision: 'thegioi', reflect: 'nhatky', world: 'thegioi', journal: 'nhatky' };
 const S = { r: 'home', id: '', sec: { hq: 1 }, d: today(), y: 2027 };
 const V = {}, SUB = {}, frames = {};

@@ -1001,7 +1001,7 @@ function anaHTML(){
  let h='<div class="rseg">'+kinds.map(([k,n])=>'<button data-frk="'+k+'" aria-pressed="'+(F.rk===k)+'">'+n+'</button>').join('')+'</div>'+navHTML('ro',p.label,F.ro);
  const net=D.s.in-D.s.out,rate=D.s.in?Math.round(net/D.s.in*100):null;
  h+='<div class="kp"><div><b class="pos">'+kk(D.s.in)+'</b>Thu</div><div><b class="negc">'+kk(D.s.out)+'</b>Chi</div><div><b>'+kk(net)+'</b>Dư'+(rate!=null?' · '+rate+'%':'')+'</div></div>';
- {const x=splitTxt(D.out);if(x)h+='<p class="cmp">'+x+(D.s.pay?'. Trả nợ '+kk(D.s.pay)+' tính riêng':'')+'.</p>'}
+ {const x=splitTxt(D.out);if(x)h+='<p class="cmp">'+x+'</p>'}
  if(P.s.out){const ch=Math.round((D.s.out-P.s.out)/P.s.out*100);h+='<p class="cmp">Chi '+(ch>=0?'tăng ':'giảm ')+Math.abs(ch)+'% so với kỳ trước ('+kk(P.s.out)+'). Nợ thẻ trong kỳ: '+(D.debtChg>0?'tăng '+kk(D.debtChg):D.debtChg<0?'giảm '+kk(-D.debtChg):'không đổi')+'.</p>'}
  else h+='<p class="cmp">Nợ thẻ trong kỳ: '+(D.debtChg>0?'tăng '+kk(D.debtChg):D.debtChg<0?'giảm '+kk(-D.debtChg):'không đổi')+'.</p>';
  const fl=funds().filter(f=>!isDebtF(f)).map(f=>({f,v:D.byFund[f.id]||0,a:al?al[f.id]||0:null})).filter(x=>x.v||x.a);

@@ -883,7 +883,7 @@ function ovCard(o,s){
  if(!o.on){h+='<div class="nh">'+esc(wh)+' đã tiêu</div><div class="kc"><b>'+kk(s.out)+'</b></div>'+(preStart()?'<p>Mức tiêu tính từ '+esc(fmt(mStart()))+'. Giờ bạn cứ ghi thử cho quen tay.</p><div class="btns"><button class="btn alt" data-fd="'+esc(mStart())+'">Xem trước mức '+(o.k==='day'?'ngày':o.k==='week'?'tuần':'tháng')+' đầu tiên</button></div>':'<p>Kỳ này chưa có plan nên chỉ xem đã tiêu bao nhiêu.</p>');
   const ids=Object.keys(by).sort((a,b)=>by[b]-by[a]);if(ids.length)h+='<div class="go">'+ids.map(id=>row(id,by[id])).join('')+'</div>'}
  else{const inM={};o.main.forEach(x=>inM[x.f.id]=1);
-  h+='<div class="nh">'+esc(wh)+(o.left<0?(o.k==='month'?' tiêu dùng lố mức':' tiêu lố'):o.left?' còn được tiêu':' hết mức tiêu rồi')+'</div>'+(o.left?'<div class="kc"><b class="'+(o.left<0?'negc':'pos')+'">'+kk(Math.abs(o.left))+'</b></div>':'')+'<p class="nf">Mức '+kk(o.B)+', đã tiêu '+kk(o.X)+'</p>'+(o.k==='month'&&splitTxt(o.out)?'<p class="nf">'+splitTxt(o.out)+'</p>':'')+bgBar(o.B,o.X);
+  h+='<div class="nh">'+esc(wh)+(o.left<0?' tiêu lố':o.left?' còn được tiêu':' hết mức tiêu rồi')+'</div>'+(o.left?'<div class="kc"><b class="'+(o.left<0?'negc':'pos')+'">'+kk(Math.abs(o.left))+'</b></div>':'')+'<p class="nf">Mức '+kk(o.B)+', đã tiêu '+kk(o.X)+'</p>'+(o.k==='month'&&splitTxt(o.out)?'<p class="nf">'+splitTxt(o.out)+'</p>':'')+bgBar(o.B,o.X);
   const m=o.main.slice().sort((a,b)=>b.spent-a.spent);
   if(m.length)h+='<div class="go">'+m.map(x=>{const l=x.budget-x.spent,z=!x.budget&&o.k==='day';
    return row(x.f.id,x.spent,l<0||z?'bad':'',z?'đã hết mức tuần này':l<0?'lố '+kk(-l):l?'còn '+kk(l):'vừa hết mức',o.k==='day'?null:x.budget)}).join('')+'</div>';
@@ -994,15 +994,14 @@ function anaData(p){const tx=txIn(p),s=sums(tx),out=tx.filter(t=>t.type==='out')
 /* Cầu nối giữa hai màn: Thu chi chỉ so phần tiêu dùng với mức, Phân tích tính cả khoản cố định */
 const k2=n=>(n/1e6).toFixed(2).replace('.',',')+'tr';
 function splitTxt(out){const fx=new Set(funds().filter(f=>f.fixed).map(f=>f.id)),T=out.reduce((s,t)=>s+t.amount,0),c=out.filter(t=>fx.has(t.fund||fundOf(t.cat))).reduce((s,t)=>s+t.amount,0);
- return c&&T-c?'Tổng chi '+k2(T)+' = '+k2(T-c)+' tiêu dùng + '+k2(c)+' cố định (nhà, điện nước, phí)':''}
+ return c&&T-c?'Tổng chi = '+k2(T-c)+' tiêu dùng + '+k2(c)+' cố định = '+k2(T):''}
 function anaHTML(){
  const p=period(F.rk,F.ro),D=anaData(p),P=anaData(period(F.rk,F.ro-1)),isM=F.rk==='month',m=p.from.slice(0,7),al=isM?allocOf(m):null;
  const kinds=[['day','Ngày'],['week','Tuần'],['month','Tháng'],['quarter','Quý'],['year','Năm']];
  let h='<div class="rseg">'+kinds.map(([k,n])=>'<button data-frk="'+k+'" aria-pressed="'+(F.rk===k)+'">'+n+'</button>').join('')+'</div>'+navHTML('ro',p.label,F.ro);
  const net=D.s.in-D.s.out,rate=D.s.in?Math.round(net/D.s.in*100):null;
- h+='<div class="kp"><div><b class="pos">'+kk(D.s.in)+'</b>Thu</div><div><b class="negc">'+kk(D.s.out)+'</b>Chi</div><div><b>'+kk(net)+'</b>Thu trừ chi'+(rate!=null?' · '+rate+'%':'')+'</div></div>';
- {const x=splitTxt(D.out),fs=isM&&!(mStart()&&p.to<mStart())?fundStats(m).filter(y=>!isDebtF(y.f)&&!y.f.fixed):[],l=fs.reduce((q,y)=>q+y.left,0);
-  if(x)h+='<p class="cmp">'+x+'.'+(l<0?' Riêng tiêu dùng lố mức '+kk(-l)+'.':'')+(D.s.pay?' Trả nợ '+kk(D.s.pay)+' tính riêng, không nằm trong chi.':'')+'</p>'}
+ h+='<div class="kp"><div><b class="pos">'+kk(D.s.in)+'</b>Thu</div><div><b class="negc">'+kk(D.s.out)+'</b>Chi</div><div><b>'+kk(net)+'</b>Dư'+(rate!=null?' · '+rate+'%':'')+'</div></div>';
+ {const x=splitTxt(D.out);if(x)h+='<p class="cmp">'+x+(D.s.pay?'. Trả nợ '+kk(D.s.pay)+' tính riêng':'')+'.</p>'}
  if(P.s.out){const ch=Math.round((D.s.out-P.s.out)/P.s.out*100);h+='<p class="cmp">Chi '+(ch>=0?'tăng ':'giảm ')+Math.abs(ch)+'% so với kỳ trước ('+kk(P.s.out)+'). Nợ thẻ trong kỳ: '+(D.debtChg>0?'tăng '+kk(D.debtChg):D.debtChg<0?'giảm '+kk(-D.debtChg):'không đổi')+'.</p>'}
  else h+='<p class="cmp">Nợ thẻ trong kỳ: '+(D.debtChg>0?'tăng '+kk(D.debtChg):D.debtChg<0?'giảm '+kk(-D.debtChg):'không đổi')+'.</p>';
  const fl=funds().filter(f=>!isDebtF(f)).map(f=>({f,v:D.byFund[f.id]||0,a:al?al[f.id]||0:null})).filter(x=>x.v||x.a);

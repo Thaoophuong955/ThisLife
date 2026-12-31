@@ -20,8 +20,8 @@
 <script src="core/life.js?v=4"></script>
 <script src="core/jr27.js?v=1"></script>
 <script src="core/week.js?v=4"></script>
-<script src="core/shop.js?v=1"></script>
-<script src="core/pend.js?v=2"></script>
+<script src="core/shop.js?v=2"></script>
+<script src="core/pend.js?v=3"></script>
 <script src="core/hud.js?v=4"></script>
 <script src="core/eng-voice.js?v=22"></script>
 <script src="core/jarvis.js?v=3"></script>
@@ -375,7 +375,7 @@ let signed=false;
 let tt;function toast(m,undo){const b=$('toast');b.innerHTML='<div>'+esc(m)+(undo?' <button style="margin-left:10px;font-weight:700;text-decoration:underline">Hoàn tác</button>':'')+'</div>';if(undo)b.querySelector('button').onclick=()=>{b.hidden=true;undo()};b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,undo?6000:3500)}
 
 /* ---------- tabs & khung ---------- */
-const FR={lich:'apps/lich.html?v=17#cong-viec',tien:'apps/lich.html?v=17&tab=money',tienganh:'apps/english.html?v=25',suckhoe:'suckhoe.html?v=7',nhatky:'thislife.html?v=4',thegioi:'myworld.html?v=4'};
+const FR={lich:'apps/lich.html?v=18#cong-viec',tien:'apps/lich.html?v=18&tab=money',tienganh:'apps/english.html?v=25',suckhoe:'suckhoe.html?v=7',nhatky:'thislife.html?v=4',thegioi:'myworld.html?v=4'};
 const frames={};
 const PRIV=['nhatky','thegioi'];
 let cur='today';

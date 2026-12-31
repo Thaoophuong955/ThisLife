@@ -20,6 +20,8 @@
   // quỹ của một nhóm chi; giadung và dientu là nhóm mới nên quỹ cũ chưa liệt kê, đi theo quỹ đang giữ mua sắm
   const fund = (fs, cat) => { const of = c => fs.find(f => (f.cats || []).includes(c)); return of(cat) || (cat === 'giadung' || cat === 'dientu' ? of('shopee') || of('thoitrang') : null) || fs.find(f => f.id === 'linhhoat') || fs.filter(f => f.kind !== 'debt').slice(-1)[0] || null; };
   // khoản đã ghi nhưng mới biết sàn, chưa biết món
-  const todo = tx => tx.filter(t => t.type === 'out' && t.cat === 'shopee');
-  window.Shop = { VIA, fund, todo, isApp: t => APP.test(t.note || ''), viaOf, viaName: t => VIA[viaOf(t)] || '', CAT, guess, chips, item, isCat: c => CAT.some(x => x[0] === c), name: c => (CAT.find(x => x[0] === c) || [])[2] || '' };
+  // chỉ hỏi món từ ngày sổ chính thức (cfg.real hoặc cfg.start); trước đó là sổ nháp, ghi theo sàn là đủ
+  const asks = d => { const c = Life.docs('fin').find(x => x.id === 'cfg') || {}; const from = c.real || c.start; return !from || String(d) >= from; };
+  const todo = tx => tx.filter(t => t.type === 'out' && t.cat === 'shopee' && asks(t.date));
+  window.Shop = { VIA, fund, todo, asks, isApp: t => APP.test(t.note || ''), viaOf, viaName: t => VIA[viaOf(t)] || '', CAT, guess, chips, item, isCat: c => CAT.some(x => x[0] === c), name: c => (CAT.find(x => x[0] === c) || [])[2] || '' };
 })();

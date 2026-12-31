@@ -27,7 +27,7 @@
       return true;
     });
   }
-  const catOf = p => pick[p.id] != null ? pick[p.id] : cats.includes(p.cat) ? p.cat : '';
+  const catOf = p => pick[p.id] != null ? pick[p.id] : cats.includes(p.cat) || (p.cat === 'shopee' && !Shop.asks(p.date)) ? p.cat : '';
   function amtOf(p) {
     if (+p.amount > 0) return Math.round(+p.amount);
     const m = String(typed[p.id] || '').toLowerCase().replace(/[\s.,đ]/g, '').match(/^(\d+)(k?)$/);
@@ -39,12 +39,12 @@
     const a = list(); if (!a.length) return '';
     const r = a.filter(ok), sum = a.reduce((s, p) => s + amtOf(p), 0);
     return '<div class="card pend"><h3>🧾 ' + a.length + ' khoản chưa ghi' + (sum ? ' · ' + vnd(sum) : '') + '</h3><ul>' + a.map(p => {
-      const c = catOf(p), id = esc(p.id), name = p.note || p.who || 'Chưa rõ', shop = Shop.viaOf(p);
+      const c = catOf(p), id = esc(p.id), name = p.note || p.who || 'Chưa rõ', shop = Shop.asks(p.date) && Shop.viaOf(p);
       if (shop) return '<li><div class="pt"><b>' + esc(Shop.VIA[shop] === 'Sàn khác' ? name : Shop.VIA[shop]) + ': mua gì?</b><small>' + esc(dm(p.date)) + ' · ' + (p.src === 'card' ? '💳 Quẹt thẻ' : '💵 Tiền sẵn') + '</small></div><div class="pa">' + (+p.amount > 0 ? vnd(p.amount) : '$' + esc(p.usd)) + '</div>' + (+p.amount > 0 ? '' : '<input data-pamt="' + id + '" inputmode="numeric" placeholder="Số tiền VND" aria-label="Số tiền VND" value="' + esc(typed[p.id] || '') + '">') +
         Shop.item(p.id, item[p.id]) + Shop.chips(p.id, c) + '<div class="pc"><button type="button" class="w" data-pok="' + id + '"' + (ok(p) ? '' : ' disabled') + '>' + (c ? 'Ghi vào ' + esc(Shop.name(c)) : 'Chọn mua gì để ghi') + '</button><button type="button" data-pno="' + id + '" aria-label="Bỏ qua ' + esc(name) + '">Bỏ qua</button></div></li>';
       return '<li><div class="pt"><b>' + esc(name) + '</b><small>' + esc(dm(p.date)) + ' · ' + (p.src === 'card' ? '💳 Quẹt thẻ' : '💵 Tiền sẵn') + '</small></div><div class="pa">' + (+p.amount > 0 ? vnd(p.amount) : '$' + esc(p.usd)) + '</div>' +
         (+p.amount > 0 ? '' : '<input data-pamt="' + id + '" inputmode="numeric" placeholder="Số tiền VND" aria-label="Số tiền VND của ' + esc(name) + '" value="' + esc(typed[p.id] || '') + '">') +
-        '<div class="pc"><select data-pcat="' + id + '" aria-label="Nhóm của ' + esc(name) + '"' + (c ? '' : ' class="q"') + '>' + (c ? '' : '<option value="">❓ Chọn nhóm</option>') + OUT.map(([k, n]) => '<option value="' + k + '"' + (k === c ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
+        '<div class="pc"><select data-pcat="' + id + '" aria-label="Nhóm của ' + esc(name) + '"' + (c ? '' : ' class="q"') + '>' + (c ? '' : '<option value="">❓ Chọn nhóm</option>') + (c === 'shopee' ? [['shopee', '🛍️ Mua online']] : []).concat(OUT).map(([k, n]) => '<option value="' + k + '"' + (k === c ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
         '<button type="button" data-pok="' + id + '"' + (ok(p) ? '' : ' disabled') + '>Ghi</button><button type="button" data-pno="' + id + '" aria-label="Bỏ qua ' + esc(name) + '">Bỏ qua</button></div></li>';
     }).join('') + '</ul><button type="button" class="pall" data-pall' + (r.length ? '' : ' disabled') + '>' + (r.length === a.length ? 'Ghi hết' : r.length ? 'Ghi ' + r.length + ' khoản đã rõ' : 'Chọn nhóm để ghi') + '</button></div>';
   }

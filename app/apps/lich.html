@@ -428,7 +428,7 @@ body.solo .date h1{font-size:26px}
    <button data-q="Mua cái này được không: ">🤔 Mua được không?</button>
    <button data-q="Tổng kết chi tiêu hôm nay giúp mình">Tổng kết ngày</button>
    <button data-q="Chuyển tiền giữa các quỹ: ">🔀 Cân lại quỹ</button>
-   <button data-q="Lập plan chi tiêu tháng này giúp mình dựa trên nợ thẻ, số dư và chi tiêu tháng trước">🗓️ Lập plan tháng</button>
+   <button id="chPlan" data-q="Lập plan chi tiêu tháng này giúp mình dựa trên nợ thẻ, số dư và chi tiêu tháng trước">🗓️ Lập plan tháng</button>
    <button data-openchat>Lịch sử chat</button>
   </div>
   <div class="pick" id="finPick" hidden></div>
@@ -837,6 +837,7 @@ function txRow(t){const c=CAT[t.cat]||{e:'❔',n:t.cat},sign=t.type==='in'?'+':t
  return '<li><button data-ftx="'+esc(t.id)+'"><span class="te">'+c.e+'</span><span class="tb"><b>'+esc(c.n)+'</b><small>'+esc(sub)+'</small></span><span class="ta '+esc(t.type)+'">'+sign+esc(kk(t.amount))+'</span></button></li>'}
 const FT=[['log','Thu chi'],['plan','Quỹ & Plan'],['ana','Phân tích']];
 function renderMoney(){
+ {const k=planAsk(mOff(0)),c=$('chPlan');if(k&&c){c.dataset.q=k.q;c.textContent=recapPair()?k.b:'🗓️ Lập plan tháng'}}
  let h='<div class="ftabs" role="group" aria-label="Chi tiêu">'+FT.map(([k,n])=>'<button data-ftab="'+k+'" aria-pressed="'+(F.tab===k)+'">'+n+'</button>').join('')+'</div>';
  if(!F.loaded||!F.cfgSeen&&!F.cfg){$('vMoney').innerHTML=h+'<p class="empty">Đang tải sổ thu chi…</p>';return}
  if(!F.cfg){$('vMoney').innerHTML=h+'<div class="card"><h3>Chưa thiết lập quỹ</h3><p>Tạo bộ quỹ gợi ý (thu nhập 36tr, nợ thẻ 96tr) rồi sửa lại theo ý bạn.</p><div class="btns"><button class="btn" data-fact="init">Tạo bộ quỹ gợi ý</button></div></div>';return}
@@ -954,12 +955,23 @@ function fundCard(x,m){const f=x.f,open=F.openF===f.id,dp=m===mOff(0)?dayPct(m):
    (isDebtF(f)?'<small>Ghi “💳 Trả nợ” mỗi lần thanh toán thẻ hoặc MoMo. Chi bằng thẻ, MoMo trả sau vẫn tính vào quỹ của khoản đó, đồng thời làm nợ tăng.</small>':'<small>Danh mục: '+esc((f.cats||[]).map(c=>CAT[c]?CAT[c].e+' '+CAT[c].n:c).join(', ')||'—')+'</small>')+
    (tx.length?'<ul class="txl">'+tx.map(txRow).join('')+'</ul>':'')+'</div>'}
  return h+'</div>'}
+/* Cuối tháng (từ ngày 25) hoặc tuần đầu tháng: việc cần làm là nhìn lại tháng vừa xong rồi lên tháng kế tiếp.
+   Trả về [tháng tổng kết, tháng lên plan], giữa tháng thì null */
+const recapPair=()=>{const d=+today().slice(8);return d>=25?[mOff(0),mOff(1)]:d<=7?[mOff(-1),mOff(0)]:null};
+const lcM=m=>mLabel(m).toLowerCase();
+function planAsk(m){const p=recapPair(),d='Lập plan chi tiêu '+lcM(m)+' giúp mình dựa trên nợ thẻ, số dư và chi tiêu tháng trước';
+ if(p&&p.includes(m))return {b:'✨ Tổng kết T'+(+p[0].slice(5))+' & đề xuất T'+(+p[1].slice(5)),q:'Tổng kết '+lcM(p[0])+' và đề xuất plan '+lcM(p[1])+' giúp mình'};
+ return m<mOff(0)?null:{b:'✨ Claude đề xuất plan',q:d}}
+/* Số liệu đã cộng trừ sẵn để Claude không phải tự tính */
+function recapData(){const p=recapPair();if(!p)return '';const[a,b]=p,D=anaData(mRange(a)),ip=incParts(b),fb=fundStats(b),tot=fb.reduce((s,x)=>s+x.a,0);
+ return '\nTỔNG KẾT '+mLabel(a)+' (đã tính sẵn): '+JSON.stringify({thu:D.s.in,chi:D.s.out,tra_no:D.s.pay,no_the_va_momo_thay_doi:D.debtChg,quy:fundStats(a).map(x=>({ten:x.f.name,phan_bo:x.a,da_chi:x.spent,con:x.left})),top_danh_muc:Object.entries(D.byCat).sort((x,y)=>y[1]-x[1]).slice(0,8).map(([c,v])=>[CAT[c]?CAT[c].n:c,v]),khoan_lon:D.top.map(t=>[t.date,t.amount,t.note||(CAT[t.cat]||{}).n]),so_ngay_co_ghi:D.logged+'/'+D.soFar})+
+ '\nPLAN '+mLabel(b)+' (month "'+b+'", '+(F.plans[b]?'đã có, đang xem lại':'chưa chốt, đang là mức mặc định')+'): '+JSON.stringify({tien_vao:ip.all,luong:ip.sal,thu_co_dinh_khac:ip.rc.map(x=>[x.name,x.val,'ngày '+x.day]),tong_da_chia:tot,con_thieu:Math.max(0,tot-ip.all),con_du:Math.max(0,ip.all-tot),quy:fb.map(x=>({id:x.f.id,ten:x.f.name,phan_bo:x.a,gom:itemsOf(b,x.f.id)||undefined})),ghi_chu:F.plans[b]&&F.plans[b].note||undefined})}
 function planHTML(){
  const m=mOff(F.po),fs=fundStats(m),saved=!!F.plans[m],ip=incParts(m),ext=ip.ext,inc=ip.all,tot=fs.reduce((s,x)=>s+x.a,0),w=wallet(),d=debt(),c=F.cfg;
  const dq=fs.find(x=>isDebtF(x.f)),payM=dq&&dq.a>0?Math.ceil(Math.max(0,d)/dq.a):null;
  const tm=txIn(mRange(mOff(0))),paid=tm.filter(t=>t.type==='pay'&&t.cat!=='tranguoi').reduce((s,t)=>s+t.amount,0),swiped=tm.filter(t=>t.type==='out'&&DEBTS[t.src]).reduce((s,t)=>s+t.amount,0);
  let h=navHTML('po',mLabel(m),F.po);
- h+='<div class="card"><h3>'+(saved?'✅ Plan '+esc(mLabel(m).toLowerCase())+' đã chốt':'📝 Đang dùng plan mặc định')+'</h3><p>'+(saved?'Sửa từng quỹ bên dưới, hoặc nhờ Claude cân lại.':'Chốt để giữ nguyên plan tháng này, kể cả khi bạn đổi plan mặc định sau này.')+'</p><div class="btns">'+(saved?'':'<button class="btn" data-fact="saveplan">Chốt plan tháng này</button>')+'<button class="btn alt" data-q="Lập plan chi tiêu '+esc(mLabel(m).toLowerCase())+' giúp mình dựa trên nợ thẻ, số dư và chi tiêu tháng trước">✨ Claude đề xuất plan</button></div></div>';
+ h+='<div class="card"><h3>'+(saved?'✅ Plan '+esc(mLabel(m).toLowerCase())+' đã chốt':'📝 Đang dùng plan mặc định')+'</h3><p>'+(saved?'Sửa từng quỹ bên dưới, hoặc nhờ Claude cân lại.':'Chốt để giữ nguyên plan tháng này, kể cả khi bạn đổi plan mặc định sau này.')+'</p><div class="btns">'+(saved?'':'<button class="btn" data-fact="saveplan">Chốt plan tháng này</button>')+(k=>k?'<button class="btn alt" data-q="'+esc(k.q)+'">'+k.b+'</button>':'')(planAsk(m))+'</div></div>';
  h+='<div class="kp"><div><b>'+kk(inc)+'</b>'+'Thu nhập: '+['lương '+kk(ip.sal)].concat(ip.rc.map(x=>esc(x.short||x.name)+' '+kk(x.val)),ext?['khác '+kk(ext)]:[]).join(', ')+'</div><div><b>'+kk(tot)+'</b>Đã phân bổ</div><div><b class="'+(inc-tot<0?'negc':'')+'">'+kk(Math.abs(inc-tot))+'</b>'+(inc-tot<0?'Chia lố thu nhập':'Chưa phân bổ')+'</div></div>';
  h+=weekPlan(m);
  h+='<h2>Các quỹ<span>bấm để sửa</span></h2>'+fs.map(x=>fundCard(x,m)).join('');
@@ -1195,7 +1207,7 @@ Tiền đang có (TK + tiền mặt): ${wallet()==null?'chưa nhập':wallet()}.
 Hôm nay: ${(()=>{const v=sums(txIn({from:t,to:t}));return 'tiền vào '+v.in+', tiền ra '+v.out})()}.
 Từ đầu năm ${t.slice(0,4)}: ${(()=>{const x=txIn({from:t.slice(0,4)+'-01-01',to:t}),v=sums(x),c={};x.filter(q=>q.type==='in').forEach(q=>c[q.cat]=(c[q.cat]||0)+q.amount);return 'kiếm được '+earned(x)+' (không tính hoàn tiền), tiền vào '+v.in+' theo nguồn '+JSON.stringify(c)+', tiền ra '+v.out+', trả nợ '+v.pay})()}.
 Tháng trước (${mLabel(pm)}): thu ${pd_.s.in}, chi ${pd_.s.out}, theo danh mục ${JSON.stringify(pd_.byCat)}.
-Chi thẻ trung bình T8–T10/2026 trước khi lập plan: ${JSON.stringify(F.cfg.baseline||{})}.
+Chi thẻ trung bình T8–T10/2026 trước khi lập plan: ${JSON.stringify(F.cfg.baseline||{})}.${recapData()}
 Danh mục — chi: ${CATS.out.map(c=>c[0]+'='+c[2]).join(', ')}; thu: ${CATS.in.map(c=>c[0]+'='+c[2]).join(', ')}; trả nợ: trano=thẻ tín dụng, tramomo=MoMo, tranguoi=trả nợ người khác.
 Nguồn: card (thẻ tín dụng, làm nợ thẻ tăng), momo (MoMo trả sau, làm nợ MoMo tăng), bank (tiền sẵn có: tiền mặt và chuyển khoản gộp chung).
 40 giao dịch gần nhất (id, ngày, loại, tiền, danh mục, nguồn, ghi chú): ${JSON.stringify(F.tx.slice().sort((a,b)=>(a.added||'')<(b.added||'')?1:-1).slice(0,40).map(x=>[x.id,x.date,x.type,x.amount,x.cat,x.src,x.note||'']))}
@@ -1224,6 +1236,7 @@ Quy tắc:
 - Báo số dư → wallet_set {"total"} = tổng mọi tài khoản cộng tiền mặt; nếu họ mới nói một phần thì hỏi phần còn lại trước, chưa gửi op; số nợ theo sao kê → debt_set {"which":"card|momo","amount"}; đổi thu nhập → income_set {"amount"}; ngày nhận lương → payday_set {"day":số 1–31}.
 - Thêm quỹ → fund_new {"id"(không dấu),"name","emoji","plan","cats":[id danh mục]} (tháng đã chốt plan thì quỹ mới bắt đầu 0đ; muốn có tiền ngay thì đề xuất alloc_move từ quỹ khác); sửa → fund_edit {"fund","set":{"name"?,"emoji"?,"plan"?,"cats"?}}.
 - Ghi nhầm → tx_edit {"id","set":{...}} hoặc tx_del {"id"} (khớp theo nội dung).
+- "Tổng kết tháng X và đề xuất plan tháng Y" → ops RỖNG, chỉ đề xuất, chưa lưu gì. Dùng đúng số ở TỔNG KẾT và PLAN bên trên. Giọng bạn thân, ấm áp, khen một việc cụ thể có số liệu, rồi nói thẳng 1–2 chỗ chi lố. Tháng chạy nháp ghi chưa đủ thì nói rõ số có thể thiếu. Sau đó plan tháng Y: liệt kê mỗi quỹ một dòng với số cụ thể, bắt đầu từ plan đang có; nếu con_thieu > 0 thì phải chỉ ra bớt ở đâu để tổng chia không vượt tien_vao, và nói trước nợ đã hẹn trả là khoản cần hỏi chủ nợ mới dời được. Kết bằng một câu hỏi: chốt plan này không, hay muốn sửa quỹ nào. Tối đa 220 từ. Người dùng trả lời đồng ý → plan_set với "month" của tháng Y theo đúng số vừa đề xuất.
 - "Tổng kết hôm nay/tuần/tháng" → tóm tắt thu, chi, quỹ nổi bật, 1 lời khen + 1 điều chỉnh. ops rỗng.
 - Còn bao nhiêu để tiêu → nêu mức TUẦN NÀY còn trước và trung bình/ngày tới hết tuần, rồi mới tới quỹ tháng. Sau khoản chi thuộc quỹ chia tuần cũng nói tuần này còn bao nhiêu.
 - Bật/tắt chia một quỹ theo tuần → fund_edit với "set":{"weekly":true|false}.
